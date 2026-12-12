@@ -34,15 +34,24 @@ public class DefaultAgentRunner implements AgentRunner {
     private final AgentRunRepository runs;
     private final MonitorBus monitor;
     private final RuntimeProperties props;
+    private final RunningGenomes running;
     private final ConcurrentHashMap<String, CompletableFuture<AgentRunResult>> inflight = new ConcurrentHashMap<>();
 
+    @org.springframework.beans.factory.annotation.Autowired
     public DefaultAgentRunner(GenomeService genomes, GraphExecutor executor, AgentRunRepository runs, MonitorBus monitor,
-                              RuntimeProperties props) {
+                              RuntimeProperties props, RunningGenomes running) {
         this.genomes = genomes;
         this.executor = executor;
         this.runs = runs;
         this.monitor = monitor;
         this.props = props;
+        this.running = running == null ? new RunningGenomes() : running;
+    }
+
+    /** Creates a runner with its own run scope (tests). */
+    public DefaultAgentRunner(GenomeService genomes, GraphExecutor executor, AgentRunRepository runs, MonitorBus monitor,
+                              RuntimeProperties props) {
+        this(genomes, executor, runs, monitor, props, new RunningGenomes());
     }
 
     private volatile ai.mobiuslab.safety.incident.HaltGuard haltGuard;
@@ -73,7 +82,23 @@ public class DefaultAgentRunner implements AgentRunner {
             return new AgentRunResult(invocation.invocationId(), null, genomeId, AgentRunResult.Status.FAILED, Map.of(),
                     0, 0, e.getMessage());
         }
-        return runOnce(g.agentId(), invocation, () -> g);
+        // A candidate genome is not the agent's active one, so its own lab permissions apply for this run only.
+        try (AutoCloseable ignored = running.open(g.agentId(), labsOf(g))) {
+            return runOnce(g.agentId(), invocation, () -> g);
+        } catch (Exception e) {
+            return new AgentRunResult(invocation.invocationId(), g.agentId(), genomeId, AgentRunResult.Status.FAILED,
+                    Map.of(), 0, 0, e.getMessage());
+        }
+    }
+
+    /** Lab tools and tools the genome itself permits, empty when it carries no permission set. */
+    private static java.util.Set<String> labsOf(Genome g) {
+        if (g.permissions() == null) {
+            return java.util.Set.of();
+        }
+        java.util.Set<String> all = new java.util.LinkedHashSet<>(g.permissions().labs());
+        all.addAll(g.permissions().tools());
+        return all;
     }
 
     private AgentRunResult runOnce(String agentId, AgentInvocation inv, Supplier<Genome> genome) {

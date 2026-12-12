@@ -37,15 +37,18 @@ public class GenomeDrivenPolicies {
     private final GenomeService genomes;
     private final TriggerScheduler triggers;
     private final ObjectProvider<DeviceService> devices;
+    private final ai.mobiuslab.runtime.RunningGenomes running;
     private final Cache<String, Optional<Genome>> activeCache = Caffeine.newBuilder()
             .maximumSize(10_000).expireAfterWrite(Duration.ofMinutes(10)).build();
 
     /** Creates the policies; collaborators are resolved lazily to avoid wiring cycles. */
     public GenomeDrivenPolicies(@Lazy GenomeService genomes, @Lazy TriggerScheduler triggers,
-                                ObjectProvider<DeviceService> devices) {
+                                ObjectProvider<DeviceService> devices,
+                                @Lazy ai.mobiuslab.runtime.RunningGenomes running) {
         this.genomes = genomes;
         this.triggers = triggers;
         this.devices = devices;
+        this.running = running;
     }
 
     /** Agent id to memory backend id, from {@code MemorySpec.backend} (default "obsidian"). */
@@ -65,8 +68,8 @@ public class GenomeDrivenPolicies {
 
     /**
      * (agentId, toolId) policy. {@code device:<id>} tools are allowed iff the agent holds an active GRANTED
-     * device grant (which already encodes safety review + user consent); other tools iff the agent's active
-     * genome lists them. Unknown agents are denied.
+     * device grant (which already encodes safety review + user consent); other tools iff the genome currently
+     * running for the agent lists them (evolution candidates) or its active genome does. Unknown agents are denied.
      */
     @Bean(name = "labPermission")
     public BiPredicate<String, String> labPermission() {
@@ -78,6 +81,9 @@ public class GenomeDrivenPolicies {
                     log.info("lab permission denied agent={} tool={} (no active device grant)", agentId, toolId);
                 }
                 return granted;
+            }
+            if (running != null && running.permits(agentId, toolId)) {
+                return true;
             }
             Optional<Genome> g = active(agentId);
             boolean allowed = g.map(x -> x.permissions() != null

@@ -157,4 +157,18 @@ class MasterDeployerTest {
         assertThat(deployer.subAgentGenome("p1", design().teamPlan().get(0), "", schema).permissions().tools())
                 .contains(ProjectFolders.PROJECT_READ);
     }
+
+    @Test
+    void permissionsFollowTheApprovedDesign() {
+        DesignDoc.TeamRole asked = new DesignDoc.TeamRole("solver", "solves", "ON_DEMAND",
+                Map.of("PUBLIC", "READ", "GROUP", "READ"), List.of("python-runner"));
+        var granted = deployer.subAgentGenome("p1", asked, "").permissions();
+        assertThat(granted.labs()).containsExactly("python-runner");
+        assertThat(granted.memory()).containsEntry("GROUP:p1", ai.mobiuslab.genome.Access.READ);
+
+        // a role that names no labs keeps the configured defaults
+        var fallback = deployer.subAgentGenome("p1", design().teamPlan().get(0), "").permissions();
+        assertThat(fallback.labs()).contains("python-runner", "dataset-store", "web-search");
+        assertThat(fallback.memory()).containsEntry("GROUP:p1", ai.mobiuslab.genome.Access.READ_WRITE);
+    }
 }

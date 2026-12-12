@@ -169,6 +169,15 @@ public class GenomeMutator {
                                 pk == null ? null : pk.toString(), pv instanceof Number num ? num.intValue() : null,
                                 def.config());
                         insertAfter(nodes, edges, n, e.afterGeneId());
+                        // A reused LAB/TOOL module is useless without its tool, so the candidate grants it the same
+                        // way CREATE_CODE_MODULE does; the tool itself was safety-reviewed when it was created.
+                        Object reusedTool = def.config().get("toolId");
+                        if (reusedTool instanceof String tid && !tid.isBlank()) {
+                            Set<String> labs = new LinkedHashSet<>(perms == null ? Set.of() : perms.labs());
+                            labs.add(tid);
+                            perms = perms == null ? new PermissionSet(null, null, labs, null, false)
+                                    : new PermissionSet(perms.memory(), perms.tools(), labs, perms.sharedWorkspace(), perms.network());
+                        }
                         reused.add(def.moduleId() + "@" + def.version());
                     }
                     case CREATE_CODE_MODULE -> {

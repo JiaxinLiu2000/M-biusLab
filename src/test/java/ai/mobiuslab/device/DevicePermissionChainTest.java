@@ -77,7 +77,7 @@ class DevicePermissionChainTest {
 
         StaticListableBeanFactory devBf = new StaticListableBeanFactory();
         GenomeDrivenPolicies policies = new GenomeDrivenPolicies(genomes, mock(TriggerScheduler.class),
-                devBf.getBeanProvider(DeviceService.class));
+                devBf.getBeanProvider(DeviceService.class), new ai.mobiuslab.runtime.RunningGenomes());
         BiPredicate<String, String> permission = policies.labPermission();
         DefaultLabRegistry labs = new DefaultLabRegistry(new NoopLabStore(), WorkspaceTestSupport.monitor(), gp,
                 permission, Duration.ofSeconds(10));

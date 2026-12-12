@@ -110,4 +110,19 @@ class GenomeMutatorCodeModuleTest {
                 List.of(Edit.createCodeModule("../x", "x", "print(1)", "a", null)), Actor.SYSTEM));
         assertTrue(reviewed.isEmpty());
     }
+
+    @Test
+    void reusingALabModuleGrantsItsToolAgain() throws Exception {
+        Genome parent = EvolutionFakes.genome("g0", Map.of());
+        GenomeMutator m = mutator();
+        m.apply(parent, List.of(Edit.createCodeModule("count_args", "counts args",
+                "print(1)\n", "a", null)), Actor.SYSTEM);
+        var def = modules.defs.values().iterator().next();
+
+        // a later generation that only reuses the catalogued module must still be allowed to call its tool
+        Genome reuse = m.apply(parent, List.of(new Edit(Edit.Op.REUSE_MODULE, null, null, null, null, null, "a", null, null, def.moduleId(), def.version())), Actor.SYSTEM);
+
+        assertTrue(reuse.permissions().labs().contains("agent1.count_args"));
+        assertTrue(reuse.nodes().stream().anyMatch(n -> n.kind() == NodeKind.LAB));
+    }
 }

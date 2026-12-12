@@ -17,7 +17,8 @@ public record DesignDoc(String goal, String approach, String expectedResults, Li
               "teamPlan":{"type":"array","items":{"type":"object","required":["role","description","trigger"],
                 "properties":{"role":{"type":"string"},"description":{"type":"string"},
                   "trigger":{"type":"string","enum":["ON_DEMAND","SCHEDULED","EVENT","BATCH"]},
-                  "memoryAccess":{"type":"object","additionalProperties":{"type":"string","enum":["READ","READ_WRITE","NONE"]}}}}},
+                  "memoryAccess":{"type":"object","additionalProperties":{"type":"string","enum":["READ","READ_WRITE","NONE"]}},
+                  "labs":{"type":"array","items":{"type":"string"}}}}},
               "criteria":{"type":"object","required":["description","noiseThreshold","criteria"],
                 "properties":{"description":{"type":"string"},"noiseThreshold":{"type":"number"},
                   "criteria":{"type":"array","items":{"type":"object","required":["id","category","kind","weight"],
@@ -110,7 +111,18 @@ public record DesignDoc(String goal, String approach, String expectedResults, Li
     }
 
     /** Planned sub-agent role. */
-    public record TeamRole(String role, String description, String trigger, Map<String, String> memoryAccess) {
+    public record TeamRole(String role, String description, String trigger, Map<String, String> memoryAccess,
+                           List<String> labs) {
+
+        /** Compact constructor normalising the optional lab list. */
+        public TeamRole {
+            labs = labs == null ? List.of() : List.copyOf(labs);
+        }
+
+        /** Role without an explicit lab list: the deployer grants the configured defaults. */
+        public TeamRole(String role, String description, String trigger, Map<String, String> memoryAccess) {
+            this(role, description, trigger, memoryAccess, null);
+        }
     }
 
     /** Evaluation criteria in CriteriaSpec shape. */

@@ -365,9 +365,12 @@ public class MasterDeployer {
         Map<String, Access> memory = new LinkedHashMap<>();
         Map<String, String> requested = role.memoryAccess() == null ? Map.of() : role.memoryAccess();
         memory.put(MemoryScope.PUBLIC.name(), parseAccess(requested.getOrDefault("PUBLIC", "READ")));
-        memory.put(MemoryScope.GROUP.key(projectId), Access.READ_WRITE);
+        memory.put(MemoryScope.GROUP.key(projectId), parseAccess(requested.getOrDefault("GROUP", "READ_WRITE")));
         PermissionSet basePerms = base.permissions();
-        Set<String> labs = new java.util.LinkedHashSet<>(props.defaultSubAgentLabs());
+        // The design is what the user approved and what the council reviews, so a role that names its labs gets
+        // exactly those; only a role that names none falls back to the configured defaults.
+        Set<String> labs = new java.util.LinkedHashSet<>(
+                role.labs().isEmpty() ? props.defaultSubAgentLabs() : role.labs());
         if (basePerms != null && basePerms.labs() != null) {
             labs.addAll(basePerms.labs());
         }

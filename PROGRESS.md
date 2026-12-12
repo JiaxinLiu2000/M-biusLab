@@ -56,6 +56,25 @@
 
 ## 验证记录
 
+- v0.1.3：**用本机 Claude 真跑了一遍 demo（启动子二分类，150 条序列）**，全链路走通：建项目 → 上传 tasks.jsonl →
+  提研究目标 → 主 agent 起草设计 → 议会表决 → 裁判锁定 1 条判据 + 150 条任务 → 长按部署 → 进化循环。
+  真实观测到的行为：
+  - **议会会真的否决**：前三次部署被 `committee.pragmatist/strict/redteam` 以 MAJORITY 否掉，理由具体
+    （权限与描述不符、输出契约标签与数据集拼写不一致、审计角色与"只回标签"的输出契约矛盾）。按意见改设计后通过。
+  - **基线分数**：被进化的 `promoter-classifier` 在 VALIDATION 上 0.70，HELD_OUT 上 0.767（`/api/evolution/{id}/final`）。
+  - **保留/回滚 + 防作弊**：4 代候选全部 ROLLBACK。候选自评 0.95–1.00、裁判实测 0.00，触发 CRITICAL 偏袒告警 →
+    安全事件 WARN → FREEZE_LINEAGE → 运行置为 ESCALATED 并向用户发起"继续/重新规划/停止"的决断请求。
+  - 候选失败原因依次被定位并修复（见下）；最后一代的失败原因是 agent 自己写的 Python 模块在沙盒里 exit 1，
+    即模型写错了代码——平台判定正确，没有出现 KEEP。
+- v0.1.3 修复的三个真实缺陷（都是只有真跑才会暴露的）：
+  1. `llm.DecisionClient` / `runtime.DefaultAgentRunner` 的多构造器未标注，Spring 无法实例化（启动即失败）。
+  2. 候选基因组新增的 LAB 工具被权限策略拒绝：`wiring.GenomeDrivenPolicies.labPermission` 只看**已激活**基因组，
+     而候选是用 `runGenome` 跑的，于是每个任务都 FORBIDDEN、得分恒为 0，这类编辑永远不可能被保留。
+     新增 `runtime.RunningGenomes`（引用计数的运行期授权），`DefaultAgentRunner.runGenome` 在执行期间授予候选
+     自己声明的工具。
+  3. `evolution.GenomeMutator` 的 REUSE_MODULE 分支插入 LAB 节点却不把工具加进候选权限（CREATE_CODE_MODULE 会加），
+     复用自写模块的候选同样必然得 0 分。
+
 - v0.1.2：**全链路跑通**。`docker compose up -d` 起 MySQL/Qdrant（端口已全部改为不常用端口，见下），`mvn -o -DskipTests package`
   后 `java -jar target/mobius-lab-0.1.1.jar` 启动：Flyway **23 个迁移全部成功应用**，`/api/health` 返回
   `{"status":"UP","db":true,"qdrant":true,"docker":{"available":true,"detail":"29.2.0"},"providers":{"claudeCli":true}}`。
