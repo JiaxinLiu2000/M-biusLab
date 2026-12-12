@@ -47,7 +47,7 @@ class TrainingExportIT {
     @BeforeAll
     static void seed() {
         DriverManagerDataSource ds = new DriverManagerDataSource(
-                "jdbc:mysql://localhost:3307/mobiuslab?allowPublicKeyRetrieval=true&useSSL=false", "mobiuslab", "mobiuslab");
+                "jdbc:mysql://localhost:53306/mobiuslab?allowPublicKeyRetrieval=true&useSSL=false", "mobiuslab", "mobiuslab");
         jdbc = JdbcClient.create(ds);
         task("t-train", "TRAIN");
         task("t-val", "VALIDATION");

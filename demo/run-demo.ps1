@@ -1,6 +1,6 @@
 # Mobius Lab end-to-end demo: promoter vs non-promoter classification (Genomic Benchmarks).
-# Usage: powershell -ExecutionPolicy Bypass -File demo\run-demo.ps1 [-Base http://localhost:8080] [-MaxMinutes 30]
-param([string]$Base = "http://localhost:8080", [int]$MaxMinutes = 30)
+# Usage: powershell -ExecutionPolicy Bypass -File demo\run-demo.ps1 [-Base http://localhost:58080] [-MaxMinutes 30]
+param([string]$Base = "http://localhost:58080", [int]$MaxMinutes = 30)
 $ErrorActionPreference = "Stop"
 $Tasks = Join-Path $PSScriptRoot "promoters\tasks.jsonl"
 $Goal = "Classify 251-bp human DNA sequences as promoter vs non-promoter; score = exact label accuracy"

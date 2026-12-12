@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Mobius Lab end-to-end demo: promoter vs non-promoter classification (Genomic Benchmarks).
-# Usage: BASE=http://localhost:8080 MAX_MINUTES=30 ./demo/run-demo.sh
+# Usage: BASE=http://localhost:58080 MAX_MINUTES=30 ./demo/run-demo.sh
 set -u
-BASE="${BASE:-http://localhost:8080}"
+BASE="${BASE:-http://localhost:58080}"
 MAX_MINUTES="${MAX_MINUTES:-30}"
 DIR="$(cd "$(dirname "$0")" && pwd)"
 TASKS="$DIR/promoters/tasks.jsonl"

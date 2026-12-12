@@ -44,7 +44,7 @@ class TaskBoardIntegrationTest {
     @BeforeAll
     static void setUp() {
         DriverManagerDataSource ds = new DriverManagerDataSource(
-                "jdbc:mysql://localhost:3307/mobiuslab?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC",
+                "jdbc:mysql://localhost:53306/mobiuslab?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC",
                 "mobiuslab", "mobiuslab");
         new ResourceDatabasePopulator(new ClassPathResource("db/migration/V12__tasks.sql")).execute(ds);
         jdbc = JdbcClient.create(ds);

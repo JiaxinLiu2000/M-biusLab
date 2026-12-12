@@ -6,7 +6,7 @@
 
 | 步骤 | 状态 | 版本 | 备注 |
 |---|---|---|---|
-| S0 基础设施 + 契约 | ✅ | v0.0.0 | docker compose：MySQL 3307 / Qdrant 6333；`common`、`monitor`；跨模块接口 |
+| S0 基础设施 + 契约 | ✅ | v0.0.0 | docker compose：MySQL 53306 / Qdrant 56333；`common`、`monitor`；跨模块接口 |
 | S1 LLM 网关 | ✅ | v0.1.0 | 单一传输层 `ClaudeCliClient`（本机 `claude -p`）；退避、熔断、结构化输出 3 次重试、用量与费用计量 |
 | S2 提示词库 | ✅ | v0.0.2 | 版本化模板、调用计数、缓存友好渲染、种子自动升级 |
 | S3 安全员 | ✅ | v0.0.9 | 硬规则 + 快速初筛 + LLM 复审（失败即关闭）、策略文档热加载、安全员对话 |
@@ -55,6 +55,18 @@
   允许访问的主机列表删除全部云端模型/搜索域名。
 
 ## 验证记录
+
+- v0.1.2：**全链路跑通**。`docker compose up -d` 起 MySQL/Qdrant（端口已全部改为不常用端口，见下），`mvn -o -DskipTests package`
+  后 `java -jar target/mobius-lab-0.1.1.jar` 启动：Flyway **23 个迁移全部成功应用**，`/api/health` 返回
+  `{"status":"UP","db":true,"qdrant":true,"docker":{"available":true,"detail":"29.2.0"},"providers":{"claudeCli":true}}`。
+  **319 单元测试 + 19 集成测试全绿**（`mvn -o test` / `mvn -o -Pintegration test`，maven 必须经 `cmd.exe /c` 调用，
+  在 git-bash 里直接调用会挂起）。E2E 实测保留/回滚：`KEEP 0.4000 -> 0.5333`、`ROLLBACK gain 0.0000 低于噪声阈值 0.02`、
+  团队进化 `KEEP 0.4 -> 1.0` 与两次 `ROLLBACK`。前端 `npm run dev` 连真实后端，连接状态为 LIVE，画布加载到后端
+  的 32 条种子笔记与引导设备。
+- 端口（全部改为不常用端口，避免与机器上其它项目冲突）：MySQL **53306**、Qdrant **56333/56334**、
+  后端 **58080**、前端 dev **55173**。
+- 启动时发现并修复的真实缺陷：`llm.DecisionClient` 有两个构造器且都没标注，Spring 无法选择
+  （`No default constructor found`）；已给 `(ClaudeCliClient, MobiusProperties)` 加 `@Autowired`。
 
 - v0.1.0：**319 个单元测试全绿**（`ai.mobiuslab` 全包，排除 `integration` 标签）。本机 maven 在该环境下不可用
   （`mvn -v` 挂起），改用 `javac -parameters` + JUnit Platform Launcher 直接编译并运行；`mvn test` 的测试集合与之相同。

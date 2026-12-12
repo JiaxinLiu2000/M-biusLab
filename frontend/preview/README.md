@@ -1,7 +1,7 @@
 # Preview harness contract
 
 The safety officer reviews a screenshot of a proposed extension before it is applied. The frontend dev server
-(Vite, `http://localhost:5173` = `mobius.uiext.preview-base-url`) must serve the staged proposal:
+(Vite, `http://localhost:55173` = `mobius.uiext.preview-base-url`) must serve the staged proposal:
 
 - Route: `GET /__preview__/<proposalId>` → HTML page that renders the layout shell from `src/core` with exactly one
   extension: the staged one.

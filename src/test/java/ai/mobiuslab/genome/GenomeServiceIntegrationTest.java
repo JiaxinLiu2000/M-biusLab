@@ -17,13 +17,13 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Requires the local MySQL (localhost:3307/mobiuslab) with migrations applied. */
+/** Requires the local MySQL (localhost:53306/mobiuslab) with migrations applied. */
 @Tag("integration")
 class GenomeServiceIntegrationTest {
 
     static DriverManagerDataSource dataSource() {
         return new DriverManagerDataSource(
-                "jdbc:mysql://localhost:3307/mobiuslab?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC",
+                "jdbc:mysql://localhost:53306/mobiuslab?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC",
                 "mobiuslab", "mobiuslab");
     }
 

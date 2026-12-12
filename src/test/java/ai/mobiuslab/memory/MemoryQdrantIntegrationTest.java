@@ -20,7 +20,7 @@ import java.util.Set;
 import static ai.mobiuslab.memory.MemoryTestSupport.note;
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Write → Qdrant search with scope filtering against the local MySQL (3307) and Qdrant (6333). */
+/** Write → Qdrant search with scope filtering against the local MySQL (53306) and Qdrant (56333). */
 @Tag("integration")
 class MemoryQdrantIntegrationTest {
 
@@ -30,7 +30,7 @@ class MemoryQdrantIntegrationTest {
     @Test
     void writeThenSearchViaQdrantWithScopeFilter() throws Exception {
         DriverManagerDataSource ds = new DriverManagerDataSource(
-                "jdbc:mysql://localhost:3307/mobiuslab?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC",
+                "jdbc:mysql://localhost:53306/mobiuslab?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC",
                 "mobiuslab", "mobiuslab");
         JdbcClient jdbc = JdbcClient.create(ds);
         boolean created = jdbc.sql("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'memory_note'")
@@ -40,7 +40,7 @@ class MemoryQdrantIntegrationTest {
             jdbc.sql(ddl.substring(ddl.indexOf("CREATE TABLE"))).update();
         }
         String collection = "mobius_memory_it_" + System.nanoTime();
-        QdrantIndex index = new QdrantIndex("http://localhost:6333", collection, Duration.ofSeconds(10), new HashingEmbedder());
+        QdrantIndex index = new QdrantIndex("http://localhost:56333", collection, Duration.ofSeconds(10), new HashingEmbedder());
         try {
             assertThat(index.ensureCollection()).isTrue();
             MemoryTestSupport t = new MemoryTestSupport(dir, Map.of(
@@ -62,7 +62,7 @@ class MemoryQdrantIntegrationTest {
             assertThat(index.ready()).isTrue();
         } finally {
             java.net.http.HttpClient.newHttpClient().send(java.net.http.HttpRequest.newBuilder(
-                            java.net.URI.create("http://localhost:6333/collections/" + collection)).DELETE().build(),
+                            java.net.URI.create("http://localhost:56333/collections/" + collection)).DELETE().build(),
                     java.net.http.HttpResponse.BodyHandlers.discarding());
             if (created) {
                 jdbc.sql("DROP TABLE memory_note").update();

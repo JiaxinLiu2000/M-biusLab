@@ -17,8 +17,8 @@ useful features (CpG content, GC skew, TATA-less core motifs, ...) and the refer
 ## Run
 
 ```bash
-docker compose up -d && java -jar target/mobius-lab-*.jar   # server on :8080, keys in .env
-./demo/run-demo.sh                     # or: BASE=http://host:8080 MAX_MINUTES=10 ./demo/run-demo.sh
+docker compose up -d && java -jar target/mobius-lab-*.jar   # server on :58080, keys in .env
+./demo/run-demo.sh                     # or: BASE=http://host:58080 MAX_MINUTES=10 ./demo/run-demo.sh
 powershell -ExecutionPolicy Bypass -File demo\run-demo.ps1 -MaxMinutes 10
 ```
 

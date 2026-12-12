@@ -276,7 +276,7 @@ class PrepPipelineTest {
                 provider(ai.mobiuslab.safety.SafetyGate.class, null), decisions,
                 (url, png) -> ai.mobiuslab.uiext.ScreenshotProvider.Result.failed("no dev server"),
                 ai.mobiuslab.workspace.WorkspaceTestSupport.monitor(), java.nio.file.Path.of("target/uitheme-test"),
-                "http://localhost:5173");
+                "http://localhost:55173");
         llm.decision = r -> new DecisionResult("m", Map.of(
                 "intent", new DecisionAnswer("choice", null, ChatModule.UI_CHANGE, null, null, 0.9),
                 "needs_master", new DecisionAnswer("noul", 0.9, null, null, null, 0.9)), null, 1, 0, "r");

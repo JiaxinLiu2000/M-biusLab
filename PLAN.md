@@ -24,8 +24,8 @@
 | 语言/框架 | Java 21（`release 21`，本机 JDK 25 运行）+ Spring Boot 3.5.16 | 虚拟线程开启；Boot 3.5 用 Jackson 2，生态稳定。Boot 4.x 的 Jackson 3 迁移风险不值得在比赛中承担 |
 | SQL 访问 | Spring `JdbcClient` / `JdbcTemplate` 手写 SQL | 与设计稿的 MyBatis 不同：零额外依赖、SQL 完全可控、批量写入简单；满足"SQL 精细优化" |
 | 迁移 | Flyway（`src/main/resources/db/migration`） | 每个模块使用**分配好的版本号**，避免并行冲突（见 §4） |
-| 关系库 | MySQL 8.4（docker-compose，端口 **3307**；本机 3306 已被其他项目占用） | |
-| 向量库 | Qdrant（docker-compose，6333 REST） | 通过 REST + `java.net.http` 访问，避免 gRPC/Guava 依赖冲突 |
+| 关系库 | MySQL 8.4（docker-compose，端口 **53306**；本机 3306 已被其他项目占用） | |
+| 向量库 | Qdrant（docker-compose，56333 REST） | 通过 REST + `java.net.http` 访问，避免 gRPC/Guava 依赖冲突 |
 | 嵌入向量 | 默认 `HashingEmbedder`（纯 Java、确定性、384 维特征哈希）+ `Embedder` 接口 | 本机 CLI 不提供 embedding 接口，保持纯 Java 实现 |
 | 缓存 | Caffeine | 提示词、基因组、权限、LLM 幂等结果、Qdrant 查询 |
 | 知识图谱 | Obsidian vault（`$MOBIUS_HOME/vault`，Markdown + frontmatter + `[[links]]`） | 用户可直接用 Obsidian 打开 |
@@ -135,7 +135,7 @@ flowchart TB
 状态在 `PROGRESS.md` 维护。每步完成 = 编译通过 + 该步验收项通过 + package README + 提交。
 
 ### S0 基础设施（主线程）
-- 目标：仓库、`.gitignore`、`.env.example`、docker-compose（MySQL 3307 + Qdrant）、pom、`common`、`monitor`、全部跨模块契约。
+- 目标：仓库、`.gitignore`、`.env.example`、docker-compose（MySQL 53306 + Qdrant）、pom、`common`、`monitor`、全部跨模块契约。
 - 验收：`mvn compile` 通过；`docker compose up -d` 两个容器健康；应用能启动并完成 V1/V2 迁移。
 
 ### S1 LLM 网关（A）

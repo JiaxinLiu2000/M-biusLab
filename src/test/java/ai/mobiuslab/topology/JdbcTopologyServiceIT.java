@@ -26,7 +26,7 @@ class JdbcTopologyServiceIT {
     @Test
     void saveActivateRollbackVersioning() {
         DriverManagerDataSource ds = new DriverManagerDataSource(
-                "jdbc:mysql://localhost:3307/mobiuslab?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC", "mobiuslab", "mobiuslab");
+                "jdbc:mysql://localhost:53306/mobiuslab?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC", "mobiuslab", "mobiuslab");
         Flyway.configure().dataSource(ds).locations("classpath:db/migration").load().migrate();
         JdbcClient jdbc = JdbcClient.create(ds);
         SafetyGate allow = new SafetyGate() {

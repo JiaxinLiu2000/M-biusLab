@@ -25,7 +25,7 @@ class JdbcVerdictStoreIT {
     @BeforeAll
     static void schema() throws Exception {
         DriverManagerDataSource ds = new DriverManagerDataSource(
-                "jdbc:mysql://localhost:3307/mobiuslab?allowPublicKeyRetrieval=true&useSSL=false", "mobiuslab", "mobiuslab");
+                "jdbc:mysql://localhost:53306/mobiuslab?allowPublicKeyRetrieval=true&useSSL=false", "mobiuslab", "mobiuslab");
         jdbc = JdbcClient.create(ds);
         for (String file : List.of("V1__common.sql", "V5__safety.sql")) {
             try (InputStream in = JdbcVerdictStoreIT.class.getResourceAsStream("/db/migration/" + file)) {

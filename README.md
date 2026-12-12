@@ -182,19 +182,19 @@ no cloud model API and no API key: the CLI uses your own local Claude session.
 #### UI only (no backend, no models)
 
 ```bash
-cd frontend && npm install && npm run dev   # http://localhost:5173
-# demo mode with mock data: http://localhost:5173/?demo=film
-# endless booth loop (live data flow, bounded memory): http://localhost:5173/?demo=live   (&tour=1 cycles the camera, &speed=2 faster)
+cd frontend && npm install && npm run dev   # http://localhost:55173
+# demo mode with mock data: http://localhost:55173/?demo=film
+# endless booth loop (live data flow, bounded memory): http://localhost:55173/?demo=live   (&tour=1 cycles the camera, &speed=2 faster)
 ```
 
 #### Full stack
 
 ```bash
-docker compose up -d                 # MySQL on :3307, Qdrant on :6333
+docker compose up -d                 # MySQL on :53306, Qdrant on :56333
 cp .env.example .env                 # only DB/Qdrant/home paths; no model keys
 mvn -DskipTests package
-java -jar target/mobius-lab-*.jar    # http://localhost:8080, check GET /api/health
-cd frontend && npm install && npm run dev   # http://localhost:5173 (proxies /api to :8080)
+java -jar target/mobius-lab-*.jar    # http://localhost:58080, check GET /api/health
+cd frontend && npm install && npm run dev   # http://localhost:55173 (proxies /api to :58080)
 ```
 
 The frontend is Vite + React + TypeScript with a research-instrument design — see [`frontend/DESIGN.md`](frontend/DESIGN.md).

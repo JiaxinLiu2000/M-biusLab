@@ -12,8 +12,8 @@ public class LanCorsConfig implements WebMvcConfigurer {
 
     private final String[] origins;
 
-    /** Creates the config from {@code mobius.cors.origins} (default {@code http://localhost:5173}). */
-    public LanCorsConfig(@Value("${mobius.cors.origins:http://localhost:5173}") String origins) {
+    /** Creates the config from {@code mobius.cors.origins} (default {@code http://localhost:55173}). */
+    public LanCorsConfig(@Value("${mobius.cors.origins:http://localhost:55173}") String origins) {
         this.origins = Arrays.stream(origins.split(",")).map(String::trim).filter(s -> !s.isEmpty()).toArray(String[]::new);
     }
 

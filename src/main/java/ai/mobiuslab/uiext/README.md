@@ -23,7 +23,7 @@ Flow of `UiExtensionService.propose`:
 Decisions are watched on a virtual thread and also resolvable via `POST /api/ui-extensions/proposals/{id}/resolve`.
 
 Config (defaults, no `application.yml` entry needed): `mobius.uiext.frontend-root=./frontend`,
-`mobius.uiext.preview-base-url=http://127.0.0.1:5173` (IPv4 loopback, matching the Vite `server.host`; on Windows a refused `::1`
+`mobius.uiext.preview-base-url=http://127.0.0.1:55173` (IPv4 loopback, matching the Vite `server.host`; on Windows a refused `::1`
 attempt for `localhost` stalls past the 2 s probe), `mobius.uiext.browser-path=`, `mobius.uiext.screenshot-timeout=45s`.
 
 Tables (`V19__uiext.sql`): `ui_proposal`, `ui_extension_version` (audit columns, RevisionLog).

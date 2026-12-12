@@ -1,6 +1,6 @@
 # Mobius Lab frontend
 
-Vite + React 19 + TypeScript. `npm install`, `npm run dev` (http://localhost:5173, `/api` proxied to :8080, SSE-friendly),
+Vite + React 19 + TypeScript. `npm install`, `npm run dev` (http://localhost:55173, `/api` proxied to :58080, SSE-friendly),
 `npm run build`, `npm run shots` (Playwright + installed Chrome → `.shots/`, dev server must run). Pass `MOBIUS_HOME` like the backend
 (default `../runtime`). Demo mode: `/?demo=smoke` (see `src/core/demo/README.md`). Design rules: `DESIGN.md` (binding).
 

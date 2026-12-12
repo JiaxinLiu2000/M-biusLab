@@ -41,6 +41,7 @@ public class DecisionClient {
     private final Duration timeout;
 
     /** Creates the client on the shared local CLI transport. */
+    @org.springframework.beans.factory.annotation.Autowired
     public DecisionClient(ClaudeCliClient claude, ai.mobiuslab.common.MobiusProperties mobius) {
         this(claude, mobius == null || mobius.claude() == null ? Duration.ofSeconds(90)
                 : mobius.claude().decisionTimeout());

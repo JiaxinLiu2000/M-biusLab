@@ -7,7 +7,7 @@ spring:
     virtual:
       enabled: true
   datasource:
-    url: ${MOBIUS_DB_URL:jdbc:mysql://localhost:3307/mobiuslab?useSSL=false&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true&serverTimezone=UTC}
+    url: ${MOBIUS_DB_URL:jdbc:mysql://localhost:53306/mobiuslab?useSSL=false&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true&serverTimezone=UTC}
     username: ${MOBIUS_DB_USER:mobiuslab}
     password: ${MOBIUS_DB_PASSWORD:mobiuslab}
     hikari:
@@ -19,7 +19,7 @@ spring:
     locations: classpath:db/migration
 
 server:
-  port: 8080
+  port: 58080
 
 mobius:
   version: '@project.version@'
@@ -30,7 +30,7 @@ mobius:
     decision-timeout: 90s
     max-retries: 4
   qdrant:
-    url: ${MOBIUS_QDRANT_URL:http://localhost:6333}
+    url: ${MOBIUS_QDRANT_URL:http://localhost:56333}
     timeout: 10s
   monitor:
     queue-capacity: 50000

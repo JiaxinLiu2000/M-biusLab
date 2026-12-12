@@ -12,14 +12,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
-/** Requires the local MySQL (localhost:3307/mobiuslab); applies the idempotent V17 DDL itself. */
+/** Requires the local MySQL (localhost:53306/mobiuslab); applies the idempotent V17 DDL itself. */
 @Tag("integration")
 class JdbcVisualStoreIntegrationTest {
 
     @Test
     void versionsBindingsAndGuide() throws Exception {
         DriverManagerDataSource ds = new DriverManagerDataSource(
-                "jdbc:mysql://localhost:3307/mobiuslab?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC",
+                "jdbc:mysql://localhost:53306/mobiuslab?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC",
                 "mobiuslab", "mobiuslab");
         JdbcClient jdbc = JdbcClient.create(ds);
         try (InputStream in = getClass().getClassLoader().getResourceAsStream("db/migration/V17__visual.sql")) {

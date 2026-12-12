@@ -54,7 +54,7 @@ public class QdrantIndex {
     /** Spring constructor. */
     @Autowired
     public QdrantIndex(MobiusProperties mobius, MemoryProperties props, Embedder embedder) {
-        this(mobius.qdrant() == null || mobius.qdrant().url() == null ? "http://localhost:6333" : mobius.qdrant().url(),
+        this(mobius.qdrant() == null || mobius.qdrant().url() == null ? "http://localhost:56333" : mobius.qdrant().url(),
                 props.collection(),
                 mobius.qdrant() == null || mobius.qdrant().timeout() == null ? Duration.ofSeconds(10) : mobius.qdrant().timeout(),
                 embedder);

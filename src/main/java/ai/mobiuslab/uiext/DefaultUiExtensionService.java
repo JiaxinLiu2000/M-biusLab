@@ -90,7 +90,7 @@ public class DefaultUiExtensionService implements UiExtensionService {
     public DefaultUiExtensionService(UiProposalStore store, ObjectProvider<SafetyGate> safety, DecisionService decisions,
                                      ScreenshotProvider screenshots, MonitorBus bus, MobiusProperties props,
                                      @Value("${mobius.uiext.frontend-root:./frontend}") String frontendRoot,
-                                     @Value("${mobius.uiext.preview-base-url:http://127.0.0.1:5173}") String previewBaseUrl) {
+                                     @Value("${mobius.uiext.preview-base-url:http://127.0.0.1:55173}") String previewBaseUrl) {
         this(store, safety, decisions, screenshots, bus, props.homePath().resolve("uiext"), Path.of(frontendRoot),
                 previewBaseUrl);
     }

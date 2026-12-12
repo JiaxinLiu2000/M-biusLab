@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Registers this machine as a Mobius Lab node and sends a heartbeat every 10 s (Ctrl+C to stop).
-# Usage: MOBIUS_URL=http://192.168.1.20:8080 NODE_KIND=GPU_SERVER NODE_DEVICES='["Illumina MiSeq"]' scripts/lab-node-agent.sh
+# Usage: MOBIUS_URL=http://192.168.1.20:58080 NODE_KIND=GPU_SERVER NODE_DEVICES='["Illumina MiSeq"]' scripts/lab-node-agent.sh
 set -euo pipefail
 
-MOBIUS_URL="${MOBIUS_URL:-http://localhost:8080}"
+MOBIUS_URL="${MOBIUS_URL:-http://localhost:58080}"
 NODE_HOSTNAME="${NODE_HOSTNAME:-$(hostname)}"
 NODE_KIND="${NODE_KIND:-WORKSTATION}"
 NODE_ADDRESS="${NODE_ADDRESS:-}"

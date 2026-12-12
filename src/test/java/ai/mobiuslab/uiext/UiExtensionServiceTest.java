@@ -57,7 +57,7 @@ class UiExtensionServiceTest {
         StaticListableBeanFactory bf = new StaticListableBeanFactory();
         bf.addBean("gate", gate);
         svc = new DefaultUiExtensionService(new MemStore(), bf.getBeanProvider(SafetyGate.class), decisions, shots,
-                WorkspaceTestSupport.monitor(), tmp.resolve("home/uiext"), frontend, "http://localhost:5173");
+                WorkspaceTestSupport.monitor(), tmp.resolve("home/uiext"), frontend, "http://localhost:55173");
     }
 
     static Map<String, String> files(String ext, String indexBody) {

@@ -37,7 +37,7 @@ class UiThemeServiceTest {
         StaticListableBeanFactory bf = new StaticListableBeanFactory();
         bf.addBean("gate", gate);
         svc = new UiThemeService(new InMemoryUiThemeStore(), bf.getBeanProvider(SafetyGate.class), decisions, shots,
-                WorkspaceTestSupport.monitor(), tmp, "http://localhost:5173");
+                WorkspaceTestSupport.monitor(), tmp, "http://localhost:55173");
     }
 
     private static Map<String, Object> paper(String token, String value) {

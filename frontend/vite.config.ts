@@ -89,13 +89,13 @@ export default defineConfig({
   plugins: [react(), mobiusPreview()],
   resolve: { dedupe: ['react', 'react-dom', 'react/jsx-runtime', 'zustand', '@xyflow/react'] },
   server: {
-    port: 5173,
+    port: 55173,
     // Explicit IPv4 loopback: Node may bind "localhost" to ::1 only, which the backend screenshotter (127.0.0.1) cannot reach.
     host: '127.0.0.1',
     strictPort: true,
     proxy: {
       '/api': {
-        target: 'http://localhost:8080',
+        target: 'http://localhost:58080',
         changeOrigin: true,
         // Keep SSE streams unbuffered.
         configure: (proxy) => {

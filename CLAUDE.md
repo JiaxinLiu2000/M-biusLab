@@ -15,4 +15,4 @@ Rules:
 - Commit message format: `v0.0.X 🔬<summary>`; bump the patch for small changes, the minor for large ones. The version lives only in `pom.xml` (`application.yml` reads `@project.version@`); bump it in the same commit.
 - Every model call goes through the locally installed Claude Code CLI (`ClaudeCliClient`); there is no cloud model API and no API key. Never commit secrets (`.env` is ignored).
 
-Local infra: `docker compose up -d` (MySQL on 3307, Qdrant on 6333). Build: `mvn -q compile`; unit tests: `mvn test`; integration tests: `mvn -Pintegration test`.
+Local infra: `docker compose up -d` (MySQL on 53306, Qdrant on 56333). Build: `mvn -q compile`; unit tests: `mvn test`; integration tests: `mvn -Pintegration test`.

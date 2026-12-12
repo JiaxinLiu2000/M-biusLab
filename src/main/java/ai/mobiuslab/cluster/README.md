@@ -17,13 +17,13 @@ workstations) register as nodes so the platform shows where work and devices liv
 - **Connected clients** (`ConnectedClients`): `api.MonitorController` registers every SSE subscriber (researcher
   id, user agent, remote address, connected since) and removes it on completion/timeout/error.
 - **CORS** (`LanCorsConfig`): `/api/**` allows the origin patterns in `mobius.cors.origins` (comma-separated,
-  default `http://localhost:5173`).
+  default `http://localhost:55173`).
 
 ## LAN usage
 1. Start the backend with `--server.address=0.0.0.0` (or `SERVER_ADDRESS=0.0.0.0`) so other machines can reach it.
-2. Open `http://<server-ip>:8080` (or the frontend dev server) from any computer; pick your researcher identity in the
+2. Open `http://<server-ip>:58080` (or the frontend dev server) from any computer; pick your researcher identity in the
    UI (sent as `X-Mobius-Researcher`).
-3. For a dev frontend on another origin set e.g. `--mobius.cors.origins=http://localhost:5173,http://192.168.*:5173`.
+3. For a dev frontend on another origin set e.g. `--mobius.cors.origins=http://localhost:55173,http://192.168.*:55173`.
 4. On each lab machine run `scripts/lab-node-agent.sh` (see `scripts/README.md`) to register it and send heartbeats.
 
 ## Thread safety

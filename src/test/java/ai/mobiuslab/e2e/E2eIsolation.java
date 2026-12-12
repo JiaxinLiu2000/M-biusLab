@@ -18,11 +18,11 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 final class E2eIsolation {
 
     static final String DB = "mobiuslab_e2e";
-    static final String HOST = "jdbc:mysql://localhost:3307/";
+    static final String HOST = "jdbc:mysql://localhost:53306/";
     static final String PARAMS = "?useSSL=false&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true&serverTimezone=UTC";
     static final String ROOT_USER = "root";
     static final String ROOT_PASSWORD = "mobiuslab-root";
-    static final String QDRANT = "http://localhost:6333";
+    static final String QDRANT = "http://localhost:56333";
 
     private E2eIsolation() {
     }

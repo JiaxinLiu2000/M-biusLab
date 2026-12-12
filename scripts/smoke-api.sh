@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Smoke test for the Mobius Lab REST API. Usage: BASE=http://localhost:8080 scripts/smoke-api.sh
+# Smoke test for the Mobius Lab REST API. Usage: BASE=http://localhost:58080 scripts/smoke-api.sh
 set -u
-BASE="${BASE:-http://localhost:8080}"
+BASE="${BASE:-http://localhost:58080}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TMP="$ROOT/runtime/smoke"
 mkdir -p "$TMP"
