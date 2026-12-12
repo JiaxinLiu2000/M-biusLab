@@ -56,7 +56,7 @@ function circuit(r: UsageRow): 'closed' | 'half-open' | 'open' {
   return f > 0.5 ? 'open' : f > 0.15 ? 'half-open' : 'closed';
 }
 
-/** AI endpoints (Crusoe models, Decision) with load, latency, errors and circuit state. */
+/** Model endpoints (local Claude CLI roles) with load, latency, errors and circuit state. */
 function EndpointsCard() {
   const t = useT();
   const usage = useMobius((s) => s.usage);

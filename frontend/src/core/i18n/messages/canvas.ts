@@ -92,9 +92,9 @@ export const canvas = {
     'canvas.vote.reject': 'reject',
     'canvas.vote.abstain': 'abstain',
 
-    'canvas.res.crusoe': 'Crusoe inference',
-    'canvas.res.crusoeDesc.one': '{n} model',
-    'canvas.res.crusoeDesc.other': '{n} models',
+    'canvas.res.models': 'Local Claude CLI',
+    'canvas.res.modelsDesc.one': '{n} model',
+    'canvas.res.modelsDesc.other': '{n} models',
     'canvas.res.decision': 'Decision router',
     'canvas.res.decisionDesc': 'decision model',
 
@@ -260,9 +260,9 @@ export const canvas = {
     'canvas.vote.reject': '反对',
     'canvas.vote.abstain': '弃权',
 
-    'canvas.res.crusoe': 'Crusoe 推理',
-    'canvas.res.crusoeDesc.one': '{n} 个模型',
-    'canvas.res.crusoeDesc.other': '{n} 个模型',
+    'canvas.res.models': '本机 Claude CLI',
+    'canvas.res.modelsDesc.one': '{n} 个模型',
+    'canvas.res.modelsDesc.other': '{n} 个模型',
     'canvas.res.decision': '决断路由',
     'canvas.res.decisionDesc': '决断模型',
 

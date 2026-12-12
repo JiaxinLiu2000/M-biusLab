@@ -140,8 +140,8 @@ function PromptDiff({ geneId, a, b }: { geneId: string; a: NodeGene; b: NodeGene
     <section>
       <h4 className="sl-kicker">{t('agent.compare.protocol', { id: geneId, from: a.promptVersion ?? '-', to: b.promptVersion ?? '-' })}</h4>
       <ol className="ag-protocol">
-        {sa.filter((t) => !sb.includes(t)).map((t) => <li key={'r' + t} className="is-removed"><span className="ag-prompt__tag">{t('agent.compare.segRemoved')}</span>{t}</li>)}
-        {sb.map((t) => <li key={'b' + t} className={sa.includes(t) ? 'is-same' : 'is-added'}>{!sa.includes(t) && <span className="ag-prompt__tag">{t('agent.compare.segAdded')}</span>}{t}</li>)}
+        {sa.filter((seg) => !sb.includes(seg)).map((seg) => <li key={'r' + seg} className="is-removed"><span className="ag-prompt__tag">{t('agent.compare.segRemoved')}</span>{seg}</li>)}
+        {sb.map((seg) => <li key={'b' + seg} className={sa.includes(seg) ? 'is-same' : 'is-added'}>{!sa.includes(seg) && <span className="ag-prompt__tag">{t('agent.compare.segAdded')}</span>}{seg}</li>)}
       </ol>
     </section>
   );

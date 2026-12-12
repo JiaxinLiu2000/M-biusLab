@@ -47,7 +47,7 @@ export function TopBar() {
           {!projects.length && <option value="">{t('shell.project.none')}</option>}
           {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
         </select>
-        {project && <span className="shell-phase">{project.phase.toLowerCase().replace('_', ' ')}</span>}
+        {project && <span className="shell-phase">{t(`shell.phase.${project.phase}`)}</span>}
       </label>
       <div className="shell-search">
         <Glyph name="search" size={15} />

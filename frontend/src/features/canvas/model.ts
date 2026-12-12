@@ -198,7 +198,7 @@ export function buildModel(input: ModelInput, groupBy: GroupBy, layers: Set<Laye
     const models = input.usage?.byModel ?? [];
     const hasService = (re: RegExp) => [...res.values()].some((r) => r.type === 'SERVICE' && re.test(r.name));
     const llm = models.filter((m) => !/^decision/i.test(m.key));
-    if (llm.length && !hasService(/crusoe/i)) res.set('ext:crusoe', { id: 'ext:crusoe', type: 'SERVICE', name: translate('canvas.res.crusoe'), description: translate(llm.length === 1 ? 'canvas.res.crusoeDesc.one' : 'canvas.res.crusoeDesc.other', { n: llm.length }), iconId: 'link', status: 'ok' });
+    if (llm.length && !hasService(/claude|model/i)) res.set('ext:models', { id: 'ext:models', type: 'SERVICE', name: translate('canvas.res.models'), description: translate(llm.length === 1 ? 'canvas.res.modelsDesc.one' : 'canvas.res.modelsDesc.other', { n: llm.length }), iconId: 'link', status: 'ok' });
     if (models.some((m) => /^decision/i.test(m.key)) && !hasService(/decision/i)) res.set('ext:decision', { id: 'ext:decision', type: 'SERVICE', name: translate('canvas.res.decision'), description: translate('canvas.res.decisionDesc'), iconId: 'decisions', status: 'ok' });
     for (const r of res.values()) items.push({ kind: 'resource', id: r.id, res: r, cls: classOf(r), stats: r.stats ?? {} });
     const perms: CanvasPermission[] = input.topology.permissions.map((p) => ({ ...p }));

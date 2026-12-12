@@ -269,7 +269,7 @@
 }
 .cv-tb__grp { display: flex; align-items: center; gap: 2px; padding: 0 4px; }
 .cv-tb__grp + .cv-tb__grp { border-left: 1px solid var(--line); }
-.cv-tb__cap { font: 500 10px/1 var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding: 0 6px 0 4px; }
+.cv-tb__cap { font: 500 10px/1 var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding: 0 6px 0 4px; white-space: nowrap; }
 .cv-tb__seg .cv-tb__btn { border-radius: 0; border: 1px solid var(--line); margin-left: -1px; }
 .cv-tb__seg .cv-tb__btn:nth-child(2) { border-radius: 5px 0 0 5px; }
 .cv-tb__seg .cv-tb__btn:last-child { border-radius: 0 5px 5px 0; }
