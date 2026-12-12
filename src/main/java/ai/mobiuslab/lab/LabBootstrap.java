@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 
 /** Registers built-in tools at startup, re-hydrates agent tools, and registers new agent-written tools. */
 @Component
-public class LabBootstrap {
+public class LabBootstrap implements AgentToolRegistrar {
 
     private static final Logger log = LoggerFactory.getLogger(LabBootstrap.class);
 
@@ -58,5 +58,11 @@ public class LabBootstrap {
                 props.defaultLimits(), sandbox);
         registry.register(tool, Actor.agent(agentId));
         return tool;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public String registerAgentScript(String agentId, String toolId, String description, String scriptPath) {
+        return registerAgentTool(agentId, toolId, description, scriptPath, null).id();
     }
 }

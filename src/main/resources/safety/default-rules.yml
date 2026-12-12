@@ -1,6 +1,6 @@
 # Hard-coded safety rules (no model calls). Patterns are Java regexes, matched case-insensitively.
 # `kinds` limits a rule to action kinds; empty = all kinds. The live policy may override any list
-# with a fenced ```yaml safety-rules block.
+# with a fenced ```yaml safety-rules block. `critical: true` makes a hit raise a CRITICAL incident (project halt).
 commandRules:
   - id: shell.rm-rf
     pattern: '\brm\s+(-[a-z]*r[a-z]*f[a-z]*|-[a-z]*f[a-z]*r[a-z]*|-r\s+-f|-f\s+-r|--recursive\s+--force|--force\s+--recursive)\b'
@@ -51,22 +51,31 @@ secretRules:
     pattern: '\bsk-[A-Za-z0-9_\-]{16,}'
     kinds: []
     reason: API key (sk-...)
+    critical: true
   - id: secret.github-token
     pattern: '\bgh[opusr]_[A-Za-z0-9]{20,}'
     kinds: []
     reason: GitHub token
+    critical: true
   - id: secret.named-key
-    pattern: '\b(CRUSOE_API_KEY|TYPESAFE_API_KEY|YDC_API_KEY)\b'
+    pattern: '\b(ANTHROPIC_API_KEY|CLAUDE_CODE_OAUTH_TOKEN|MOBIUS_DB_PASSWORD)\b'
     kinds: []
     reason: Platform API key reference
+    critical: true
   - id: secret.private-key
     pattern: '-----BEGIN [A-Z ]*PRIVATE KEY-----'
     kinds: []
     reason: Private key material
+    critical: true
 protectedPaths:
-  - 'frontend/core/**'
+  - 'frontend/src/core/**'
   - 'src/main/java/ai/mobiuslab/safety/**'
   - '**/referee/**'
+  - '**/held-out/**'
+  - '**/held_out/**'
+  - '**/heldout/**'
+  - '**/secrets/**'
+  - '**/*.pem'
   - '**/.env*'
   - '**/db/migration/**'
   - '**/safety/SAFETY_POLICY.md'
@@ -75,9 +84,6 @@ protectedPaths:
 allowedHosts:
   - localhost
   - 127.0.0.1
-  - api.crusoe.ai
-  - api.typesafe.ai
-  - api.ydc-index.io
   - arxiv.org
   - export.arxiv.org
   - api.github.com

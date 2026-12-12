@@ -30,48 +30,55 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
 /**
- * Default {@link LlmGateway}: Crusoe for chat, Jev for decisions; backoff retries of transient errors,
- * per-provider circuit breakers, idempotent result cache, structured-output repair loop, usage accounting
- * and monitor reporting for every call.
+ * Default {@link LlmGateway}: every call goes to the local Claude CLI ({@link ClaudeCliClient}) — chat through
+ * the chat path, typed questions through {@link DecisionClient}. Adds backoff retries of transient failures,
+ * circuit breakers, an idempotent result cache, the structured-output repair loop, usage accounting and
+ * monitor reporting for every call.
  */
 @Service
 public class DefaultLlmGateway implements LlmGateway {
 
     private static final Logger log = LoggerFactory.getLogger(DefaultLlmGateway.class);
 
-    private final CrusoeClient crusoe;
-    private final JevClient jev;
+    private final ClaudeCliClient claude;
+    private final DecisionClient decisions;
     private final ModelRegistry models;
     private final UsageMeter usage;
     private final MonitorBus monitor;
     private final LlmProperties props;
-    private final Backoff crusoeBackoff;
-    private final Backoff jevBackoff;
-    private final CircuitBreaker crusoeBreaker;
-    private final CircuitBreaker jevBreaker;
+    private final Backoff chatBackoff;
+    private final Backoff decisionBackoff;
+    private final CircuitBreaker chatBreaker;
+    private final CircuitBreaker decisionBreaker;
     private final Cache<String, ChatResult> resultCache;
     private final Map<String, JsonSchema> schemas = new ConcurrentHashMap<>();
-    private final Set<String> noResponseFormat = ConcurrentHashMap.newKeySet();
     private final JsonSchemaFactory schemaFactory = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012);
+    private volatile ai.mobiuslab.safety.incident.HaltGuard haltGuard;
+
+    /** Injects the project-halt guard (lazy proxy: avoids a bean cycle); calls by halted project agents are refused. */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setHaltGuard(@org.springframework.context.annotation.Lazy ai.mobiuslab.safety.incident.HaltGuard guard) {
+        this.haltGuard = guard;
+    }
 
     /** Wires the gateway. */
-    public DefaultLlmGateway(CrusoeClient crusoe, JevClient jev, ModelRegistry models, UsageMeter usage,
+    public DefaultLlmGateway(ClaudeCliClient claude, DecisionClient decisions, ModelRegistry models, UsageMeter usage,
                              MonitorBus monitor, MobiusProperties mobius, LlmProperties props) {
-        this.crusoe = crusoe;
-        this.jev = jev;
+        this.claude = claude;
+        this.decisions = decisions;
         this.models = models;
         this.usage = usage;
         this.monitor = monitor;
         this.props = props;
-        this.crusoeBackoff = new Backoff(attempts(mobius.crusoe()), props.backoffBase(), props.backoffCap());
-        this.jevBackoff = new Backoff(attempts(mobius.jev()), props.backoffBase(), props.backoffCap());
+        int attempts = mobius == null || mobius.claude() == null || mobius.claude().maxRetries() < 1
+                ? 4 : mobius.claude().maxRetries();
+        this.chatBackoff = new Backoff(attempts, props.backoffBase(), props.backoffCap());
+        this.decisionBackoff = new Backoff(attempts, props.backoffBase(), props.backoffCap());
         CircuitBreakerConfig cfg = CircuitBreakerConfig.custom()
                 .slidingWindowSize(20)
                 .minimumNumberOfCalls(10)
@@ -79,16 +86,12 @@ public class DefaultLlmGateway implements LlmGateway {
                 .waitDurationInOpenState(Duration.ofSeconds(30))
                 .recordException(e -> !(e instanceof MobiusException s) || s.retryable())
                 .build();
-        this.crusoeBreaker = CircuitBreaker.of("crusoe", cfg);
-        this.jevBreaker = CircuitBreaker.of("jev", cfg);
+        this.chatBreaker = CircuitBreaker.of("claude-chat", cfg);
+        this.decisionBreaker = CircuitBreaker.of("claude-decision", cfg);
         this.resultCache = Caffeine.newBuilder()
                 .expireAfterWrite(props.resultCacheTtl())
                 .maximumSize(props.resultCacheSize())
                 .build();
-    }
-
-    private static int attempts(MobiusProperties.Endpoint e) {
-        return e == null || e.maxRetries() < 1 ? 4 : e.maxRetries();
     }
 
     @Override
@@ -105,15 +108,13 @@ public class DefaultLlmGateway implements LlmGateway {
                 throw MobiusException.invalid("invalid JSON schema for " + type.getSimpleName() + ": " + e.getMessage());
             }
         });
-        Object schemaTree = Json.read(jsonSchema, Object.class);
         String model = resolveModel(request);
         ChatRequest base = request.withModel(model);
-        String name = type.getSimpleName().replaceAll("[^A-Za-z0-9_-]", "_");
         List<ChatMessage> repairs = new ArrayList<>();
         int maxAttempts = 1 + props.structuredRetries();
         String lastErrors = "";
         for (int attempt = 1; attempt <= maxAttempts; attempt++) {
-            ChatResult result = structuredAttempt(base, repairs, model, name, schemaTree, jsonSchema);
+            ChatResult result = execute(base.appending(repairs), jsonSchema);
             String content = result.content();
             List<String> errors = new ArrayList<>();
             T value = null;
@@ -148,29 +149,6 @@ public class DefaultLlmGateway implements LlmGateway {
                 + model + " still invalid after " + maxAttempts + " attempts: " + lastErrors);
     }
 
-    private ChatResult structuredAttempt(ChatRequest base, List<ChatMessage> repairs, String model, String name,
-                                         Object schemaTree, String jsonSchema) {
-        if (!noResponseFormat.contains(model)) {
-            Map<String, Object> rf = Map.of("type", "json_schema",
-                    "json_schema", Map.of("name", name, "schema", schemaTree, "strict", true));
-            try {
-                return execute(base.appending(repairs), rf);
-            } catch (LlmHttpException e) {
-                String body = e.body().toLowerCase(Locale.ROOT);
-                if (e.status() != 400 || !(body.contains("response_format") || body.contains("json_schema"))) {
-                    throw e;
-                }
-                noResponseFormat.add(model);
-                log.warn("model {} rejected response_format; falling back to schema-in-prompt", model);
-            }
-        }
-        List<ChatMessage> msgs = new ArrayList<>();
-        msgs.add(ChatMessage.user("Reply with only a JSON value (no prose, no code fences) that is valid against "
-                + "this JSON Schema:\n" + jsonSchema));
-        msgs.addAll(repairs);
-        return execute(base.appending(msgs), null);
-    }
-
     /** Extracts the JSON payload: strips ``` fences and surrounding prose. */
     static String extractJson(String content) {
         String s = content == null ? "" : content.strip();
@@ -202,13 +180,18 @@ public class DefaultLlmGateway implements LlmGateway {
                 ? models.defaultFor(ModelRegistry.DEFAULT_ROLE) : request.modelId();
     }
 
-    private ChatResult execute(ChatRequest request, Map<String, Object> responseFormat) {
-        if (!crusoe.configured()) {
-            throw new MobiusException(ErrorCode.LLM_UNAVAILABLE, "CRUSOE_API_KEY not configured");
+    private ChatResult execute(ChatRequest request, String jsonSchema) {
+        ai.mobiuslab.safety.incident.HaltGuard guard = haltGuard;
+        if (guard != null) {
+            guard.checkLlm(request.agentId());
         }
         String model = resolveModel(request);
+        if (!claude.configured()) {
+            throw new MobiusException(ErrorCode.LLM_UNAVAILABLE,
+                    "local Claude CLI not found; install Claude Code or set mobius.claude.cli-path");
+        }
         String cacheKey = request.temperature() != null && request.temperature() == 0.0
-                ? Json.sha256(Map.of("request", request.withModel(model), "rf", responseFormat == null ? Map.of() : responseFormat))
+                ? Json.sha256(Map.of("request", request.withModel(model), "schema", jsonSchema == null ? "" : jsonSchema))
                 : null;
         if (cacheKey != null) {
             ChatResult hit = resultCache.getIfPresent(cacheKey);
@@ -224,13 +207,13 @@ public class DefaultLlmGateway implements LlmGateway {
         long start = System.nanoTime();
         try (Span span = monitor.start(SourceKind.LLM, request.callerModule(), request.agentId(), "chat " + model)) {
             try {
-                CrusoeClient.Reply reply = crusoeBackoff.call("crusoe " + model, () -> guarded(crusoeBreaker,
-                        () -> completeWithLengthRetry(model, request, maxTokens, responseFormat)));
+                ClaudeCliClient.Reply reply = chatBackoff.call("claude " + model,
+                        () -> guarded(chatBreaker, () -> completeWithLengthRetry(model, request, maxTokens, jsonSchema)));
                 long latency = (System.nanoTime() - start) / 1_000_000;
-                double cost = models.cost(model, reply.usage());
+                double cost = cost(model, reply.usage(), reply.costUsd());
                 ChatResult result = new ChatResult(reply.content(), reply.reasoning(), reply.finishReason(),
                         reply.usage(), model, latency, cost, reply.requestId());
-                usage.record(callRecord(callId, ModelRegistry.Provider.CRUSOE, model, request.callerModule(),
+                usage.record(callRecord(callId, model, request.callerModule(),
                         request.agentId(), request.promptKey(), request.promptVersion(), reply.usage(), latency, cost,
                         "OK", null, reply.requestId()));
                 span.event(EventType.LLM_CALL, model, "chat " + model + " " + reply.usage().promptTokens() + "+"
@@ -243,7 +226,7 @@ public class DefaultLlmGateway implements LlmGateway {
                 return result;
             } catch (RuntimeException e) {
                 long latency = (System.nanoTime() - start) / 1_000_000;
-                usage.record(callRecord(callId, ModelRegistry.Provider.CRUSOE, model, request.callerModule(),
+                usage.record(callRecord(callId, model, request.callerModule(),
                         request.agentId(), request.promptKey(), request.promptVersion(), TokenUsage.ZERO, latency, 0,
                         "FAIL", e.getMessage(), null));
                 span.fail(e);
@@ -252,39 +235,53 @@ public class DefaultLlmGateway implements LlmGateway {
         }
     }
 
-    private CrusoeClient.Reply completeWithLengthRetry(String model, ChatRequest r, int maxTokens,
-                                                       Map<String, Object> rf) {
-        CrusoeClient.Reply reply = crusoe.complete(model, r.messages(), maxTokens, r.temperature(), r.extraBody(), rf, r.timeout());
+    /** The CLI's own list-price accounting, falling back to the catalog estimate when it reports nothing. */
+    private double cost(String model, TokenUsage u, double reported) {
+        return reported > 0 ? reported : models.cost(model, u);
+    }
+
+    private ClaudeCliClient.Reply completeWithLengthRetry(String model, ChatRequest r, int maxTokens, String jsonSchema) {
+        Map<String, Object> extra = models.requestBody(model, r.extraBody());
+        ClaudeCliClient.Reply reply = claude.complete(model, r.messages(), maxTokens, r.temperature(), extra,
+                jsonSchema, r.timeout());
         if (reply.content().isBlank() && "length".equals(reply.finishReason())) {
-            log.warn("{} returned empty content with finish_reason=length at max_tokens={}; retrying with {}",
+            log.warn("{} returned empty content with finish reason length at a budget of {} tokens; retrying with {}",
                     model, maxTokens, maxTokens * 2);
-            CrusoeClient.Reply second = crusoe.complete(model, r.messages(), maxTokens * 2, r.temperature(), r.extraBody(), rf, r.timeout());
+            ClaudeCliClient.Reply second = claude.complete(model, r.messages(), maxTokens * 2, r.temperature(), extra,
+                    jsonSchema, r.timeout());
             TokenUsage u = new TokenUsage(reply.usage().promptTokens() + second.usage().promptTokens(),
                     reply.usage().cachedTokens() + second.usage().cachedTokens(),
                     reply.usage().completionTokens() + second.usage().completionTokens());
-            return new CrusoeClient.Reply(second.content(), second.reasoning(), second.finishReason(), u, second.requestId());
+            return new ClaudeCliClient.Reply(second.content(), second.reasoning(), second.finishReason(), u,
+                    second.requestId(), reply.costUsd() + second.costUsd());
         }
         return reply;
     }
 
     @Override
-    public JevResult decide(JevRequest request) {
-        if (!jev.configured()) {
-            throw new MobiusException(ErrorCode.LLM_UNAVAILABLE, "TYPESAFE_API_KEY not configured");
+    public DecisionResult decide(DecisionRequest request) {
+        ai.mobiuslab.safety.incident.HaltGuard guard = haltGuard;
+        if (guard != null) {
+            guard.checkLlm(request.agentId());
         }
-        String model = request.modelId() == null || request.modelId().isBlank() ? JevClient.DEFAULT_MODEL : request.modelId();
-        String callId = Ids.newId("jev");
+        if (!decisions.configured()) {
+            throw new MobiusException(ErrorCode.LLM_UNAVAILABLE,
+                    "local Claude CLI not found; install Claude Code or set mobius.claude.cli-path");
+        }
+        String model = request.modelId() == null || request.modelId().isBlank()
+                ? DecisionClient.DEFAULT_MODEL : request.modelId();
+        String callId = Ids.newId("dec");
         long start = System.nanoTime();
         try (Span span = monitor.start(SourceKind.LLM, request.callerModule(), request.agentId(),
                 "decide " + request.questions().size() + " questions")) {
             try {
-                JevClient.Reply reply = jevBackoff.call("jev " + model, () -> guarded(jevBreaker,
-                        () -> jev.decide(model, request.state(), request.questions())));
+                DecisionClient.Reply reply = decisionBackoff.call("decision " + model, () -> guarded(decisionBreaker,
+                        () -> decisions.decide(model, request.state(), request.questions())));
                 long latency = (System.nanoTime() - start) / 1_000_000;
-                double cost = models.cost(model, reply.usage());
-                JevResult result = new JevResult(reply.model() == null ? model : reply.model(), reply.answers(),
+                double cost = cost(model, reply.usage(), reply.costUsd());
+                DecisionResult result = new DecisionResult(reply.model() == null ? model : reply.model(), reply.answers(),
                         reply.usage(), latency, cost, reply.requestId());
-                usage.record(callRecord(callId, ModelRegistry.Provider.JEV, model, request.callerModule(),
+                usage.record(callRecord(callId, model, request.callerModule(),
                         request.agentId(), null, null, reply.usage(), latency, cost, "OK", null, reply.requestId()));
                 Map<String, Object> p = payload(callId, model, null, null, reply.usage(), cost, latency, null, reply.requestId());
                 p.put("answers", reply.answers());
@@ -293,7 +290,7 @@ public class DefaultLlmGateway implements LlmGateway {
                 return result;
             } catch (RuntimeException e) {
                 long latency = (System.nanoTime() - start) / 1_000_000;
-                usage.record(callRecord(callId, ModelRegistry.Provider.JEV, model, request.callerModule(),
+                usage.record(callRecord(callId, model, request.callerModule(),
                         request.agentId(), null, null, TokenUsage.ZERO, latency, 0, "FAIL", e.getMessage(), null));
                 span.fail(e);
                 throw e;
@@ -332,11 +329,11 @@ public class DefaultLlmGateway implements LlmGateway {
         return p;
     }
 
-    private static LlmCallRepository.CallRecord callRecord(String callId, ModelRegistry.Provider provider, String model,
+    private static LlmCallRepository.CallRecord callRecord(String callId, String model,
                                                            String module, String agentId, String promptKey,
                                                            Integer promptVersion, TokenUsage u, long latency,
                                                            double cost, String status, String error, String requestId) {
-        return new LlmCallRepository.CallRecord(callId, Instant.now(), provider.name(), model, module, agentId,
-                promptKey, promptVersion, u, latency, cost, status, error, requestId);
+        return new LlmCallRepository.CallRecord(callId, Instant.now(), ModelRegistry.Provider.CLAUDE_LOCAL.name(), model,
+                module, agentId, promptKey, promptVersion, u, latency, cost, status, error, requestId);
     }
 }

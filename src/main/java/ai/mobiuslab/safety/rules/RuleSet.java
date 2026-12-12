@@ -32,11 +32,32 @@ public record RuleSet(List<PatternRule> commandRules, List<PatternRule> secretRu
                 override.allowedHosts != null ? override.allowedHosts : allowedHosts);
     }
 
-    /** A regex rule with an id, limited to some action kinds (empty = all). */
-    public record PatternRule(String id, String pattern, Set<ActionKind> kinds, String reason) {
+    /** Ids of rules flagged {@code critical: true} (a hit makes a safety incident CRITICAL). */
+    public Set<String> criticalIds() {
+        Set<String> out = new java.util.HashSet<>();
+        for (List<PatternRule> l : java.util.Arrays.asList(commandRules, secretRules)) {
+            if (l != null) {
+                l.stream().filter(PatternRule::isCritical).forEach(r -> out.add(r.id()));
+            }
+        }
+        return out;
+    }
+
+    /** A regex rule with an id, limited to some action kinds (empty = all); {@code critical} escalates incidents. */
+    public record PatternRule(String id, String pattern, Set<ActionKind> kinds, String reason, Boolean critical) {
 
         public PatternRule {
             kinds = kinds == null ? Set.of() : Set.copyOf(kinds);
+        }
+
+        /** Non-critical rule. */
+        public PatternRule(String id, String pattern, Set<ActionKind> kinds, String reason) {
+            this(id, pattern, kinds, reason, null);
+        }
+
+        /** True when flagged critical. */
+        public boolean isCritical() {
+            return Boolean.TRUE.equals(critical);
         }
 
         /** True when the rule applies to this action kind. */

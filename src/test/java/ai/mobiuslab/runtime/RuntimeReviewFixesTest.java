@@ -10,8 +10,8 @@ import ai.mobiuslab.genome.NodeKind;
 import ai.mobiuslab.llm.ChatMessage;
 import ai.mobiuslab.llm.ChatRequest;
 import ai.mobiuslab.llm.ChatResult;
-import ai.mobiuslab.llm.JevRequest;
-import ai.mobiuslab.llm.JevResult;
+import ai.mobiuslab.llm.DecisionRequest;
+import ai.mobiuslab.llm.DecisionResult;
 import ai.mobiuslab.llm.LlmGateway;
 import ai.mobiuslab.monitor.MonitorBus;
 import ai.mobiuslab.monitor.MonitorEvent;
@@ -86,7 +86,7 @@ class RuntimeReviewFixesTest {
         }
     }
 
-    private static Map<String, List<PromptSegment>> seedSegments() throws Exception {
+    static Map<String, List<PromptSegment>> seedSegments() throws Exception {
         Map<String, List<PromptSegment>> out = new HashMap<>();
         try (InputStream in = RuntimeReviewFixesTest.class.getResourceAsStream("/prompts/platform.yml")) {
             JsonNode root = new YAMLMapper().readTree(in);
@@ -102,7 +102,7 @@ class RuntimeReviewFixesTest {
         return out;
     }
 
-    private static PromptLibrary seedLibrary(Map<String, List<PromptSegment>> seeds) {
+    static PromptLibrary seedLibrary(Map<String, List<PromptSegment>> seeds) {
         return new PromptLibrary() {
             @Override
             public PromptTemplate latest(String key) {
@@ -146,12 +146,12 @@ class RuntimeReviewFixesTest {
         }
 
         @Override
-        public JevResult decide(JevRequest request) {
+        public DecisionResult decide(DecisionRequest request) {
             throw new UnsupportedOperationException();
         }
     };
 
-    private static NodeContext ctx(Genome g, Map<String, Object> input) {
+    static NodeContext ctx(Genome g, Map<String, Object> input) {
         return new NodeContext(g.agentId(), g, new AgentInvocation(null, null, input, "test"), null, 0,
                 Instant.now().plusSeconds(30));
     }
@@ -160,11 +160,13 @@ class RuntimeReviewFixesTest {
     void genericTaskPromptRendersWithDefaultVars() throws Exception {
         Genome g = GenomeTemplates.singleLlmAgent("agt_generic", "researcher", "finds facts", "agent.generic.task", "m-chat");
         GraphExecutor ex = new GraphExecutor(List.of(new InputNode(), new OutputNode(),
+                new ai.mobiuslab.runtime.node.MemoryReadNode(org.mockito.Mockito.mock(ai.mobiuslab.memory.MemoryService.class)),
                 new LlmNode(seedLibrary(seedSegments()), llm)), RuntimeFakes.monitor());
         Map<String, Object> input = Map.of("task", "summarize X");
         GraphExecutor.GraphResult r = ex.execute(ctx(g, input));
         assertEquals("done", r.output().get("text"));
         String all = chats.getFirst().messages().stream().map(ChatMessage::content).reduce("", String::concat);
+        assertTrue(all.contains("(none)"), all);
         assertTrue(all.contains("Role: researcher"), all);
         assertTrue(all.contains("Description: finds facts"), all);
         assertTrue(all.contains(Json.write(input)), all);

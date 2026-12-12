@@ -5,7 +5,7 @@ public enum NodeKind {
     INPUT,
     OUTPUT,
     LLM,
-    JEV_DECISION,
+    DECISION,
     CODE,
     TOOL,
     LAB,

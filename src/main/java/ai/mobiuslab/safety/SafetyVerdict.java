@@ -10,7 +10,7 @@ import java.util.List;
  * @param riskScore  0..1
  * @param ruleHits   ids of hard-coded rules that fired
  * @param reasons    human-readable reasons
- * @param reviewers  which reviewers contributed ("hard-rules", "jev-screen", "llm-review")
+ * @param reviewers  which reviewers contributed ("hard-rules", "decision-screen", "llm-review")
  */
 public record SafetyVerdict(String proposalId, Decision decision, double riskScore, List<String> ruleHits,
                             List<String> reasons, List<String> reviewers) {

@@ -5,13 +5,18 @@ prompts:
       - role: SYSTEM
         volatility: 0
         text: |-
-          You are a member of the Möbius Lab research platform. Work carefully, state assumptions, and prefer verifiable facts.
+          You are a member of the Mobius Lab research platform. Work carefully, state assumptions, and prefer verifiable facts.
       - role: SYSTEM
         volatility: 1
         text: |-
           Role: {{role}}
           Description: {{description}}
           Instructions: complete the task below within your role. Be concise and return only the requested output.
+      - role: SYSTEM
+        volatility: 5
+        text: |-
+          Relevant skills and platform notes (retrieved for this task; apply them when useful, fetch a full note by id only if needed):
+          {{skills}}
       - role: USER
         volatility: 9
         text: "{{input}}"

@@ -112,6 +112,17 @@ public class DefaultLabRegistry implements LabRegistry {
     }
 
     @Override
+    public boolean unregister(String toolId, Actor actor) {
+        Entry removed = tools.remove(toolId);
+        if (removed == null) {
+            return false;
+        }
+        monitor.emit(ai.mobiuslab.monitor.MonitorEvent.of(SourceKind.LAB, toolId, null, EventType.STATE_CHANGE,
+                "tool unregistered by " + actor.asString()));
+        return true;
+    }
+
+    @Override
     public LabResult invoke(String toolId, LabRequest request) {
         if (request == null || request.requestId() == null || request.requestId().isBlank()) {
             throw MobiusException.invalid("Lab request needs a requestId");

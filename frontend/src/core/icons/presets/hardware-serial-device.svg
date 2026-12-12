@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+<title>Serial device</title>
+<style>.sd-bit{animation:sd-bit 1.5s cubic-bezier(0.76, 0, 0.24, 1) infinite}.sd-b2{animation-delay:.3s}.sd-b3{animation-delay:.6s}@keyframes sd-bit{0%,100%{opacity:.25}50%{opacity:1}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style>
+<g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3.5 8h17l-2.5 8h-12z"/>
+<circle class="sd-bit" cx="8.5" cy="11" r="0.8" fill="currentColor" stroke="none"/>
+<circle class="sd-bit sd-b2" cx="12" cy="11" r="0.8" fill="currentColor" stroke="none"/>
+<circle class="sd-bit sd-b3" cx="15.5" cy="11" r="0.8" fill="currentColor" stroke="none"/>
+<path d="M10 13.5h4" opacity="0.45"/>
+<path d="M12 16v3.5a1.5 1.5 0 0 1-1.5 1.5H7" opacity="0.45"/>
+</g>
+</svg>

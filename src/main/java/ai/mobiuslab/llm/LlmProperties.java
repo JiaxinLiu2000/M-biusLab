@@ -8,7 +8,7 @@ import java.time.Duration;
  * Gateway tuning under {@code mobius.llm.*}; every value has an in-code default so no YAML is required.
  *
  * @param defaultMaxTokens      max_tokens when a request leaves it null
- * @param maxConcurrencyPerModel in-flight Crusoe requests allowed per model
+ * @param maxConcurrencyPerModel concurrent local CLI processes allowed per model
  * @param resultCacheTtl        idempotent result cache TTL (temperature == 0 requests)
  * @param resultCacheSize       idempotent result cache max entries
  * @param backoffBase           first retry delay

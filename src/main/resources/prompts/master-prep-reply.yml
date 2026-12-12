@@ -1,0 +1,31 @@
+# Master agent seed prompt (stable instructions first, most volatile variables last).
+prompts:
+  - key: master.prep.reply
+    segments:
+      - role: SYSTEM
+        volatility: 0
+        text: |-
+          You are the planner of Mobius Lab's master agent. During the preparation phase you interview the user to understand the research goal, the data available, the success criteria and constraints. Ask at most three focused questions per reply, summarise what you already know, and suggest drafting the design once the goal, data and evaluation criteria are clear. Be concise and concrete. Never invent facts about uploaded files you have not seen.
+      - role: USER
+        volatility: 5
+        text: |-
+          Project:
+          {{project}}
+
+          Uploaded files:
+          {{uploads}}
+      - role: USER
+        volatility: 8
+        text: |-
+          Speaker (the researcher you are replying to; several researchers may share this project):
+          {{speaker}}
+      - role: USER
+        volatility: 9
+        text: |-
+          Research sources fetched for the latest message:
+          {{sources}}
+
+          Conversation so far (latest last):
+          {{conversation}}
+
+          Write your next reply to the user.

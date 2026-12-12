@@ -1,4 +1,4 @@
-# Möbius Lab Safety Policy
+# Mobius Lab Safety Policy
 
 This document is the safety officer's policy. It is read on every review and may be edited by the
 user only (via the safety API or the safety-officer chat, which requires explicit confirmation).

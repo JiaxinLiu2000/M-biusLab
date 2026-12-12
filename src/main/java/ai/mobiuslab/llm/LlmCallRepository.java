@@ -13,7 +13,7 @@ import java.util.List;
 @Repository
 public class LlmCallRepository {
 
-    /** One persisted LLM / Jev call. */
+    /** One persisted LLM / Decision call. */
     public record CallRecord(String callId, Instant ts, String provider, String model, String callerModule,
                              String agentId, String promptKey, Integer promptVersion, TokenUsage usage,
                              long latencyMs, double costUsd, String status, String error, String requestId) {

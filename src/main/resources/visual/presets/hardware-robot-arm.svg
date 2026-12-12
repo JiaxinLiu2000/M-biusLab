@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+<title>Robot arm</title>
+<style>.ra-arm{transform-origin:7px 18px;animation:ra-arm 3s cubic-bezier(0.76, 0, 0.24, 1) infinite}@keyframes ra-arm{0%,100%{transform:rotate(0)}50%{transform:rotate(-10deg)}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style>
+<g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3.5 21.5h9M5 21.5v-1.5a2 2 0 0 1 2-2h0a2 2 0 0 1 2 2v1.5"/>
+<g class="ra-arm"><path d="M7 18l3-9 7 2"/><circle cx="10" cy="9" r="1.25"/><path d="M17 11l2.5-1.5M17 11l2 2" /></g>
+</g>
+</svg>

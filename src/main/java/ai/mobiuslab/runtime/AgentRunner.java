@@ -1,8 +1,8 @@
 package ai.mobiuslab.runtime;
 
 /**
- * Executes an agent's active genome graph once. {@link #runGenome} lets the planned
- * keep-or-roll-back loop run a specific candidate genome.
+ * Executes an agent's active genome graph once. Used by triggers, the team topology engine, the
+ * master agent and the evolution engine (which may run a specific candidate genome).
  */
 public interface AgentRunner {
 

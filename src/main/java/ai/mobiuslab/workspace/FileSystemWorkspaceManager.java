@@ -8,6 +8,10 @@ import ai.mobiuslab.monitor.EventType;
 import ai.mobiuslab.monitor.MonitorBus;
 import ai.mobiuslab.monitor.MonitorEvent;
 import ai.mobiuslab.monitor.SourceKind;
+import ai.mobiuslab.safety.ActionKind;
+import ai.mobiuslab.safety.ActionProposal;
+import ai.mobiuslab.common.Actor;
+import ai.mobiuslab.safety.SafetyGate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
@@ -22,11 +26,13 @@ import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.TreeMap;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ConcurrentHashMap;
@@ -51,13 +57,18 @@ public class FileSystemWorkspaceManager implements WorkspaceManager {
     private final Path sharedBase;
     private final MonitorBus monitor;
     private final Function<String, String> ownerResolver;
+    private final Function<String, Optional<Path>> projectRootResolver;
+    private final ObjectProvider<SafetyGate> safety;
     private final ConcurrentHashMap<String, LockRef> locks = new ConcurrentHashMap<>();
 
     /** Spring constructor; {@code workspaceOwnerResolver} maps agentId to the owning workspace id. */
     @org.springframework.beans.factory.annotation.Autowired
     public FileSystemWorkspaceManager(MobiusProperties props, MonitorBus monitor,
-                                      @Qualifier("workspaceOwnerResolver") ObjectProvider<Function<String, String>> ownerResolver) {
-        this(props.homePath().resolve("workspaces"), monitor, ownerResolver.getIfAvailable(() -> Function.identity()));
+                                      @Qualifier("workspaceOwnerResolver") ObjectProvider<Function<String, String>> ownerResolver,
+                                      @Qualifier("projectRootResolver") ObjectProvider<Function<String, Optional<Path>>> projectRootResolver,
+                                      ObjectProvider<SafetyGate> safety) {
+        this(props.homePath().resolve("workspaces"), monitor, ownerResolver.getIfAvailable(() -> Function.identity()),
+                projectRootResolver.getIfAvailable(() -> id -> Optional.empty()), safety);
     }
 
     /** Direct constructor (tests / tools) with an explicit workspaces base directory. */
@@ -67,6 +78,20 @@ public class FileSystemWorkspaceManager implements WorkspaceManager {
         this.sharedBase = base.resolve("shared");
         this.monitor = monitor;
         this.ownerResolver = ownerResolver == null ? Function.identity() : ownerResolver;
+        this.projectRootResolver = id -> Optional.empty();
+        this.safety = null;
+    }
+
+    /** Full constructor with project-folder resolution (agentId -> root, empty when not granted) and safety gate. */
+    public FileSystemWorkspaceManager(Path workspacesBase, MonitorBus monitor, Function<String, String> ownerResolver,
+                                      Function<String, Optional<Path>> projectRootResolver, ObjectProvider<SafetyGate> safety) {
+        Path base = workspacesBase.toAbsolutePath().normalize();
+        this.agentsBase = base.resolve("agents");
+        this.sharedBase = base.resolve("shared");
+        this.monitor = monitor;
+        this.ownerResolver = ownerResolver == null ? Function.identity() : ownerResolver;
+        this.projectRootResolver = projectRootResolver == null ? id -> Optional.empty() : projectRootResolver;
+        this.safety = safety;
     }
 
     /** Per-path lock plus a reference count used to drop idle entries. */
@@ -92,9 +117,46 @@ public class FileSystemWorkspaceManager implements WorkspaceManager {
     }
 
     @Override
+    public Path projectRoot(String agentId) {
+        validateAgentId(agentId);
+        Optional<Path> root = projectRootResolver.apply(agentId);
+        if (root == null || root.isEmpty()) {
+            throw new MobiusException(ErrorCode.FORBIDDEN, "Agent " + agentId + " has no project-read access");
+        }
+        return ensureDir(root.get().toAbsolutePath().normalize());
+    }
+
+    @Override
+    public Path writeProjectFile(String agentId, String relativePath, String content) {
+        Path target = confine(projectRoot(agentId), relativePath);
+        SafetyGate gate = safety == null ? null : safety.getIfAvailable();
+        if (gate == null) {
+            throw new MobiusException(ErrorCode.FORBIDDEN, "Project writes require the safety gate");
+        }
+        gate.require(ActionProposal.of(Actor.agent(agentId), ActionKind.PROJECT_FILE_WRITE, relativePath,
+                "write project file", content == null ? "" : content));
+        try {
+            Files.createDirectories(target.getParent());
+            Files.writeString(target, content == null ? "" : content, StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new MobiusException(ErrorCode.INTERNAL, "Cannot write project file " + relativePath, e);
+        }
+        monitor.emit(MonitorEvent.of(SourceKind.WORKSPACE, agentId, null, EventType.DATA_FLOW,
+                "project write " + relativePath).withTarget(relativePath).withMetrics("OK", 0, 0));
+        return target;
+    }
+
+    @Override
     public Path resolve(String agentId, WorkspaceArea area, String relativePath) {
-        Path root = area == WorkspaceArea.SHARED ? sharedRoot() : agentRoot(agentId);
-        return confine(root, relativePath);
+        return confine(areaRoot(agentId, area), relativePath);
+    }
+
+    private Path areaRoot(String agentId, WorkspaceArea area) {
+        return switch (area) {
+            case SHARED -> sharedRoot();
+            case PROJECT -> projectRoot(agentId);
+            case PRIVATE -> agentRoot(agentId);
+        };
     }
 
     @Override
@@ -120,7 +182,7 @@ public class FileSystemWorkspaceManager implements WorkspaceManager {
 
     @Override
     public List<FileEntry> list(String agentId, WorkspaceArea area, String relativeDir) {
-        Path root = area == WorkspaceArea.SHARED ? sharedRoot() : agentRoot(agentId);
+        Path root = areaRoot(agentId, area);
         Path dir = confine(root, relativeDir);
         if (!Files.isDirectory(dir)) {
             return List.of();

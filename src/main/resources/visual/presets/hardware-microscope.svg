@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+<title>Microscope</title>
+<style>.ms-tube{animation:ms-tube 2.8s cubic-bezier(0.76, 0, 0.24, 1) infinite}@keyframes ms-tube{0%,100%{transform:translateY(0)}50%{transform:translateY(1px)}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style>
+<g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+<g class="ms-tube"><path d="M10 3.5l3 1.5-3.5 7-3-1.5z"/><line x1="7" y1="12" x2="8.5" y2="13"/></g>
+<path d="M14.5 9.5a5 5 0 0 1-1.5 9.5"/>
+<path d="M4 21h16M8 18h7" opacity="0.45"/>
+<path d="M6 21v-1.5a1.5 1.5 0 0 1 1.5-1.5"/>
+</g>
+</svg>

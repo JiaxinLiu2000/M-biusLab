@@ -36,6 +36,24 @@ public class JdbcModuleCatalog implements ModuleCatalog {
         this.revisions = revisions;
     }
 
+    private List<ModuleListener> listeners = List.of();
+
+    /** Optional observers notified after a module is registered or reused (e.g. the icon binder). */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setListeners(List<ModuleListener> listeners) {
+        this.listeners = listeners == null ? List.of() : List.copyOf(listeners);
+    }
+
+    private void notifyListeners(java.util.function.Consumer<ModuleListener> call) {
+        for (ModuleListener l : listeners) {
+            try {
+                call.accept(l);
+            } catch (RuntimeException e) {
+                log.warn("module listener {} failed: {}", l.getClass().getSimpleName(), e.getMessage());
+            }
+        }
+    }
+
     /** {@inheritDoc} */
     @Override
     public ModuleDef register(ModuleDef def, Actor actor) {
@@ -58,6 +76,7 @@ public class JdbcModuleCatalog implements ModuleCatalog {
                         .param("o", row.originGenomeId()).param("by", actor.asString()).update();
                 revisions.record("module_def", row.moduleId() + "@" + version, "INSERT", actor, "register", null, row);
                 log.info("module registered {}@{}", row.moduleId(), version);
+                notifyListeners(l -> l.onRegistered(row, actor));
                 return row;
             } catch (DuplicateKeyException e) {
                 if (def.version() > 0) {
@@ -107,6 +126,7 @@ public class JdbcModuleCatalog implements ModuleCatalog {
         }
         revisions.record("module_def", moduleId + "@" + version, "REUSE", Actor.SYSTEM, "markReused", null, null);
         cache.invalidate(moduleId + "@" + version);
+        notifyListeners(l -> l.onReused(moduleId, version));
     }
 
     private ModuleDef map(ResultSet rs, int i) throws SQLException {

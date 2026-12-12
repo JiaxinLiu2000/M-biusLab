@@ -16,3 +16,5 @@ Docker sandbox for running agent python code.
 | `LabProperties` | `mobius.lab.*` (defaultTimeout 5m, sandboxImage, sandboxMemory 512m, sandboxCpus 1.0, sandboxTimeout 120s, pythonRunnerPermits 2). |
 
 Dependencies: `common`, `monitor`, `safety` (lazy `ObjectProvider`), `workspace`. All classes are thread-safe.
+
+- `AgentToolRegistrar`: interface (implemented by `LabBootstrap`) used by evolution to register agent-written modules.

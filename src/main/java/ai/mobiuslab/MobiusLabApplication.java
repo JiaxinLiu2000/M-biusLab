@@ -5,7 +5,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
-/** Entry point of the Möbius Lab self-evolving research agent platform backend. */
+/** Entry point of the Mobius Lab self-evolving research agent platform backend. */
 @SpringBootApplication
 @ConfigurationPropertiesScan
 @EnableScheduling

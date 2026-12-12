@@ -1,4 +1,4 @@
-# Local infrastructure for Möbius Lab: MySQL (relational store) and Qdrant (vector store).
+# Local infrastructure for Mobius Lab: MySQL (relational store) and Qdrant (vector store).
 services:
   mysql:
     image: mysql:8.4

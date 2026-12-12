@@ -10,16 +10,16 @@ import ai.mobiuslab.genome.NodeKind;
 import ai.mobiuslab.llm.ChatMessage;
 import ai.mobiuslab.llm.ChatRequest;
 import ai.mobiuslab.llm.ChatResult;
-import ai.mobiuslab.llm.JevAnswer;
-import ai.mobiuslab.llm.JevRequest;
-import ai.mobiuslab.llm.JevResult;
+import ai.mobiuslab.llm.DecisionAnswer;
+import ai.mobiuslab.llm.DecisionRequest;
+import ai.mobiuslab.llm.DecisionResult;
 import ai.mobiuslab.llm.LlmGateway;
 import ai.mobiuslab.prompt.PromptLibrary;
 import ai.mobiuslab.prompt.PromptSegment;
 import ai.mobiuslab.prompt.PromptTemplate;
 import ai.mobiuslab.runtime.node.CodeNode;
 import ai.mobiuslab.runtime.node.InputNode;
-import ai.mobiuslab.runtime.node.JevDecisionNode;
+import ai.mobiuslab.runtime.node.DecisionNode;
 import ai.mobiuslab.runtime.node.LlmNode;
 import ai.mobiuslab.runtime.node.OutputNode;
 import org.junit.jupiter.api.Test;
@@ -38,7 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GraphExecutorTest {
 
-    private final List<JevRequest> jevCalls = new CopyOnWriteArrayList<>();
+    private final List<DecisionRequest> decisionCalls = new CopyOnWriteArrayList<>();
     private final List<ChatRequest> chatCalls = new CopyOnWriteArrayList<>();
     private final AtomicInteger counted = new AtomicInteger();
 
@@ -56,10 +56,10 @@ class GraphExecutorTest {
         }
 
         @Override
-        public JevResult decide(JevRequest request) {
-            jevCalls.add(request);
-            return new JevResult("jev", Map.of("route", new JevAnswer("choice", null, "billing", null, null, 0.8),
-                    "urgent", new JevAnswer("noul", 0.93, null, null, null, null)), null, 1, 0.002, "j1");
+        public DecisionResult decide(DecisionRequest request) {
+            decisionCalls.add(request);
+            return new DecisionResult("decision", Map.of("route", new DecisionAnswer("choice", null, "billing", null, null, 0.8),
+                    "urgent", new DecisionAnswer("noul", 0.93, null, null, null, null)), null, 1, 0.002, "j1");
         }
     };
 
@@ -101,7 +101,7 @@ class GraphExecutorTest {
             return Map.of();
         }));
         fns.add(new BuiltinCodeFunctions.Fn("test.count", (in, cfg) -> Map.of("n", counted.incrementAndGet())));
-        List<Node> nodes = List.of(new InputNode(), new OutputNode(), new JevDecisionNode(llm), new LlmNode(prompts, llm),
+        List<Node> nodes = List.of(new InputNode(), new OutputNode(), new DecisionNode(llm), new LlmNode(prompts, llm),
                 new CodeNode(new CodeFunctionRegistry(fns)));
         return new GraphExecutor(nodes, RuntimeFakes.monitor());
     }
@@ -109,7 +109,7 @@ class GraphExecutorTest {
     private static Genome routingGenome() {
         List<NodeGene> nodes = List.of(
                 node("in", NodeKind.INPUT, null, Map.of()),
-                node("jev", NodeKind.JEV_DECISION, null, Map.of("questions", Map.of(
+                node("decision", NodeKind.DECISION, null, Map.of("questions", Map.of(
                         "route", Map.of("type", "choice", "instructions", "Which team?",
                                 "criteria", Map.of("billing", "money", "tech", "bugs")),
                         "urgent", Map.of("type", "noul", "instructions", "Urgent?")))),
@@ -117,11 +117,11 @@ class GraphExecutorTest {
                 node("tech", NodeKind.CODE, null, Map.of("function", "text.template", "template", "tech: {{ticket}}")),
                 node("techFollow", NodeKind.CODE, null, Map.of("function", "test.count")),
                 node("out", NodeKind.OUTPUT, null, Map.of()));
-        List<EdgeGene> edges = List.of(new EdgeGene("in", "jev", null),
-                new EdgeGene("jev", "billing", "route == billing"),
-                new EdgeGene("jev", "tech", "route == 'tech'"),
+        List<EdgeGene> edges = List.of(new EdgeGene("in", "decision", null),
+                new EdgeGene("decision", "billing", "route == billing"),
+                new EdgeGene("decision", "tech", "route == 'tech'"),
                 new EdgeGene("tech", "techFollow", null),
-                new EdgeGene("jev", "out", null),
+                new EdgeGene("decision", "out", null),
                 new EdgeGene("billing", "out", null),
                 new EdgeGene("techFollow", "out", null));
         return GenomeTemplates.graph("agt_router", "router", "m-chat", nodes, edges);
@@ -133,17 +133,17 @@ class GraphExecutorTest {
     }
 
     @Test
-    void jevDecisionRoutesDownMatchingConditionalEdgeOnly() {
+    void decisionDecisionRoutesDownMatchingConditionalEdgeOnly() {
         GraphExecutor.GraphResult r = executor().execute(ctx(routingGenome(), Map.of("ticket", "refund my invoice")));
-        assertEquals(List.of("in", "jev", "billing", "out"), r.executed());
+        assertEquals(List.of("in", "decision", "billing", "out"), r.executed());
         assertEquals(List.of("tech", "techFollow"), r.skipped());
         assertEquals("answer for refund my invoice", r.output().get("text"));
         assertEquals("billing", r.output().get("route"));
         assertEquals(0.8, r.output().get("route_confidence"));
         assertEquals(0.93, r.output().get("urgent"));
         assertEquals(0, counted.get());
-        assertEquals(1, jevCalls.size());
-        assertEquals(Map.of("ticket", "refund my invoice"), jevCalls.getFirst().state());
+        assertEquals(1, decisionCalls.size());
+        assertEquals(Map.of("ticket", "refund my invoice"), decisionCalls.getFirst().state());
         assertEquals("m-chat", chatCalls.getFirst().modelId());
         assertEquals(3, chatCalls.getFirst().promptVersion());
         assertEquals(0.012, r.costUsd(), 1e-9);

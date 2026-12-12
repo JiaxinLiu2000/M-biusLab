@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+<title>Web search</title>
+<style>.ws-lens{animation:ws-lens 3s cubic-bezier(0.76, 0, 0.24, 1) infinite}@keyframes ws-lens{0%,100%{transform:translate(0,0)}33%{transform:translate(1.5px,-1px)}66%{transform:translate(-1px,1px)}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style>
+<g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10" cy="10" r="7" opacity="0.45"/>
+<path d="M3 10h14M10 3c2 2 2.8 4.5 2.8 7S12 15 10 17M10 3c-2 2-2.8 4.5-2.8 7s.8 5 2.8 7" opacity="0.45"/>
+<g class="ws-lens"><circle cx="15.5" cy="15.5" r="3.5"/><line x1="18" y1="18" x2="21" y2="21"/></g>
+</g>
+</svg>

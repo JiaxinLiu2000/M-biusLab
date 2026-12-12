@@ -1,0 +1,81 @@
+/* Research-instrument layer: journal figures, small-caps kickers, tabular numbers, specimen plates, LEDs,
+   and serif headings applied across shell + ui primitives. Loaded after ui.css. */
+
+.sl-serif { font-family: var(--font-serif); letter-spacing: -0.01em; }
+.sl-kicker {
+  font-family: var(--font-sans); font-size: 10.5px; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted);
+}
+.sl-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.sl-unit { margin-left: 0.2em; font-size: 0.82em; color: var(--muted); }
+
+.sl-figure { margin: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.sl-figure__title { font-size: var(--fs-15); color: var(--ink); }
+.sl-caption {
+  font-family: var(--font-serif); font-style: italic; font-size: 12.5px; line-height: 1.45; color: var(--ink-2);
+}
+.sl-caption__n { font-style: normal; font-weight: 600; color: var(--ink); }
+
+.sl-table { width: 100%; border-collapse: collapse; font-size: var(--fs-12);
+  border-top: 1.5px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.sl-table th { text-align: left; font-weight: 500; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--ink-2); padding: 6px 8px; border-bottom: 1px solid var(--line-strong); }
+.sl-table td { padding: 5px 8px; border: 0; }
+.sl-table td.num, .sl-table th.num, .sl-table td[data-num] { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+.sl-plate {
+  display: inline-flex; align-items: center; gap: 6px; padding: 1px 6px; height: 20px;
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.02em; color: var(--ink);
+  border: 1px solid var(--line-strong); border-radius: 2px; white-space: nowrap;
+}
+
+.sl-led {
+  display: inline-block; width: 7px; height: 7px; border-radius: 50%; flex: none;
+  background: var(--muted); box-shadow: 0 0 0 1px var(--line-strong);
+}
+.sl-led[data-state='ok'] { background: var(--ok); box-shadow: 0 0 0 2px var(--ok-soft); }
+.sl-led[data-state='idle'] { background: transparent; box-shadow: inset 0 0 0 1px var(--muted); }
+.sl-led[data-state='running'] { background: var(--accent); box-shadow: var(--trace-glow, 0 0 0) var(--accent); animation: sl-led-pulse 1.4s var(--ease-in-out) infinite; }
+.sl-led[data-state='warn'] { background: var(--warn); box-shadow: 0 0 0 2px var(--warn-soft); }
+.sl-led[data-state='alert'] { background: var(--alert); box-shadow: 0 0 0 2px var(--alert-soft); }
+.sl-led[data-state='halted'] { background: var(--alert); border-radius: 1px; }
+@keyframes sl-led-pulse { 50% { opacity: 0.35; } }
+
+.sl-logline { font-family: var(--font-mono); font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sl-logline > * + *::before { content: ' · '; color: var(--line-strong); }
+
+.sl-empty { font-family: var(--font-serif); font-style: italic; color: var(--muted); font-size: var(--fs-13); }
+
+/* ---- Global typography ---- */
+h1, h2, h3, .ui-panel__title, .ui-drawer__title, dialog h2 {
+  font-family: var(--font-display, var(--font-serif)); font-weight: var(--font-display-weight, 600); letter-spacing: -0.015em;
+}
+input[type='number'], .ui-kbd, code, kbd { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.ui-tooltip, [role='tooltip'] { font-family: var(--font-sans); font-size: 11px; letter-spacing: 0.02em; }
+.caution-tape, [class*='caution'] { font-family: var(--font-mono); }
+
+/* ---- Masthead ---- */
+.shell-top.shell-top { border-bottom: 1px solid var(--ink); box-shadow: 0 2px 0 -1px var(--surface), 0 3px 0 -1px var(--line-strong); }
+.shell-brand { gap: 10px; }
+.shell-brand__words { display: flex; flex-direction: column; line-height: 1.05; }
+.shell-brand__name { font-family: var(--font-serif); font-size: 17px; font-weight: 600; letter-spacing: -0.02em; }
+.shell-brand__sub { font-size: 8.5px; text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted); white-space: nowrap; }
+.shell-select select { font-family: var(--font-serif); font-size: 14px; font-weight: 500; letter-spacing: -0.01em; }
+.shell-select .shell-phase {
+  font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-2);
+  border: 1px solid var(--line-strong); border-radius: 2px; padding: 1px 6px; background: transparent;
+}
+.shell-conn { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
+.shell-search input { font-family: var(--font-sans); }
+
+/* ---- Notebook section headers in dock panels ---- */
+.ui-panel__head { border-bottom: 1px solid var(--line-strong); }
+.ui-panel__title { font-size: 14.5px; }
+
+/* ---- Instrument controls ---- */
+button, input, select, textarea { font-family: inherit; }
+.ui-btn, .ui-icon-btn { border-radius: var(--radius-control); }
+
+/* Rail tooltips: small-caps instrument labels. */
+.shell-rail .ui-tip { font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.12em; }
+.shell-conn { display: inline-flex; align-items: center; gap: 6px; }

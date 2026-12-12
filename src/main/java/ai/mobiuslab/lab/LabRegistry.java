@@ -19,4 +19,10 @@ public interface LabRegistry {
 
     /** Invokes a tool as an agent, waiting in the tool's queue if necessary. */
     LabResult invoke(String toolId, LabRequest request);
+
+    /**
+     * Removes a tool from the in-memory registry so agents no longer see or call it (e.g. a device whose
+     * last grant was revoked). In-flight calls finish; persisted history is kept. Returns false if absent.
+     */
+    boolean unregister(String toolId, Actor actor);
 }

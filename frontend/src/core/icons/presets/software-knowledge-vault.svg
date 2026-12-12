@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+<title>Knowledge vault</title>
+<style>.kv-gem{transform-box:fill-box;transform-origin:center;animation:kv-gem 3s cubic-bezier(0.76, 0, 0.24, 1) infinite}@keyframes kv-gem{0%,100%{transform:rotate(0)}50%{transform:rotate(8deg)}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style>
+<g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+<path class="kv-gem" d="M12 2.5l6.5 5-2 11.5-4.5 2.5-4.5-2.5-2-11.5z"/>
+<path d="M12 2.5v18.5M5.5 7.5l6.5 5 6.5-5" opacity="0.45"/>
+</g>
+</svg>

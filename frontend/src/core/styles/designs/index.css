@@ -1,0 +1,6 @@
+/* All design presets; html[data-design] selects one (see DESIGN-OPTIONS.md). */
+@import './mono.css';
+@import './notebook.css';
+@import './figure.css';
+@import './console.css';
+@import './blueprint.css';

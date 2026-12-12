@@ -1,0 +1,12 @@
+# Explains the CREATE_CODE_MODULE edit to the mutation step (appended to the module list of evolution.mutate).
+prompts:
+  - key: evolution.mutate.codemodule
+    segments:
+      - role: USER
+        volatility: 2
+        text: |-
+          Extra edit op CREATE_CODE_MODULE: write a new reusable python tool when deterministic code (parsing, maths,
+          normalisation, validation) would beat prompting. Fields: {"op":"CREATE_CODE_MODULE","name":"snake_case_name",
+          "description":"what it does","source":"python 3 source","afterGeneId":"gene to insert after","operation":"run"}.
+          The script is run as python <script> <operation> <argsJson> (sys.argv[1], sys.argv[2]) and must print one JSON object to stdout.
+          It runs sandboxed with no network and is safety-reviewed; never embed task-specific expected answers.

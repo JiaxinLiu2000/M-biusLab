@@ -51,6 +51,26 @@ public class SafetyChatService {
         this.props = props;
     }
 
+    private volatile ai.mobiuslab.safety.incident.SafetyIncidentService incidents;
+
+    /** Injects the incident desk (lazy proxy) so open incidents become chat context. */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setIncidents(@org.springframework.context.annotation.Lazy ai.mobiuslab.safety.incident.SafetyIncidentService incidents) {
+        this.incidents = incidents;
+    }
+
+    private String openIncidents() {
+        var desk = incidents;
+        if (desk == null) {
+            return "";
+        }
+        try {
+            return desk.openContext(20);
+        } catch (RuntimeException e) {
+            return "";
+        }
+    }
+
     /** One stored chat message; {@code proposalStatus} is NONE, PENDING or APPLIED. */
     public record Message(String id, String role, String content, String proposedPolicy, String proposalStatus,
                           Instant createdAt) {
@@ -73,12 +93,16 @@ public class SafetyChatService {
             for (Message m : history) {
                 msgs.add("USER".equals(m.role()) ? ChatMessage.user(m.content()) : ChatMessage.assistant(m.content()));
             }
+            String incidentContext = openIncidents();
+            if (!incidentContext.isEmpty()) {
+                msgs.add(ChatMessage.system(incidentContext));
+            }
             msgs.add(ChatMessage.user(userMessage));
             monitor.flow(SourceKind.SAFETY, "user", "safety.chat", null, null, Map.of("chars", userMessage.length()));
             Answer a;
             try {
                 a = gateway.chatStructured(new ChatRequest("safety.chat", null, props.reviewModel(), msgs, 4096, 0.2,
-                        null, null, null, props.llmTimeout()), SCHEMA, Answer.class);
+                        null, null, null, props.llmTimeout()).withThinking(false), SCHEMA, Answer.class);
             } catch (MobiusException e) {
                 span.fail(e);
                 throw e;

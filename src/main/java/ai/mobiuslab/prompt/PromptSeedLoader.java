@@ -14,7 +14,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
 
-/** Imports every {@code classpath*:prompts/*.yml} prompt as version 1 on startup (idempotent). */
+/** Imports every {@code classpath*:prompts/*.yml} prompt on startup: v1 for new keys, a new SYSTEM version when a shipped seed changed and was not evolved (idempotent). */
 @Component
 public class PromptSeedLoader implements ApplicationRunner {
 

@@ -26,14 +26,16 @@ public class ModelRegistry {
     /** Role used when a request names no model. */
     public static final String DEFAULT_ROLE = "worker";
 
-    /** Model provider. */
-    public enum Provider { CRUSOE, JEV }
+    /** Model provider; every call goes through the local Claude Code CLI. */
+    public enum Provider { CLAUDE_LOCAL }
 
-    /** One catalog entry; prices are USD per 1M tokens. */
+    /** One catalog entry; prices are USD per 1M tokens (estimate only: the CLI reports the real cost). */
     public record ModelInfo(String id, Provider provider, double inputPerM, double cachedInputPerM,
-                            double outputPerM, int contextLength, List<String> roles) {
+                            double outputPerM, int contextLength, List<String> roles,
+                            Map<String, Object> requestDefaults) {
         public ModelInfo {
             roles = roles == null ? List.of() : List.copyOf(roles);
+            requestDefaults = requestDefaults == null ? Map.of() : Map.copyOf(requestDefaults);
         }
     }
 
@@ -94,10 +96,37 @@ public class ModelRegistry {
         return id;
     }
 
-    /** Provider of a model; unknown ids are assumed to be Crusoe models. */
+    /** Context length of a model in tokens, 0 when unknown. */
+    public int contextLength(String modelId) {
+        ModelInfo m = byId.get(modelId);
+        return m == null ? 0 : m.contextLength();
+    }
+
+    /** Model options for a call: catalog defaults deep-merged with the caller's extras (caller wins). */
+    public Map<String, Object> requestBody(String modelId, Map<String, Object> callerExtra) {
+        ModelInfo m = byId.get(modelId);
+        Map<String, Object> defaults = m == null ? Map.of() : m.requestDefaults();
+        return merge(defaults, callerExtra == null ? Map.of() : callerExtra);
+    }
+
+    /** Deep merge of two JSON-like maps; nested maps merge key by key, otherwise override wins. */
+    @SuppressWarnings("unchecked")
+    public static Map<String, Object> merge(Map<String, Object> base, Map<String, Object> override) {
+        Map<String, Object> out = new LinkedHashMap<>(base);
+        override.forEach((k, v) -> {
+            if (v instanceof Map<?, ?> ov && out.get(k) instanceof Map<?, ?> bv) {
+                out.put(k, merge((Map<String, Object>) bv, (Map<String, Object>) ov));
+            } else {
+                out.put(k, v);
+            }
+        });
+        return out;
+    }
+
+    /** Provider of a model; unknown ids run on the local CLI like every other model. */
     public Provider providerOf(String modelId) {
         ModelInfo m = byId.get(modelId);
-        return m == null ? Provider.CRUSOE : m.provider();
+        return m == null ? Provider.CLAUDE_LOCAL : m.provider();
     }
 
     /** Cost in USD: (prompt - cached) * input + cached * cachedInput + completion * output, per 1M tokens. */

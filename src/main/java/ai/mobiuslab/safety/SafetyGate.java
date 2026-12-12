@@ -4,7 +4,7 @@ import java.util.List;
 
 /**
  * The safety officer's review entry point. Hard-coded rules run first (obvious dangers are denied
- * without any model call); remaining proposals are screened by Jev and, when ambiguous or high-risk,
+ * without any model call); remaining proposals are screened by Decision and, when ambiguous or high-risk,
  * by an LLM reviewer. Reviews of many proposals run concurrently. Every verdict is persisted and
  * reported to the monitor.
  */

@@ -11,4 +11,4 @@ retrieved via the Hugging Face datasets-server API
   *Genomic benchmarks: a collection of datasets for genomic sequence classification.*
   BMC Genomic Data 24:25. https://doi.org/10.1186/s12863-023-01123-8
 
-Only the file format was changed (JSONL rows with `category`, `input.sequence`, `expected.label`); sequences are unmodified.
+Only the file format was changed (JSONL rows with `category` = `promoter_classification`, `input.sequence`, `expected.label`); sequences are unmodified.

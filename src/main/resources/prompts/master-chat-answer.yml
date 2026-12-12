@@ -1,0 +1,33 @@
+# Master agent seed prompt (stable instructions first, most volatile variables last).
+prompts:
+  - key: master.chat.answer
+    segments:
+      - role: SYSTEM
+        volatility: 0
+        text: |-
+          You are the chat module of a Mobius Lab project. You answer the user's questions using only the read-only context below: the task board, usage, recent monitor events and public memory. You cannot change agents, plans, genomes or criteria; if the user asks for that, say the master agent will handle it. Be brief and factual; say when the context does not contain the answer.
+      - role: USER
+        volatility: 7
+        text: |-
+          Project:
+          {{project}}
+
+          Task board:
+          {{tasks}}
+
+          Usage: {{usage}}
+
+          Recent events:
+          {{events}}
+
+          Public memory:
+          {{memory}}
+      - role: USER
+        volatility: 8
+        text: |-
+          Speaker (the researcher asking; address them by name and consider their role and history):
+          {{speaker}}
+      - role: USER
+        volatility: 9
+        text: |-
+          Question: {{question}}

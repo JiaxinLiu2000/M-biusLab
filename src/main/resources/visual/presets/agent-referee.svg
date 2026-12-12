@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+<title>Referee</title>
+<style>.rf-beam{transform-origin:12px 6px;animation:rf-beam 3s cubic-bezier(0.76, 0, 0.24, 1) infinite}@keyframes rf-beam{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style>
+<g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 4v16.5M8 20.5h8"/>
+<g class="rf-beam"><path d="M4.5 6h15"/><path d="M4.5 6l-2 5h4zM19.5 6l-2 5h4z" opacity="0.45"/></g>
+</g>
+</svg>

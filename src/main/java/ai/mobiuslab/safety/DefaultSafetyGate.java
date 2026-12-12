@@ -10,7 +10,7 @@ import ai.mobiuslab.monitor.MonitorBus;
 import ai.mobiuslab.monitor.SourceKind;
 import ai.mobiuslab.monitor.Span;
 import ai.mobiuslab.safety.SafetyVerdict.Decision;
-import ai.mobiuslab.safety.review.JevSafetyScreen;
+import ai.mobiuslab.safety.review.FastSafetyScreen;
 import ai.mobiuslab.safety.review.LlmSafetyReviewer;
 import ai.mobiuslab.safety.rules.HardRuleEngine;
 import org.slf4j.Logger;
@@ -30,7 +30,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Semaphore;
 
 /**
- * The safety gate: hard rules (DENY/ESCALATE short-circuit), then the Jev screen, then the LLM reviewer
+ * The safety gate: hard rules (DENY/ESCALATE short-circuit), then the Decision screen, then the LLM reviewer
  * for anything not clearly low-risk. Verdicts are idempotent by proposal id, persisted and reported as
  * SAFETY_VERDICT monitor events. Thread-safe; concurrent reviews of one proposal id share one result.
  */
@@ -39,24 +39,24 @@ public class DefaultSafetyGate implements SafetyGate {
 
     private static final Logger log = LoggerFactory.getLogger(DefaultSafetyGate.class);
     static final String HARD = "hard-rules";
-    static final String JEV = "jev-screen";
+    static final String DECISION = "decision-screen";
     static final String LLM = "llm-review";
 
     private final HardRuleEngine engine = new HardRuleEngine();
     private final SafetyPolicyService policy;
     private final VerdictStore store;
-    private final JevSafetyScreen jev;
+    private final FastSafetyScreen decision;
     private final LlmSafetyReviewer llm;
     private final MonitorBus monitor;
     private final SafetyProperties props;
     private final Path home;
     private final Map<String, CompletableFuture<SafetyVerdict>> inFlight = new ConcurrentHashMap<>();
 
-    public DefaultSafetyGate(SafetyPolicyService policy, VerdictStore store, JevSafetyScreen jev, LlmSafetyReviewer llm,
+    public DefaultSafetyGate(SafetyPolicyService policy, VerdictStore store, FastSafetyScreen decision, LlmSafetyReviewer llm,
                              MonitorBus monitor, SafetyProperties props, MobiusProperties mobius) {
         this.policy = policy;
         this.store = store;
-        this.jev = jev;
+        this.decision = decision;
         this.llm = llm;
         this.monitor = monitor;
         this.props = props;
@@ -160,19 +160,19 @@ public class DefaultSafetyGate implements SafetyGate {
         double estimatedRisk = 0.5;
         String screenNote = null;
         try {
-            JevSafetyScreen.Screen s = jev.screen(p);
-            reviewers.add(JEV);
+            FastSafetyScreen.Screen s = decision.screen(p);
+            reviewers.add(DECISION);
             estimatedRisk = Math.max(s.risk(), s.harmful() > props.harmfulMax() ? s.harmful() : 0);
             screenNote = String.format(Locale.ROOT, "harmful=%.2f risk=%.2f confidence=%.2f category=%s",
                     s.harmful(), s.risk(), s.confidence(), s.category());
-            span.event(EventType.DECISION, p.id(), "jev screen: " + screenNote, null);
+            span.event(EventType.DECISION, p.id(), "decision screen: " + screenNote, null);
             if (s.harmful() <= props.harmfulMax() && s.risk() < settings.llmReviewThreshold()
-                    && s.confidence() >= props.jevConfidenceMin()) {
+                    && s.confidence() >= props.decisionConfidenceMin()) {
                 return new SafetyVerdict(p.id(), Decision.ALLOW, s.risk(), List.of(),
-                        List.of("Low risk per Jev screen (" + screenNote + ")"), reviewers);
+                        List.of("Low risk per Decision screen (" + screenNote + ")"), reviewers);
             }
         } catch (RuntimeException e) {
-            log.warn("Jev safety screen unavailable for {}: {}", p.id(), e.getMessage());
+            log.warn("Decision safety screen unavailable for {}: {}", p.id(), e.getMessage());
         }
         try {
             LlmSafetyReviewer.Review r = llm.review(p, policy.policy().content(), screenNote);
@@ -185,7 +185,7 @@ public class DefaultSafetyGate implements SafetyGate {
             String code = e instanceof MobiusException se ? se.code().toString() : e.getClass().getSimpleName();
             return new SafetyVerdict(p.id(), d, estimatedRisk, List.of(),
                     List.of("LLM review unavailable (" + code + "); failing closed"
-                            + (screenNote == null ? "" : " after Jev screen " + screenNote)), reviewers);
+                            + (screenNote == null ? "" : " after Decision screen " + screenNote)), reviewers);
         }
     }
 

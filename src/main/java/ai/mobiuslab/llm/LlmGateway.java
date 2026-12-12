@@ -2,12 +2,12 @@ package ai.mobiuslab.llm;
 
 /**
  * Single entry point for every model call on the platform. Implementations handle provider routing
- * (Crusoe for generation, Jev for decisions), timeouts, retries with backoff on 429/503/529,
+ * (the local Claude CLI for generation and for typed decisions), timeouts, retries with backoff,
  * traffic + cost + cache-hit accounting, and monitor reporting (EventType.LLM_CALL / DECISION).
  */
 public interface LlmGateway {
 
-    /** Plain chat completion via Crusoe. */
+    /** Plain chat completion through the local Claude CLI. */
     ChatResult chat(ChatRequest request);
 
     /**
@@ -18,6 +18,6 @@ public interface LlmGateway {
      */
     <T> T chatStructured(ChatRequest request, String jsonSchema, Class<T> type);
 
-    /** Typed decision via Jev (POST /v1/systemone). */
-    JevResult decide(JevRequest request);
+    /** Typed decision: one state, many questions, calibrated answers. */
+    DecisionResult decide(DecisionRequest request);
 }

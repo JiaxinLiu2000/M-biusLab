@@ -28,7 +28,7 @@ public final class Backoff {
         this.cap = cap;
     }
 
-    /** Default policy: 4 attempts, 1s base, 30s cap (Crusoe-recommended shape). */
+    /** Default policy: 4 attempts, 1s base, 30s cap (shape used for every model call). */
     public static Backoff standard() {
         return new Backoff(4, Duration.ofSeconds(1), Duration.ofSeconds(30));
     }

@@ -1,0 +1,26 @@
+# Master agent seed prompt (stable instructions first, most volatile variables last).
+prompts:
+  - key: master.inbox.handle
+    segments:
+      - role: SYSTEM
+        volatility: 0
+        text: |-
+          You are the planner of a deployed Mobius Lab project, handling a request forwarded by the chat module. Reply to the user as JSON {"reply": "...", "councilProposal": null | {"kind": CREATE_AGENT|DELETE_AGENT|TOPOLOGY_CHANGE|CRITERIA_CHANGE|MASTER_SELF_EDIT|PLAN_CHANGE, "summary": "...", "details": {}}}. Propose a council decision only when the request needs a structural change; locked evaluation criteria can only change through CRITERIA_CHANGE. When the user's request changes what the team should work on, you may also return "taskPlan": [{"title": "...", "detail": "..."}] with the complete new task plan; it replaces the active tasks on the board (omit it or use null otherwise).
+      - role: USER
+        volatility: 7
+        text: |-
+          Project:
+          {{project}}
+
+          Conversation (latest last):
+          {{conversation}}
+      - role: USER
+        volatility: 8
+        text: |-
+          Speaker (the researcher who sent the request; several researchers share this lab):
+          {{speaker}}
+      - role: USER
+        volatility: 9
+        text: |-
+          Forwarded request:
+          {{request}}

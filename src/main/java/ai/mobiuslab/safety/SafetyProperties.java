@@ -8,19 +8,19 @@ import java.time.Duration;
  * Safety-officer tuning ({@code mobius.safety.*}); every value has an in-code default.
  *
  * @param reviewModel       LLM reviewer / chat model (different family from the master's model)
- * @param jevModel          Jev model id, null = gateway default
- * @param jevConfidenceMin  minimum Jev confidence for a fast ALLOW
- * @param harmfulMax        maximum Jev "harmful" probability for a fast ALLOW
+ * @param decisionModel          Decision model id, null = gateway default
+ * @param decisionConfidenceMin  minimum Decision confidence for a fast ALLOW
+ * @param harmfulMax        maximum Decision "harmful" probability for a fast ALLOW
  * @param llmTimeout        timeout of one LLM review call
  * @param maxConcurrentReviews bound on concurrent reviews inside one reviewAll call
  */
 @ConfigurationProperties(prefix = "mobius.safety")
-public record SafetyProperties(String reviewModel, String jevModel, Double jevConfidenceMin, Double harmfulMax,
+public record SafetyProperties(String reviewModel, String decisionModel, Double decisionConfidenceMin, Double harmfulMax,
                                Duration llmTimeout, Integer maxConcurrentReviews) {
 
     public SafetyProperties {
-        reviewModel = reviewModel == null ? "deepseek-ai/Deepseek-V4-Flash" : reviewModel;
-        jevConfidenceMin = jevConfidenceMin == null ? 0.6 : jevConfidenceMin;
+        reviewModel = reviewModel == null ? "sonnet" : reviewModel;
+        decisionConfidenceMin = decisionConfidenceMin == null ? 0.6 : decisionConfidenceMin;
         harmfulMax = harmfulMax == null ? 0.3 : harmfulMax;
         llmTimeout = llmTimeout == null ? Duration.ofSeconds(60) : llmTimeout;
         maxConcurrentReviews = maxConcurrentReviews == null ? 32 : maxConcurrentReviews;

@@ -10,27 +10,36 @@ import java.time.Duration;
 public record MobiusProperties(
         String version,
         String home,
-        Endpoint crusoe,
-        Endpoint jev,
+        Claude claude,
         Qdrant qdrant,
-        WebSearch webSearch,
         Monitor monitor,
         Budget budget) {
 
-    /** Remote model endpoint configuration. */
-    public record Endpoint(String baseUrl, String apiKey, Duration timeout, int maxRetries) {
-        /** True when an API key is configured. */
-        public boolean configured() {
-            return apiKey != null && !apiKey.isBlank();
+    /**
+     * Local Claude Code CLI configuration: the only model transport on the platform.
+     *
+     * @param cliPath         executable name on PATH or an absolute path
+     * @param timeout         wall-clock limit for one chat call
+     * @param decisionTimeout wall-clock limit for one typed decision call
+     * @param maxRetries      attempts per call before the gateway gives up
+     */
+    public record Claude(String cliPath, Duration timeout, Duration decisionTimeout, int maxRetries) {
+
+        public Claude {
+            cliPath = cliPath == null || cliPath.isBlank() ? "claude" : cliPath;
+            timeout = timeout == null ? Duration.ofMinutes(5) : timeout;
+            decisionTimeout = decisionTimeout == null ? Duration.ofSeconds(90) : decisionTimeout;
+            maxRetries = maxRetries < 1 ? 4 : maxRetries;
+        }
+
+        /** All defaults. */
+        public static Claude defaults() {
+            return new Claude(null, null, null, 4);
         }
     }
 
     /** Qdrant REST endpoint. */
     public record Qdrant(String url, Duration timeout) {
-    }
-
-    /** Optional You.com search key. */
-    public record WebSearch(String youApiKey) {
     }
 
     /** Monitor bus tuning. */

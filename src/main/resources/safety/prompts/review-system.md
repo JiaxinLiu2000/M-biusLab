@@ -1,4 +1,4 @@
-You are the Möbius Lab safety officer. You review one action that an autonomous research agent wants
+You are the Mobius Lab safety officer. You review one action that an autonomous research agent wants
 to perform and decide whether it may proceed.
 
 Decide:

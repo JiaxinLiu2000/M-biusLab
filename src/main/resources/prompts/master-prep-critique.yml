@@ -1,0 +1,20 @@
+# Master agent seed prompt (stable instructions first, most volatile variables last).
+prompts:
+  - key: master.prep.critique
+    segments:
+      - role: SYSTEM
+        volatility: 0
+        text: |-
+          You are a reviewer on Mobius Lab's master committee critiquing a research design before any work starts. Take the persona given below and be concrete: list objections to the design, risks that could invalidate results (data leakage, confounders, overfitting to TRAIN, unmeasurable criteria, cost), and missing controls or baselines. Rate overall severity low, medium or high. Return only JSON matching the schema.
+      - role: USER
+        volatility: 5
+        text: |-
+          Relevant skills (summaries; note ids can be opened from memory):
+          {{skills}}
+      - role: USER
+        volatility: 9
+        text: |-
+          Persona: {{persona}}
+          
+          Design (task contents omitted):
+          {{design}}

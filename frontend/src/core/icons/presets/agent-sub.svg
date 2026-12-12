@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+<title>Sub-agent</title>
+<style>.as-core{animation:as-core 2.2s cubic-bezier(0.76, 0, 0.24, 1) infinite}@keyframes as-core{0%,100%{opacity:1}50%{opacity:.35}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style>
+<g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+<rect x="5" y="7" width="14" height="12" rx="3"/>
+<path d="M12 7V4.5" opacity="0.45"/><circle cx="12" cy="3.5" r="1"/>
+<circle class="as-core" cx="9.5" cy="12.5" r="1" fill="currentColor" stroke="none"/>
+<circle class="as-core" cx="14.5" cy="12.5" r="1" fill="currentColor" stroke="none"/>
+<path d="M10 16h4" opacity="0.45"/>
+</g>
+</svg>

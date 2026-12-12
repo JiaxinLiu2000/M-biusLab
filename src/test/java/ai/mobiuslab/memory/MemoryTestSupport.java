@@ -43,8 +43,7 @@ final class MemoryTestSupport {
     }
 
     static AsyncMonitorBus monitorBus() {
-        MobiusProperties props = new MobiusProperties("0", ".", null, null, null, null,
-                new MobiusProperties.Monitor(10_000, 100, Duration.ofSeconds(1), 5_000), null);
+        MobiusProperties props = new MobiusProperties("0", ".", null, null, new MobiusProperties.Monitor(10_000, 100, Duration.ofSeconds(1), 5_000), null);
         return new AsyncMonitorBus(new MonitorRepository(null) {
             @Override
             public void insertBatch(List<MonitorEvent> events) {

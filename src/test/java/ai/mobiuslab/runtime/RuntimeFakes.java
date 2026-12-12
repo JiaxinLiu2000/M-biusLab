@@ -32,8 +32,7 @@ public final class RuntimeFakes {
             public void insertBatch(List<MonitorEvent> events) {
             }
         };
-        return new AsyncMonitorBus(repo, new MobiusProperties(null, ".", null, null, null, null,
-                new MobiusProperties.Monitor(10_000, 100, Duration.ofSeconds(1), 1000), null));
+        return new AsyncMonitorBus(repo, new MobiusProperties(null, ".", null, null, new MobiusProperties.Monitor(10_000, 100, Duration.ofSeconds(1), 1000), null));
     }
 
     /** In-memory genome service (no dedupe semantics beyond id). */

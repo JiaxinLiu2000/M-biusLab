@@ -1,0 +1,21 @@
+# Master agent seed prompt (stable instructions first, most volatile variables last).
+prompts:
+  - key: master.prep.pilot
+    segments:
+      - role: SYSTEM
+        volatility: 0
+        text: |-
+          You are a pilot worker testing one research approach on a single task. Follow the approach instructions, solve the task and reply with only the JSON object required by the output contract.
+      - role: USER
+        volatility: 5
+        text: |-
+          Approach: {{approach}}
+          Instructions:
+          {{instructions}}
+
+          {{contract}}
+      - role: USER
+        volatility: 9
+        text: |-
+          Task input:
+          {{input}}

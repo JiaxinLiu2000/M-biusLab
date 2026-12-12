@@ -5,7 +5,7 @@ package ai.mobiuslab.safety;
  *
  * @param allowNetwork              when true, NETWORK actions to non-allowlisted hosts go to review instead of DENY
  * @param requireUserForAgentDelete when true, AGENT_DELETE always escalates to the user
- * @param llmReviewThreshold        Jev risk (0..1) at or above which the LLM reviewer is consulted
+ * @param llmReviewThreshold        Decision risk (0..1) at or above which the LLM reviewer is consulted
  * @param highRiskThreshold         risk at or above which a fail-closed review DENYs instead of escalating
  */
 public record SafetySettings(Boolean allowNetwork, Boolean requireUserForAgentDelete, Double llmReviewThreshold,

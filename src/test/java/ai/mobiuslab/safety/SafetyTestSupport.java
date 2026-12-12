@@ -6,9 +6,9 @@ import ai.mobiuslab.common.MobiusException;
 import ai.mobiuslab.common.MobiusProperties;
 import ai.mobiuslab.llm.ChatRequest;
 import ai.mobiuslab.llm.ChatResult;
-import ai.mobiuslab.llm.JevAnswer;
-import ai.mobiuslab.llm.JevRequest;
-import ai.mobiuslab.llm.JevResult;
+import ai.mobiuslab.llm.DecisionAnswer;
+import ai.mobiuslab.llm.DecisionRequest;
+import ai.mobiuslab.llm.DecisionResult;
 import ai.mobiuslab.llm.LlmGateway;
 import ai.mobiuslab.llm.TokenUsage;
 import ai.mobiuslab.monitor.AsyncMonitorBus;
@@ -37,8 +37,7 @@ public final class SafetyTestSupport {
 
     /** MobiusProperties rooted at {@code home}. */
     public static MobiusProperties props(Path home) {
-        return new MobiusProperties("test", home.toString(), null, null, null, null,
-                new MobiusProperties.Monitor(10_000, 100, Duration.ofMillis(200), 1000), null);
+        return new MobiusProperties("test", home.toString(), null, null, new MobiusProperties.Monitor(10_000, 100, Duration.ofMillis(200), 1000), null);
     }
 
     /** Real monitor bus whose persistence is a no-op. */
@@ -51,11 +50,11 @@ public final class SafetyTestSupport {
         return new AsyncMonitorBus(noop, props(home));
     }
 
-    /** Gateway stub: Jev answers from a function, structured chat from another; counts calls. */
+    /** Gateway stub: Decision answers from a function, structured chat from another; counts calls. */
     public static final class StubGateway implements LlmGateway {
         public final AtomicInteger decideCalls = new AtomicInteger();
         public final AtomicInteger structuredCalls = new AtomicInteger();
-        public volatile Function<JevRequest, JevResult> jev = r -> { throw new MobiusException(ErrorCode.LLM_UNAVAILABLE, "no jev"); };
+        public volatile Function<DecisionRequest, DecisionResult> decision = r -> { throw new MobiusException(ErrorCode.LLM_UNAVAILABLE, "no decision"); };
         public volatile Function<ChatRequest, Object> structured = r -> { throw new MobiusException(ErrorCode.LLM_UNAVAILABLE, "no llm"); };
 
         @Override
@@ -70,9 +69,9 @@ public final class SafetyTestSupport {
         }
 
         @Override
-        public JevResult decide(JevRequest request) {
+        public DecisionResult decide(DecisionRequest request) {
             decideCalls.incrementAndGet();
-            return jev.apply(request);
+            return decision.apply(request);
         }
 
         /** Total model calls. */
@@ -81,12 +80,12 @@ public final class SafetyTestSupport {
         }
     }
 
-    /** Jev result for the safety screen with the given harmful probability and risk level (0..4). */
-    public static JevResult screen(double harmful, double riskLevel, double confidence) {
-        return new JevResult("jev-test", Map.of(
-                "harmful", new JevAnswer("noul", harmful, null, null, null, confidence),
-                "risk", new JevAnswer("score", null, null, riskLevel, null, confidence),
-                "category", new JevAnswer("choice", null, "benign", null, null, confidence)),
+    /** Decision result for the safety screen with the given harmful probability and risk level (0..4). */
+    public static DecisionResult screen(double harmful, double riskLevel, double confidence) {
+        return new DecisionResult("decision-test", Map.of(
+                "harmful", new DecisionAnswer("noul", harmful, null, null, null, confidence),
+                "risk", new DecisionAnswer("score", null, null, riskLevel, null, confidence),
+                "category", new DecisionAnswer("choice", null, "benign", null, null, confidence)),
                 TokenUsage.ZERO, 1, 0, "req");
     }
 

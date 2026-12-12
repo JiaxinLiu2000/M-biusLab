@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+<title>Vector database</title>
+<style>.vd-q{animation:vd-q 2.4s cubic-bezier(0.76, 0, 0.24, 1) infinite}@keyframes vd-q{0%,100%{opacity:1}50%{opacity:.35}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style>
+<g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 2.5l8 4.5v9l-8 4.5-8-4.5v-9z"/>
+<path d="M12 11.5v9M12 11.5L4 7M12 11.5l8-4.5" opacity="0.45"/>
+<circle class="vd-q" cx="12" cy="11.5" r="1.25" fill="currentColor" stroke="none"/>
+</g>
+</svg>

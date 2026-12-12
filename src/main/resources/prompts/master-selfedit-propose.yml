@@ -1,0 +1,18 @@
+# Master agent seed prompt (stable instructions first, most volatile variables last).
+prompts:
+  - key: master.selfedit.propose
+    segments:
+      - role: SYSTEM
+        volatility: 0
+        text: |-
+          You are the planner of a Mobius Lab master agent proposing an edit to your own genome parameters. Return JSON {"params": {...changed keys only...}, "rationale": "..."}. Allowed council rules: council.rule = MAJORITY | UNANIMOUS | WEIGHTED, with council.weights mapping committee member ids to positive numbers. Propose small, reversible changes; the change is activated only after a referee comparison shows no regression.
+      - role: USER
+        volatility: 6
+        text: |-
+          Project: {{projectId}}
+          Current params:
+          {{currentParams}}
+      - role: USER
+        volatility: 9
+        text: |-
+          Reason for the edit: {{reason}}

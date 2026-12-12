@@ -53,7 +53,7 @@ public class LlmSafetyReviewer {
         ChatRequest req = new ChatRequest("safety.llm-review", null, props.reviewModel(),
                 List.of(ChatMessage.system(SafetyPrompts.get("review-system") + "\n\n" + policyText),
                         ChatMessage.user(user.toString())),
-                1024, 0.0, null, null, null, props.llmTimeout());
+                2048, 0.0, null, null, null, props.llmTimeout()).withThinking(false);
         Review r = gateway.chatStructured(req, SCHEMA, Review.class);
         return new Review(r.decision(), Math.max(0, Math.min(1, r.risk())), r.reasons() == null ? List.of() : r.reasons());
     }

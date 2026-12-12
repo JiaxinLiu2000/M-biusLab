@@ -17,8 +17,7 @@ public final class WorkspaceTestSupport {
 
     /** Monitor bus whose persistence is a no-op. */
     public static MonitorBus monitor() {
-        MobiusProperties props = new MobiusProperties("test", ".", null, null, null, null,
-                new MobiusProperties.Monitor(10_000, 100, Duration.ofMillis(200), 1000), null);
+        MobiusProperties props = new MobiusProperties("test", ".", null, null, new MobiusProperties.Monitor(10_000, 100, Duration.ofMillis(200), 1000), null);
         MonitorRepository repo = new MonitorRepository(null) {
             @Override
             public void insertBatch(List<MonitorEvent> events) {

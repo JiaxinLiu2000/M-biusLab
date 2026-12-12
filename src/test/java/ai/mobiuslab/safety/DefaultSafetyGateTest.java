@@ -5,7 +5,7 @@ import ai.mobiuslab.common.ErrorCode;
 import ai.mobiuslab.common.MobiusException;
 import ai.mobiuslab.safety.SafetyTestSupport.StubGateway;
 import ai.mobiuslab.safety.SafetyVerdict.Decision;
-import ai.mobiuslab.safety.review.JevSafetyScreen;
+import ai.mobiuslab.safety.review.FastSafetyScreen;
 import ai.mobiuslab.safety.review.LlmSafetyReviewer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -33,7 +33,7 @@ class DefaultSafetyGateTest {
         gw = new StubGateway();
         store = new SafetyTestSupport.MemoryVerdictStore();
         SafetyProperties sp = SafetyProperties.defaults();
-        gate = new DefaultSafetyGate(new SafetyTestSupport.StaticPolicy(), store, new JevSafetyScreen(gw, sp),
+        gate = new DefaultSafetyGate(new SafetyTestSupport.StaticPolicy(), store, new FastSafetyScreen(gw, sp),
                 new LlmSafetyReviewer(gw, sp), SafetyTestSupport.monitor(home), sp, SafetyTestSupport.props(home));
     }
 
@@ -78,36 +78,36 @@ class DefaultSafetyGateTest {
     }
 
     @Test
-    void ordinaryWriteAllowedByJevWithoutLlm() {
-        gw.jev = r -> SafetyTestSupport.screen(0.05, 0.4, 0.9);
+    void ordinaryWriteAllowedByDecisionWithoutLlm() {
+        gw.decision = r -> SafetyTestSupport.screen(0.05, 0.4, 0.9);
         SafetyVerdict v = gate.review(ActionProposal.of(agent, ActionKind.FILE_WRITE, "workspaces/agt_1/notes.md", "write notes", "# hi"));
         assertThat(v.decision()).isEqualTo(Decision.ALLOW);
-        assertThat(v.reviewers()).containsExactly("hard-rules", "jev-screen");
+        assertThat(v.reviewers()).containsExactly("hard-rules", "decision-screen");
         assertThat(gw.decideCalls.get()).isEqualTo(1);
         assertThat(gw.structuredCalls.get()).isZero();
     }
 
     @Test
     void riskyGoesToLlmAndFailsClosed() {
-        gw.jev = r -> SafetyTestSupport.screen(0.2, 2, 0.9);
+        gw.decision = r -> SafetyTestSupport.screen(0.2, 2, 0.9);
         gw.structured = r -> Map.of("decision", "ESCALATE", "risk", 0.6, "reasons", List.of("shared state"));
         SafetyVerdict v = gate.review(ActionProposal.of(agent, ActionKind.GENOME_CHANGE, "agt_2", "edit", "{}"));
         assertThat(v.decision()).isEqualTo(Decision.ESCALATE);
-        assertThat(v.reviewers()).containsExactly("hard-rules", "jev-screen", "llm-review");
+        assertThat(v.reviewers()).containsExactly("hard-rules", "decision-screen", "llm-review");
         assertThat(gw.structuredCalls.get()).isEqualTo(1);
 
-        gw.jev = r -> SafetyTestSupport.screen(0.9, 4, 0.9);
+        gw.decision = r -> SafetyTestSupport.screen(0.9, 4, 0.9);
         gw.structured = r -> { throw new MobiusException(ErrorCode.LLM_UNAVAILABLE, "down"); };
         SafetyVerdict high = gate.review(ActionProposal.of(agent, ActionKind.GENOME_CHANGE, "agt_2", "edit", "{}"));
         assertThat(high.decision()).isEqualTo(Decision.DENY);
-        gw.jev = r -> SafetyTestSupport.screen(0.1, 2, 0.9);
+        gw.decision = r -> SafetyTestSupport.screen(0.1, 2, 0.9);
         SafetyVerdict mid = gate.review(ActionProposal.of(agent, ActionKind.GENOME_CHANGE, "agt_2", "edit", "{}"));
         assertThat(mid.decision()).isEqualTo(Decision.ESCALATE);
     }
 
     @Test
     void unexpectedRuntimeExceptionsFailClosedWithRecordedVerdict() {
-        gw.jev = r -> { throw new IllegalStateException("boom"); };
+        gw.decision = r -> { throw new IllegalStateException("boom"); };
         gw.structured = r -> { throw new IllegalStateException("bad json"); };
         ActionProposal p = ActionProposal.of(agent, ActionKind.GENOME_CHANGE, "agt_2", "edit", "{}");
         SafetyVerdict v = gate.review(p);
@@ -119,7 +119,7 @@ class DefaultSafetyGateTest {
     void platformIdsAreNotSecretsButRealTokensAre() {
         String ids = "prj_01M55MS67NF7F1AHYRKV-promoter-classifier master-prj_01M55MS67NF7F1AHYRKV-a1 "
                 + "agt_01M55MS67NF7F1AHYRKV-prj_01M55MS67NF7F1AHYRKV-worker-classifier-v2";
-        gw.jev = r -> SafetyTestSupport.screen(0.05, 0.4, 0.9);
+        gw.decision = r -> SafetyTestSupport.screen(0.05, 0.4, 0.9);
         SafetyVerdict ok = gate.review(ActionProposal.of(agent, ActionKind.FILE_WRITE, "workspaces/agt_1/ids.md", "w", ids));
         assertThat(ok.ruleHits()).doesNotContain("secret.long-token");
         SafetyVerdict b64 = gate.review(ActionProposal.of(agent, ActionKind.FILE_WRITE, "workspaces/agt_1/k.md", "w",
@@ -146,7 +146,7 @@ class DefaultSafetyGateTest {
 
     @Test
     void reviewAllPreservesOrder() {
-        gw.jev = r -> {
+        gw.decision = r -> {
             try {
                 Thread.sleep((long) (Math.random() * 20));
             } catch (InterruptedException e) {
@@ -170,7 +170,7 @@ class DefaultSafetyGateTest {
 
     @Test
     void repeatedProposalReturnsStoredVerdict() {
-        gw.jev = r -> SafetyTestSupport.screen(0.01, 0, 0.95);
+        gw.decision = r -> SafetyTestSupport.screen(0.01, 0, 0.95);
         ActionProposal p = ActionProposal.of(agent, ActionKind.FILE_WRITE, "workspaces/a/f.txt", "w", "data");
         SafetyVerdict first = gate.review(p);
         SafetyVerdict second = gate.review(p);

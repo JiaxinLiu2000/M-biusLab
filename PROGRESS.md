@@ -1,19 +1,66 @@
 # PROGRESS
 
-> 每完成/开始一步就更新此表并提交。状态：⬜ 未开始 · 🔄 进行中 · ✅ 完成 · ⚠️ 阻塞
+> 与 `PLAN.md` 配套。每完成/开始一步就更新此表并提交。状态：⬜ 未开始 · 🔄 进行中 · ✅ 完成 · ⚠️ 阻塞
 
-**当前阶段：** 项目处于早期阶段。已搭好可安全运行 agent 所写代码的沙盒，并有了第一版运行时，可在任务上运行单个 agent。保留/回滚循环与裁判正在开发中，因此暂无结果可报告；对其效果的描述均为基于推理的预测。
+**当前阶段：** 平台全量移植完成（后端 + 前端 + 数据库架构），模型调用已整体切到**本机 Claude Code CLI**，前端改为**中英双语**。
 
 | 步骤 | 状态 | 版本 | 备注 |
 |---|---|---|---|
 | S0 基础设施 + 契约 | ✅ | v0.0.0 | docker compose：MySQL 3307 / Qdrant 6333；`common`、`monitor`；跨模块接口 |
-| S1 沙盒 | ✅ | v0.0.1 | Docker 沙盒（无网络、内存/CPU/进程数上限、超时强杀、输出截断）；受限工作区（防路径逃逸、读写锁 + 文件锁）；实验室注册表（并发策略、幂等、超时、按基因组授权，失败即拒绝）；安全关卡（硬规则 + 快速初筛 + LLM 复审，失败即关闭）；沙盒执行前 CODE_EXEC 审查 |
-| S2 LLM 网关 + 提示词库 | ✅ | v0.0.2 | Crusoe / Jev 客户端、退避与熔断、结构化输出校验（3 次重试）、用量与费用计量；版本化提示词模板 |
-| S3 记忆 + 基因组 | ✅ | v0.0.3 | Obsidian 式笔记 + Qdrant 索引、作用域权限；基因组版本、内容哈希去重、谱系、激活 |
-| S4 运行时（单 agent） | ✅ 第一版 | v0.0.4 | 节点图执行器（拓扑排序、条件边、节点超时、失败策略）；按 invocationId 幂等的 AgentRunner；启动子序分类任务数据 |
-| S5 保留/回滚循环 | 🔄 | | 复盘 → 有界编辑 → 安全审查 → 评估 → 优于父代则保留，否则回滚 |
-| S6 裁判 | 🔄 | | 锁定评判标准、留出任务仅存裁判侧、对 agent 只返回聚合分数 |
+| S1 LLM 网关 | ✅ | v0.1.0 | 单一传输层 `ClaudeCliClient`（本机 `claude -p`）；退避、熔断、结构化输出 3 次重试、用量与费用计量 |
+| S2 提示词库 | ✅ | v0.0.2 | 版本化模板、调用计数、缓存友好渲染、种子自动升级 |
+| S3 安全员 | ✅ | v0.0.9 | 硬规则 + 快速初筛 + LLM 复审（失败即关闭）、策略文档热加载、安全员对话 |
+| S4 裁判 | ✅ | v0.0.9 | 锁定标准、留出集隔离、6 类判据（含盲评评审团中位数）、偏袒阈值 0.15/0.3 |
+| S5 基因组/工厂/运行时 | ✅ | v0.0.10 | 去重/激活/回滚/谱系；`FactoryCapability` 不可伪造；节点图执行器 |
+| S6 拓扑/触发器/消息 | ✅ | v0.0.4 | EACH/ALL/K_OF_N/BATCH、同步/异步、超时兜底、幂等投递、进度板 |
+| S7 记忆 | ✅ | v0.0.3 | Obsidian vault + Qdrant 索引 + 作用域 ACL + 压缩 + 重建索引 |
+| S8 工作区/实验室/沙盒 | ✅ | v0.0.2 | Docker 沙盒（无网络、资源上限、超时强杀）、受限工作区、实验室注册表 |
+| S9 任务板/决断/基础 API | ✅ | v0.0.5 | 任务板四态、`DecisionService`、全局异常映射、监控 SSE、用量、记忆图谱、工作区文件 |
+| S10 主 agent | ✅ | v0.0.7 | 项目/准备阶段、议会投票、收件箱分诊、长按展开部署、自我编辑 |
+| S11 进化引擎 | ✅ | v0.0.8 | 复盘 → 有界编辑 → 安全审查 → 验证集关卡 → 保留/回滚；停滞/偏袒升级；团队进化 |
+| S12 集成与演示 | ✅ | v0.0.16 | `PipelineEndToEndIT` / `TeamEvolutionEndToEndIT` / `ContextLoadsIT`（需 MySQL + Qdrant） |
+| S14 硬件/外部软件操作 | ✅ | v0.0.18 | simulated/http/cli/serial 驱动；`DEVICE_CONNECT` 审查 + 用户同意；命令白名单；设备独占锁 |
+| S15 图标工作室 | ✅ | v0.0.19 | SVG 净化器、19 个预制动画图标、风格指南版本化 |
+| S16 需求复核补漏 | ✅ | v0.0.20 | PROJECT 工作区、agent 自写代码模块、输出 JSON Schema 契约、子包 README |
+| S18 初始知识图谱与技能库 | ✅ | v0.0.27 | 30 篇种子笔记（17 平台手册 + 11 技能 + 2 索引），按需检索而非塞进提示词 |
+| S19 准备阶段增强 | ✅ | v0.0.24 | 自我反驳、备选方案、TRAIN 小样本试跑、预测与推荐 |
+| S20 UI 扩展 | ✅ | v0.0.26 | 只能写 `frontend/src/extensions/<id>/`；静态规则 + 截图 + `FRONTEND_CHANGE` 审查 + 原子应用 |
+| S21 演示用模拟硬件 | ✅ | v0.0.25 | 共享确定性世界的 7 类模拟仪器；留出集样本拒绝（`HeldOutSampleGuard`） |
+| S22 演示故事后端补齐 | ✅ | v0.0.31 | 研究员身份/PERSON 记忆、实验室节点集群、安全事件分级与项目暂停、主题提案、图标绑定 |
+| S23 前端 | ✅ | v0.0.34 | Vite+React+TS；无限画布、agent 详情、进化树、对话/任务板/决断、安全员覆盖层、洞察/知识图谱/设备/工作区/设置 |
+| S26 设计方案与画布重构 | ✅ | v0.0.39 | 5 套可切换方案（notebook / figure / console / blueprint / mono），默认 `figure` |
+| S27 low-vision lab 应用案例 | ✅ | v0.0.37 | `docs/use-case-low-vision.md`、`docs/references.md`、低视力演示与模拟设备 |
+| S30 交付报告 | ✅ | v0.0.48 | `results/low-vision-run/`：模拟运行报告、影响假设、截图与原始 JSON（沿用原始运行产物） |
+| S31 补齐缺口 | ✅ | v0.0.49 | 留出账本与锁定（V23）、按受试者分组切分、WORKSPACE_READ、训练数据导出、UI 扩展截图链路 |
+| **S32 本机 Claude 化** | ✅ | **v0.1.0** | 删除全部云端模型 API（Crusoe / TypeSafe / Anthropic HTTP / You.com），统一走本机 `claude -p` |
+| **S33 前端中英双语** | ✅ | **v0.1.0** | `core/i18n` 单一扁平键空间 + 顶栏语言开关；1120 条键，中英各一份 |
+
+## 契约变更登记（v0.1.0）
+
+- `common.MobiusProperties`：删除 `Endpoint crusoe` / `Endpoint decision` / `WebSearch webSearch`，新增 `Claude claude`
+  （`cli-path` / `timeout` / `decision-timeout` / `max-retries`）。`Endpoint`、`WebSearch` 记录已删除。
+- `llm`：`CrusoeClient`、`AnthropicClient`、`AnthropicProperties`、`LlmHttpException`、`master.YouMcpClient` 删除；
+  新增 `ClaudeCliClient`（含 `webSearch` / `webFetch`）。
+- `llm`：`Jev*` 全部更名——`JevClient`→`DecisionClient`、`JevRequest`→`DecisionRequest`、`JevResult`→`DecisionResult`、
+  `JevQuestion`→`DecisionQuestion`、`JevAnswer`→`DecisionAnswer`；`runtime.node.JevDecisionNode`→`DecisionNode`、
+  `genome.NodeKind.JEV_DECISION`→`DECISION`、`safety.review.JevSafetyScreen`→`FastSafetyScreen`。
+- `llm.ModelRegistry.Provider`：只剩 `CLAUDE_LOCAL`；`requestBody` 只做深合并，不再处理 `chat_template_kwargs` 开关。
+- `llm.ChatRequest.withThinking/withEffort`：写入 `extraBody.reasoning.{thinking,effort}`（映射到 CLI `--effort`），
+  不再写 `chat_template_kwargs`。
+- `llm.ChatMessage.ContentPart`：新增 `imageBytes()` / `imageExtension()`（图片落盘后由 CLI 的 Read 工具读取）。
+- `GET /api/health`：`apiKeys` 字段改为 `providers`，只有 `claudeCli` 一个布尔值。
+- `master.MasterProperties`：`youSearchUrl`→`searchModel`（默认 `haiku`）、`httpTimeout`→`researchTimeout`（默认 3 分钟）。
+- `models.yml`：模型 id 改为 CLI 别名 `opus` / `sonnet` / `haiku`；价格只作为 CLI 未报告费用时的兜底估算。
+- 安全规则：受保护密钥模式改为 `ANTHROPIC_API_KEY|CLAUDE_CODE_OAUTH_TOKEN|MOBIUS_DB_PASSWORD`；
+  允许访问的主机列表删除全部云端模型/搜索域名。
 
 ## 验证记录
 
-- v0.0.4：53 个单元测试通过（`mvn test`）；5 个集成测试通过（`mvn -Pintegration test`：Docker 沙盒、基因组、记忆 + Qdrant、单 agent 运行、安全裁决存储）；应用启动并应用 9 个迁移，`/actuator/health` 为 UP。真实模型调用需要 `CRUSOE_API_KEY` / `TYPESAFE_API_KEY`。
+- v0.1.0：**319 个单元测试全绿**（`ai.mobiuslab` 全包，排除 `integration` 标签）。本机 maven 在该环境下不可用
+  （`mvn -v` 挂起），改用 `javac -parameters` + JUnit Platform Launcher 直接编译并运行；`mvn test` 的测试集合与之相同。
+- v0.1.0：**本机 Claude 链路实测**（真实调用 `claude -p --model haiku`）：普通对话返回 `pong`
+  （545 prompt / 127 completion token，CLI 报告费用 0.00118 USD）；结构化输出返回带围栏的合法 JSON 并被网关解析；
+  类型化决策一次调用返回 `urgent=0.92 (noul)` 与 `team=billing (choice)`。
+- v0.1.0：前端 101 个 ts/tsx 文件通过 Bun 转译器语法检查；i18n 键校验：中英各 1120 条、无单语缺失，
+  代码中用到的 638 个键全部有定义。⚠️ `tsc` 类型检查未执行——本机无网络，`npm install` 无法下载依赖。
+- 集成测试（`mvn -Pintegration test`：Docker 沙盒、MySQL、Qdrant、端到端流水线）本轮未运行：依赖 maven 与本地服务。

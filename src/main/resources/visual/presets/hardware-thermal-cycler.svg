@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+<title>Thermal cycler</title>
+<style>.tc-heat{animation:tc-heat 2.4s cubic-bezier(0.76, 0, 0.24, 1) infinite}@keyframes tc-heat{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-1px)}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style>
+<g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3.5 11h17v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>
+<path d="M5 11l1.5-4h11l1.5 4" opacity="0.45"/>
+<path d="M7 14.5v2.5M10.3 14.5v2.5M13.7 14.5v2.5M17 14.5v2.5" opacity="0.45"/>
+<path class="tc-heat" d="M9 4.5c.6-.7.6-1.3 0-2M12 4.5c.6-.7.6-1.3 0-2M15 4.5c.6-.7.6-1.3 0-2"/>
+</g>
+</svg>

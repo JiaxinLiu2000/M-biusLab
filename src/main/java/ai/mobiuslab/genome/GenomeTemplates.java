@@ -10,16 +10,27 @@ public final class GenomeTemplates {
     private GenomeTemplates() {
     }
 
-    /** INPUT -> LLM(promptKey) -> OUTPUT agent with private memory and no tools. */
+    /**
+     * INPUT -> MEMORY_READ(skills) -> LLM(promptKey) -> OUTPUT agent with private memory and no tools; the
+     * MEMORY_READ node retrieves the top 3 SKILL / PLATFORM_DOC notes for the input text as {@code skills}.
+     */
     public static Genome singleLlmAgent(String agentId, String role, String description, String promptKey, String model) {
         List<NodeGene> nodes = List.of(
                 node("in", NodeKind.INPUT, null, Map.of()),
-                node("llm", NodeKind.LLM, promptKey, Map.of("outputKey", "text")),
+                node("skills", NodeKind.MEMORY_READ, null, skillRetrievalConfig()),
+                node("llm", NodeKind.LLM, promptKey, Map.of("outputKey", "text", "inputExclude", List.of("skills"))),
                 node("out", NodeKind.OUTPUT, null, Map.of()));
-        List<EdgeGene> edges = List.of(new EdgeGene("in", "llm", null), new EdgeGene("llm", "out", null));
+        List<EdgeGene> edges = List.of(new EdgeGene("in", "skills", null), new EdgeGene("skills", "llm", null),
+                new EdgeGene("llm", "out", null));
         return new Genome(null, agentId, null, null, 0, role, description,
                 new ModelAssignment(model, null, null), nodes, edges, TriggerSpec.onDemand(), defaultPermissions(),
                 null, WorkspaceSpec.isolated(), Map.of(), LifecycleState.DRAFT);
+    }
+
+    /** MEMORY_READ config for on-demand skill retrieval: PUBLIC SKILL/PLATFORM_DOC, query = input text, top 3, compact. */
+    public static Map<String, Object> skillRetrievalConfig() {
+        return Map.of("kinds", List.of("SKILL", "PLATFORM_DOC"), "scopes", List.of("PUBLIC"), "queryFromInput", true,
+                "limit", 3, "outputKey", "skills", "compact", true);
     }
 
     /** A genome with explicit nodes and edges and default permissions. */

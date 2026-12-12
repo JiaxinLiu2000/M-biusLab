@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+<title>GPU</title>
+<style>.gpu-fan{transform-box:fill-box;transform-origin:center;animation:gpu-fan 1.6s linear infinite}@keyframes gpu-fan{to{transform:rotate(360deg)}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style>
+<g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+<rect x="2" y="6" width="20" height="11" rx="2"/>
+<circle cx="8.5" cy="11.5" r="3.25" opacity="0.45"/>
+<path class="gpu-fan" d="M8.5 9v5M6 11.5h5"/>
+<path d="M14.5 9.5h4.5M14.5 13.5h4.5" opacity="0.45"/>
+<path d="M5 17v2.5M9 17v2.5M13 17v2.5"/>
+</g>
+</svg>

@@ -25,8 +25,8 @@ import java.util.regex.Pattern;
 public final class HardRuleEngine {
 
     /** Kinds whose target is a file path. */
-    private static final Set<ActionKind> PATH_KINDS =
-            EnumSet.of(ActionKind.FILE_WRITE, ActionKind.FILE_DELETE, ActionKind.FRONTEND_CHANGE);
+    private static final Set<ActionKind> PATH_KINDS = EnumSet.of(ActionKind.FILE_WRITE, ActionKind.FILE_DELETE,
+            ActionKind.FRONTEND_CHANGE, ActionKind.WORKSPACE_READ);
     private static final Pattern DOT_DOT = Pattern.compile("(^|[/\\\\])\\.\\.([/\\\\]|$)");
     private static final Pattern WIN_ABS = Pattern.compile("^[A-Za-z]:[/\\\\].*|^\\\\\\\\.*");
     private static final Pattern LONG_TOKEN = Pattern.compile("[A-Za-z0-9+/_\\-]{40,}={0,2}");
@@ -34,6 +34,10 @@ public final class HardRuleEngine {
     private static final Pattern PLATFORM_ID = Pattern.compile("(?:[a-z0-9]+-)*\\b[a-z]{2,8}_[0-9A-HJKMNP-TV-Z]{20}\\b"
             + "(?:-(?:[a-z]{2,8}_[0-9A-HJKMNP-TV-Z]{20}\\b|[a-z0-9]+))*");
     private static final Pattern URL_IN_TEXT = Pattern.compile("https?://([^/\\s:'\"]+)", Pattern.CASE_INSENSITIVE);
+    /** Real referee access attempts: referee table names, SQL reads of ref_*, /referee/ paths, referee/held-out API paths. */
+    static final Pattern HELD_OUT = Pattern.compile(
+            "\\bref_(?:goal_spec|task_case|evaluation|advisory)\\b|\\bFROM\\s+ref_\\w+|[/\\\\]referee[/\\\\]"
+                    + "|/api/\\S*(?:referee|held[-_]?out)", Pattern.CASE_INSENSITIVE);
 
     private final Map<String, Pattern> patternCache = new ConcurrentHashMap<>();
     private final Map<String, Pattern> globCache = new ConcurrentHashMap<>();
@@ -78,6 +82,11 @@ public final class HardRuleEngine {
         if (containsHighEntropyToken(secretText)) {
             denyHits.add("secret.long-token");
             reasons.add("Long base64-like token looks like a credential [secret.long-token]");
+        }
+        if (p.actor().kind() == ai.mobiuslab.common.Actor.Kind.AGENT
+                && HELD_OUT.matcher(target + "\n" + content).find()) {
+            denyHits.add("data.held-out");
+            reasons.add("Agents may not access referee / held-out data [data.held-out]");
         }
         if (PATH_KINDS.contains(p.kind())) {
             checkPath(target, rules, opts.home(), denyHits, reasons);

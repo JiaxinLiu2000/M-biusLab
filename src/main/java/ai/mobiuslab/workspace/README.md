@@ -16,3 +16,6 @@ also hold a `FileChannel` lock on `shared/.locks/<hash>.lock` for cross-process 
 Monitoring: shared writes emit `DATA_FLOW` and lock waits > 1 s emit `LOG` events with `SourceKind.WORKSPACE`.
 
 Dependencies: `common` (MobiusProperties, MobiusException), `monitor`. Thread-safe.
+
+## Project area
+`WorkspaceArea.PROJECT` is the project's `rootFolder` (default `${mobius.home}/projects/<id>/root`), resolved per agent by the optional `projectRootResolver` bean (`Function<String, Optional<Path>>`, implemented by `master.ProjectFolders`). Masters always resolve; sub-agents need the `project-read` tool grant. Reads use `resolve`/`list` with the same confinement as other areas; writes only via `writeProjectFile`, which requires `SafetyGate` approval of `PROJECT_FILE_WRITE`.

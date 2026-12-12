@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+<title>Two-photon microscope</title>
+<style>.tp-cell{animation:tp-cell 2.4s cubic-bezier(0.76, 0, 0.24, 1) infinite}@keyframes tp-cell{0%,100%{opacity:.25}50%{opacity:1}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style>
+<g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+<path d="M9 3.5h6M10.5 3.5v5h3v-5" opacity="0.45"/>
+<path d="M9.5 8.5h5l-1 3h-3z"/>
+<circle cx="12" cy="17" r="4"/>
+<circle class="tp-cell" cx="10.8" cy="16.2" r=".9"/>
+<circle class="tp-cell" cx="13.4" cy="18" r=".7" style="animation-delay:.8s"/>
+</g>
+</svg>

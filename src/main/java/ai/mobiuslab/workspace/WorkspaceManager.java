@@ -27,6 +27,12 @@ public interface WorkspaceManager {
     /** Runs {@code body} holding an exclusive write lock on {@code relativePath}. */
     <T> T withSharedWrite(String relativePath, Duration timeout, Callable<T> body);
 
+    /** Root of the agent's project folder; FORBIDDEN when the agent has no project-read grant. */
+    Path projectRoot(String agentId);
+
+    /** Writes a file into the agent's project folder after SafetyGate review (PROJECT_FILE_WRITE). */
+    Path writeProjectFile(String agentId, String relativePath, String content);
+
     /** Lists files of an area for the file browser. */
     List<FileEntry> list(String agentId, WorkspaceArea area, String relativeDir);
 

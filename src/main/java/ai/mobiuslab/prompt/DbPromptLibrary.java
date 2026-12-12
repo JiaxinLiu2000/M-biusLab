@@ -145,10 +145,15 @@ public class DbPromptLibrary implements PromptLibrary {
         return repository.history(key).stream().map(this::withPending).toList();
     }
 
-    /** Imports a seed template as version 1 when the key does not exist; returns true if inserted. */
+    /**
+     * Imports a seed template: v1 when the key does not exist; when the shipped seed text changed and the
+     * latest version was itself a seed (created by SYSTEM), appends a new SYSTEM version so code upgrades
+     * reach existing databases. Evolved (agent-authored) latest versions are never overwritten.
+     * Returns true if a version was inserted.
+     */
     public boolean importSeed(String key, List<PromptSegment> segments, String ownerAgentId) {
         if (repository.exists(key)) {
-            return false;
+            return upgradeSeed(key, segments);
         }
         PromptTemplate t = new PromptTemplate(key, 1, null, List.copyOf(segments), PromptRenderer.variables(segments),
                 ownerAgentId, 0, Actor.SYSTEM.asString(), Instant.now());
@@ -160,6 +165,40 @@ public class DbPromptLibrary implements PromptLibrary {
         revisions.record(ENTITY, key + "@v1", "CREATE", Actor.SYSTEM, "seed import", null, t);
         latestVersion.invalidate(key);
         return true;
+    }
+
+    private boolean upgradeSeed(String key, List<PromptSegment> segments) {
+        PromptRepository.Row latest = repository.latest(key).orElse(null);
+        if (latest == null || Json.write(latest.template().segments()).equals(Json.write(segments))) {
+            return false;
+        }
+        if (!Actor.SYSTEM.asString().equals(latest.template().createdBy())) {
+            log.info("prompt {} seed text changed but latest v{} was evolved by {}; keeping evolved version",
+                    key, latest.template().version(), latest.template().createdBy());
+            return false;
+        }
+        PromptTemplate created = tx.execute(status -> {
+            if (!repository.supersede(key, latest.template().version(), latest.rowVersion(), Actor.SYSTEM)) {
+                return null;
+            }
+            int next = latest.template().version() + 1;
+            PromptTemplate t = new PromptTemplate(key, next, latest.template().version(), List.copyOf(segments),
+                    PromptRenderer.variables(segments), latest.template().ownerAgentId(), 0, Actor.SYSTEM.asString(),
+                    Instant.now());
+            try {
+                repository.insert(t, Actor.SYSTEM);
+            } catch (DuplicateKeyException e) {
+                status.setRollbackOnly();
+                return null;
+            }
+            revisions.record(ENTITY, key + "@v" + next, "CREATE", Actor.SYSTEM, "seed upgrade", latest.template(), t);
+            return t;
+        });
+        latestVersion.invalidate(key);
+        if (created != null) {
+            log.info("prompt {} upgraded from shipped seed to v{}", key, created.version());
+        }
+        return created != null;
     }
 
     /** Flushes pending invocation counters to the DB (every 5 s). */

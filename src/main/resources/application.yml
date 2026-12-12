@@ -24,21 +24,14 @@ server:
 mobius:
   version: '@project.version@'
   home: ${MOBIUS_HOME:./runtime}
-  crusoe:
-    base-url: https://api.inference.crusoecloud.com/v1
-    api-key: ${CRUSOE_API_KEY:}
-    timeout: 120s
-    max-retries: 4
-  jev:
-    base-url: https://api.typesafe.ai
-    api-key: ${TYPESAFE_API_KEY:}
-    timeout: 15s
+  claude:
+    cli-path: ${MOBIUS_CLAUDE_CLI:claude}
+    timeout: 5m
+    decision-timeout: 90s
     max-retries: 4
   qdrant:
     url: ${MOBIUS_QDRANT_URL:http://localhost:6333}
     timeout: 10s
-  web-search:
-    you-api-key: ${YDC_API_KEY:}
   monitor:
     queue-capacity: 50000
     batch-size: 500

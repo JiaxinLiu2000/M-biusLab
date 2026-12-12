@@ -7,6 +7,7 @@ import ai.mobiuslab.genome.GenomeService;
 import ai.mobiuslab.monitor.MonitorBus;
 import ai.mobiuslab.monitor.SourceKind;
 import ai.mobiuslab.monitor.Span;
+import ai.mobiuslab.runtime.node.SubagentCallNode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -44,9 +45,21 @@ public class DefaultAgentRunner implements AgentRunner {
         this.props = props;
     }
 
+    private volatile ai.mobiuslab.safety.incident.HaltGuard haltGuard;
+
+    /** Injects the project-halt guard (lazy proxy: avoids a bean cycle); runs of halted project agents are refused. */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setHaltGuard(@org.springframework.context.annotation.Lazy ai.mobiuslab.safety.incident.HaltGuard guard) {
+        this.haltGuard = guard;
+    }
+
     /** {@inheritDoc} */
     @Override
     public AgentRunResult run(String agentId, AgentInvocation invocation) {
+        ai.mobiuslab.safety.incident.HaltGuard guard = haltGuard;
+        if (guard != null) {
+            guard.checkAgent(agentId, "agent run");
+        }
         return runOnce(agentId, invocation, () -> genomes.active(agentId));
     }
 
@@ -121,7 +134,7 @@ public class DefaultAgentRunner implements AgentRunner {
     }
 
     private AgentRunResult execute(String agentId, Genome genome, AgentInvocation inv, String traceId, Span span, long t0) {
-        int depth = 0; // single-agent runtime: no nested sub-agent calls yet
+        int depth = inv.input().get(SubagentCallNode.DEPTH_KEY) instanceof Number n ? n.intValue() : 0;
         NodeContext ctx = new NodeContext(agentId, genome, inv, traceId, depth, Instant.now().plus(props.runTimeout()));
         try {
             GraphExecutor.GraphResult g = executor.execute(ctx);
