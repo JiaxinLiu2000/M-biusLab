@@ -90,8 +90,9 @@ export default defineConfig({
   resolve: { dedupe: ['react', 'react-dom', 'react/jsx-runtime', 'zustand', '@xyflow/react'] },
   server: {
     port: 55173,
-    // Explicit IPv4 loopback: Node may bind "localhost" to ::1 only, which the backend screenshotter (127.0.0.1) cannot reach.
-    host: '127.0.0.1',
+    // Bind every interface: a browser that resolves localhost to ::1 gets a refused connection from an
+    // IPv4-only bind, while the backend screenshotter and other lab machines come in over 127.0.0.1 / the LAN.
+    host: true,
     strictPort: true,
     proxy: {
       '/api': {
