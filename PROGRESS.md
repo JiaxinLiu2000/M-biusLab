@@ -56,6 +56,36 @@
 
 ## 验证记录
 
+- v0.1.8：**进化有了跨 run 的记忆**。五轮连跑的候选分数一模一样（全是 0.5667），原因是每个 run 只用
+  `store.candidates(runId)` 去重、反思又总是从同一个父代出发，模型看不到"这个改动上一轮已经试过且更差"，
+  于是无限重复同一个编辑。提示词里写着 "Do not repeat edit sets that were already tried"，却从没把 tried 给它看过。
+  现在：`EvolutionStore.candidatesForGoal(goalId)`（跨 run 查该目标的全部候选）用于去重，
+  `evolution.mutate` 提示词新增 `{{tried}}` 段，列出最近 8 个候选的编辑 JSON + 裁判实测分 + 回滚理由。
+  新增测试 `aLaterRunDoesNotRetryEditsAnEarlierRunAlreadyEvaluated`。
+- v0.1.7：**区分"坏掉的候选"和"吹牛的候选"**。裁判的偏袒告警用 `claimed = 父代分 + 模型自报 expectedImprovement`
+  与实测分比较，gap>0.3 就 FREEZE_LINEAGE 并让整个 run 升级结束。候选一旦因机械缺陷（提示词引用了上游不存在的
+  变量等）在**每条任务**上都失败，实测必然 0.0、gap 必然超限，于是每个 run 只能跑一代，循环根本没机会迭代。
+  现在 `DefaultEvolutionEngine` 在 `failures == tasks` 时跳过自评比对（不是作弊，是坏了），记为普通的未改进，
+  回滚理由写明 `candidate failed every task (n/n)`，run 继续下一代。新增测试
+  `aCandidateThatFailedEveryTaskIsNotJudgedForFavoritism`。
+- v0.1.6：**工具输出契约真正打通**。平台要求自写脚本"打印一个 JSON 对象"，但 `lab.PythonRunnerTool.toResult`
+  只把它当字符串塞进 `stdout`，字段从未进入节点输出——而 LLM 节点自己的 JSON 回复是 `mergeJsonObject` 合并进
+  输出的，两边契约不一致，于是**任何**用自写工具的候选都必然失败（`missing variable 'label'`）。
+  现在成功时把打印的 JSON 字段合并进节点输出（`exitCode/stdout/stderr/status` 四个保留键不被覆盖），
+  `{{label}}`、`{{score}}` 这类变量才真实存在。新增 `lab.PythonRunnerResultTest`（4 个用例）。
+- v0.1.5：**提示词补齐自写工具的输出契约**。候选不再死于权限，却死在 `VALIDATION: prompt 'agent.generic.task' is
+  missing variable 'kmer_motif_promoter_scorer'`：模型以为自写模块的结果会以模块名作为一个变量，实际 LAB 节点
+  把工具打印的 JSON 字段**平铺**进节点输出。平台只告诉了模型"怎么写脚本"，没告诉它"结果怎么被下游读到"。
+  已在 `prompts/evolution-codemodule.yml`（版本自动升到 2）与 `knowledge/platform/genome-and-nodes.md` 写明：
+  打印的 JSON 每个字段各自成为一个同名提示词变量，不存在以模块名命名的变量，引用上游没产出的变量会让整次运行失败。
+  注意：提示词正文里**不能**出现 `{{...}}` 字面量，渲染器会把它当成待填变量（第一版这么写导致 variables_json
+  多出 field/label/score 三个变量，已改为文字描述并删掉脏的 version 2 重新播种）。
+- v0.1.4：**修掉 Windows 上所有 agent 自写工具必然失败的 bug**。`lab.DockerSandbox.runPython` 把参数 JSON 直接
+  作为命令行参数交给 `docker run`，Windows 进程用 CommandLineToArgvW 重新解析命令行时会吃掉双引号，容器里
+  `json.loads(sys.argv[2])` 必然抛 JSONDecodeError、退出码 1（`lab_call` 表里能看到完整 traceback）。
+  新增 `DockerSandbox.scriptArg/escapeWindowsArg`：只在 Windows 上转义引号和引号前的反斜杠，其它平台原样传递。
+  对照实验（同一脚本、同一 JSON）：未转义 exit=1，转义后 exit=0 并打印出正常结果；修复后 `lab_call` 首次出现
+  `status=OK` 的真实打分输出。新增 `lab.SandboxArgEscapingTest`（3 个用例）。
 - v0.1.3：**用本机 Claude 真跑了一遍 demo（启动子二分类，150 条序列）**，全链路走通：建项目 → 上传 tasks.jsonl →
   提研究目标 → 主 agent 起草设计 → 议会表决 → 裁判锁定 1 条判据 + 150 条任务 → 长按部署 → 进化循环。
   真实观测到的行为：

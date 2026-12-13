@@ -57,6 +57,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -109,6 +110,11 @@ final class EvolutionFakes {
         public synchronized List<EvolutionCandidate> candidates(String runId) {
             return candidates.values().stream().filter(c -> c.runId().equals(runId))
                     .sorted(Comparator.comparingInt(EvolutionCandidate::generation)).toList();
+        }
+        public synchronized List<EvolutionCandidate> candidatesForGoal(String goalId) {
+            Set<String> ids = runs.values().stream().filter(r -> r.goalId().equals(goalId))
+                    .map(EvolutionStatus::runId).collect(java.util.stream.Collectors.toSet());
+            return candidates.values().stream().filter(c -> ids.contains(c.runId())).toList();
         }
         public synchronized void insertDecision(EvolutionDecision d) { decisions.add(0, d); }
         public synchronized List<EvolutionDecision> decisions(String goalId) {
@@ -196,7 +202,8 @@ final class EvolutionFakes {
             Map<String, Object> params = genomes.get(genomeId).params();
             double q = ((Number) params.getOrDefault("quality", 0.5)).doubleValue();
             double b = ((Number) params.getOrDefault("catB", q)).doubleValue();
-            return new EvaluationReport(goalId, genomeId, split, q, Map.of("a", q, "b", b), 1, 0, 0.01,
+            int failures = Boolean.TRUE.equals(params.get("broken")) ? 1 : 0;
+            return new EvaluationReport(goalId, genomeId, split, q, Map.of("a", q, "b", b), 1, failures, 0.01,
                     Instant.now(), List.of(new TaskFeedback("t1", q, List.of("c1"))));
         }
         public RefereeAdvisory checkSelfAssessment(String goalId, String genomeId, double claimed, double actual) {

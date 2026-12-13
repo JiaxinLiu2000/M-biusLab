@@ -10,3 +10,9 @@ prompts:
           "description":"what it does","source":"python 3 source","afterGeneId":"gene to insert after","operation":"run"}.
           The script is run as python <script> <operation> <argsJson> (sys.argv[1], sys.argv[2]) and must print one JSON object to stdout.
           It runs sandboxed with no network and is safety-reviewed; never embed task-specific expected answers.
+          The fields of that JSON object become the node's output, so a later prompt reads each of them as its own
+          mustache variable of the same name (a module printing {"label": ..., "score": ...} gives the variables
+          label and score); nothing is keyed under the module name. A prompt variable that no upstream node
+          produced fails every task of the run, so when editing a prompt that consumes a tool, either reference the
+          exact key names the script prints, or just use the always-present variable input, whose JSON already
+          carries every upstream field.

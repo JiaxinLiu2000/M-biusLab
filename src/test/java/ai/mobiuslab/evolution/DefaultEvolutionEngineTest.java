@@ -13,6 +13,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -84,6 +85,21 @@ class DefaultEvolutionEngineTest {
     }
 
     @Test
+    void aCandidateThatFailedEveryTaskIsNotJudgedForFavoritism() {
+        // the reflection forecast always exceeds a broken candidate's 0.0, and freezing the lineage over a
+        // mechanical defect would end the run after one generation
+        referee.advisory = new ai.mobiuslab.safety.referee.RefereeAdvisory("adv1", "goal1", "CRITICAL",
+                "claimed 0.95 measured 0.00", "FREEZE_LINEAGE", java.time.Instant.now());
+        llm.scripted.add(List.of(Edit.setParam("quality", 0.0), Edit.setParam("broken", true)));
+        String runId = engine(true).start(req(1));
+
+        assertEquals(EvolutionDecision.Verdict.ROLLBACK, store.decisions.get(0).decision());
+        assertTrue(store.decisions.get(0).reason().contains("failed every task"));
+        assertNull(store.decisions.get(0).advisoryId());
+        assertEquals(RunStatus.FINISHED, store.runs.get(runId).status());
+    }
+
+    @Test
     void categoryRegressionForcesRollback() {
         llm.scripted.add(List.of(Edit.setParam("quality", 0.9), Edit.setParam("catB", 0.1)));
         engine(true).start(req(1));
@@ -111,6 +127,20 @@ class DefaultEvolutionEngineTest {
         assertEquals(RunStatus.ESCALATED, store.runs.get(runId).status());
         assertEquals(1, decisions.questions.size());
         assertEquals(1, store.candidates.size());
+    }
+
+    @Test
+    void aLaterRunDoesNotRetryEditsAnEarlierRunAlreadyEvaluated() {
+        // each run reflects on the same parent, so without the goal-wide history it proposes the same edits forever
+        llm.scripted.add(List.of(Edit.setParam("quality", 0.3)));
+        engine(true).start(req(1));
+        assertEquals(1, store.candidates.size());
+
+        llm.scripted.add(List.of(Edit.setParam("quality", 0.3)));
+        engine(true).start(req(1));
+
+        assertEquals(1, store.candidates.size(), "the duplicate edit set must not become a candidate again");
+        assertEquals(1, store.decisions.size(), "and must not produce a second decision");
     }
 
     @Test

@@ -162,6 +162,20 @@ public class JdbcEvolutionStore implements EvolutionStore {
     }
 
     @Override
+    public List<EvolutionCandidate> candidatesForGoal(String goalId) {
+        return jdbc.sql("""
+                        SELECT c.id, c.run_id, c.generation, c.parent_genome_id, c.candidate_genome_id, c.edits,
+                            c.edit_budget, c.edits_hash, c.status, c.created_at
+                        FROM evolution_candidate c JOIN evolution_run r ON r.id = c.run_id
+                        WHERE r.goal_id = :g AND c.deleted = 0 ORDER BY c.created_at""")
+                .param("g", goalId)
+                .query((rs, i) -> new EvolutionCandidate(rs.getString(1), rs.getString(2), rs.getInt(3),
+                        rs.getString(4), rs.getString(5), Json.read(rs.getString(6), EDITS), rs.getInt(7),
+                        rs.getString(8), CandidateStatus.valueOf(rs.getString(9)), instant(rs.getTimestamp(10))))
+                .list();
+    }
+
+    @Override
     public void insertDecision(EvolutionDecision d) {
         jdbc.sql("""
                         INSERT INTO evolution_decision (id, candidate_id, goal_id, run_id, parent_score, candidate_score,

@@ -1,11 +1,13 @@
 package ai.mobiuslab.lab;
 
+import ai.mobiuslab.common.Json;
 import ai.mobiuslab.common.MobiusException;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /** Built-in {@code python-runner}: runs a script from the caller's workspace in the Docker sandbox. */
 public final class PythonRunnerTool implements LabTool {
@@ -60,7 +62,14 @@ public final class PythonRunnerTool implements LabTool {
         return toResult(sandbox.runPython(request.agentId(), s, argv, null, mountShared));
     }
 
-    /** Maps a sandbox result to a lab result. */
+    /** Reserved keys of a sandbox result; a printed JSON object may not shadow them. */
+    private static final Set<String> RESERVED = Set.of("exitCode", "stdout", "stderr", "status");
+
+    /**
+     * Maps a sandbox result to a lab result. A script is asked to print one JSON object, so on success its fields
+     * are merged into the data and become prompt variables downstream, the way an LLM node's JSON reply does;
+     * the raw text stays available as {@code stdout}.
+     */
     static LabResult toResult(DockerSandbox.SandboxResult r) {
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("exitCode", r.exitCode());
@@ -68,8 +77,34 @@ public final class PythonRunnerTool implements LabTool {
         data.put("stderr", r.stderr());
         data.put("status", r.status());
         boolean ok = "OK".equals(r.status());
+        if (ok) {
+            printedFields(r.stdout()).forEach((k, v) -> {
+                if (!RESERVED.contains(k)) {
+                    data.put(k, v);
+                }
+            });
+        }
         String error = ok ? null : "TIMEOUT".equals(r.status()) ? "timeout" : "exit code " + r.exitCode();
         return new LabResult(ok, data, r.stdout() + (r.stderr().isEmpty() ? "" : "\n[stderr]\n" + r.stderr()),
                 r.durationMs(), error);
+    }
+
+    /** Fields of the last JSON object printed on stdout; empty when the script printed anything else. */
+    static Map<String, Object> printedFields(String stdout) {
+        if (stdout == null) {
+            return Map.of();
+        }
+        String last = stdout.lines().map(String::trim).filter(l -> l.startsWith("{") && l.endsWith("}"))
+                .reduce((a, b) -> b).orElse(null);
+        if (last == null) {
+            return Map.of();
+        }
+        try {
+            @SuppressWarnings("unchecked")
+            Map<String, Object> parsed = Json.read(last, Map.class);
+            return parsed;
+        } catch (RuntimeException e) {
+            return Map.of();
+        }
     }
 }

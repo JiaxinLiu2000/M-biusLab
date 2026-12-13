@@ -43,6 +43,9 @@ public interface EvolutionStore {
     /** Candidates of a run ordered by generation. */
     List<EvolutionCandidate> candidates(String runId);
 
+    /** Candidates of every run of a goal, oldest first; the lineage's memory of what has already been tried. */
+    List<EvolutionCandidate> candidatesForGoal(String goalId);
+
     /** Inserts a decision. */
     void insertDecision(EvolutionDecision d);
 

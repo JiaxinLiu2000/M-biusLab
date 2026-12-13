@@ -24,4 +24,7 @@ Edges may be conditional: key == value or key != value; inactive branches are sk
 
 ## Pitfalls
 - Adding a LAB node without the matching permission makes every call fail.
+- A TOOL / LAB node's output is the tool's result object merged into the node input, so each of its fields becomes a
+  prompt variable of its own (`{{label}}`, `{{score}}`); nothing is keyed under the tool or module name, and an LLM
+  prompt referring to a variable no upstream node produced fails the run with VALIDATION.
 - Keep node outputs as small JSON maps with explicit keys; downstream nodes merge inputs.

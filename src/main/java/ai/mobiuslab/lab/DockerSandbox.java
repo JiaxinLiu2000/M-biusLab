@@ -105,7 +105,7 @@ public class DockerSandbox {
         }
         cmd.addAll(List.of("-w", "/work", props.sandboxImage(), "python", "-u", containerScript));
         if (args != null) {
-            cmd.addAll(args);
+            args.forEach(a -> cmd.add(scriptArg(a)));
         }
         try (Span span = monitor.start(SourceKind.LAB, "sandbox", agentId, "python " + containerScript)) {
             span.event(EventType.TOOL_CALL, name, "docker run " + containerScript, null);
@@ -266,5 +266,35 @@ public class DockerSandbox {
     /** Host path in the form Docker accepts for {@code -v} (forward slashes, works on Docker Desktop for Windows). */
     static String dockerPath(Path p) {
         return p.toAbsolutePath().normalize().toString().replace('\\', '/');
+    }
+
+    /**
+     * One script argument as the container must receive it. On Windows a process re-parses its command line with
+     * CommandLineToArgvW, which eats the double quotes of a JSON argument, so the quotes (and the backslashes in
+     * front of them) are escaped here; every other platform passes the argument through verbatim.
+     */
+    static String scriptArg(String arg) {
+        boolean windows = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).contains("win");
+        return arg == null || !windows ? arg : escapeWindowsArg(arg);
+    }
+
+    /** Escapes quotes and the backslashes in front of them so CommandLineToArgvW rebuilds the argument verbatim. */
+    static String escapeWindowsArg(String arg) {
+        StringBuilder out = new StringBuilder(arg.length() + 8);
+        int backslashes = 0;
+        for (int i = 0; i < arg.length(); i++) {
+            char c = arg.charAt(i);
+            if (c == '\\') {
+                backslashes++;
+                out.append(c);
+                continue;
+            }
+            if (c == '"') {
+                out.append("\\".repeat(backslashes)).append('\\');
+            }
+            backslashes = 0;
+            out.append(c);
+        }
+        return out.toString();
     }
 }

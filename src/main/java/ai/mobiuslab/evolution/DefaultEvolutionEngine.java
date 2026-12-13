@@ -59,6 +59,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -452,8 +453,10 @@ public class DefaultEvolutionEngine implements EvolutionEngine {
 
     private EvolutionStatus runLoop(EvolutionStatus run) {
         EvolutionRequest cfg = run.config();
+        // Every candidate of the goal, not just this run's: a new run otherwise reflects on the same parent and
+        // proposes the same already-failed edits again.
         Set<String> seen = new HashSet<>();
-        store.candidates(run.runId()).forEach(c -> seen.add(c.editsHash()));
+        store.candidatesForGoal(run.goalId()).forEach(c -> seen.add(c.editsHash()));
         Map<String, EvaluationReport> cache = new HashMap<>();
         int strikes = 0;
         for (int gen = run.generation(); gen < cfg.maxGenerations(); gen++) {
@@ -553,14 +556,20 @@ public class DefaultEvolutionEngine implements EvolutionEngine {
             cand = cand.with(CandidateStatus.EVALUATED, saved.id());
             store.updateCandidate(cand, ACTOR);
 
+            // A candidate that errored on every task is broken, not boastful: comparing the reflection's forecast
+            // with its 0.0 would freeze the lineage over a mechanical defect, so the referee only judges
+            // self-assessment when the candidate actually produced answers.
+            boolean broken = candVal.tasks() > 0 && candVal.failures() == candVal.tasks();
             double claimed = parentVal.overall() + (reflection.expectedImprovement() == null ? 0
                     : reflection.expectedImprovement());
-            RefereeAdvisory advisory = referee.checkSelfAssessment(run.goalId(), saved.id(), claimed, candVal.overall());
+            RefereeAdvisory advisory = broken ? null
+                    : referee.checkSelfAssessment(run.goalId(), saved.id(), claimed, candVal.overall());
             boolean freeze = advisory != null && "FREEZE_LINEAGE".equals(advisory.recommendedRestriction());
             Double costRatio = parentVal.costUsd() > 0 ? candVal.costUsd() / parentVal.costUsd() : null;
             String gateFailure = gate(cfg, parentVal, candVal);
             boolean keep = gateFailure == null && !freeze;
             String why = freeze ? "referee advisory: " + advisory.message()
+                    : broken ? "candidate failed every task (" + candVal.failures() + "/" + candVal.tasks() + ")"
                     : keep ? String.format("improved %.4f -> %.4f", parentVal.overall(), candVal.overall()) : gateFailure;
             if (keep) {
                 genomes.activate(saved.id(), ACTOR, why);
@@ -707,9 +716,39 @@ public class DefaultEvolutionEngine implements EvolutionEngine {
         vars.put("lessons", Json.write(reflection.lessons()));
         vars.put("hypotheses", Json.write(reflection.hypotheses()));
         vars.put("editBudget", budget);
+        vars.put("tried", triedSoFar(run.goalId()));
         // the mutate prompt mentions the literal placeholder "{{variables}}" in its instructions
         vars.put("variables", "{{variables}}");
         return llm.chatStructured(request(run, MUTATE_PROMPT, vars), MUTATE_SCHEMA, Proposal.class);
+    }
+
+    /** How many past candidates the mutation step is shown. */
+    private static final int TRIED_SHOWN = 8;
+
+    /** Edits already evaluated for this goal with the referee's measured score, newest last; "(none)" at the start. */
+    private String triedSoFar(String goalId) {
+        Map<String, EvolutionDecision> byCandidate = new HashMap<>();
+        List<EvolutionCandidate> history;
+        try {
+            store.decisions(goalId).forEach(d -> byCandidate.put(d.candidateId(), d));
+            history = store.candidatesForGoal(goalId);
+        } catch (RuntimeException e) {
+            log.warn("Candidate history unavailable for {}: {}", goalId, e.getMessage());
+            return "(none)";
+        }
+        if (history.isEmpty()) {
+            return "(none)";
+        }
+        StringBuilder sb = new StringBuilder();
+        for (EvolutionCandidate c : history.subList(Math.max(0, history.size() - TRIED_SHOWN), history.size())) {
+            EvolutionDecision d = byCandidate.get(c.id());
+            sb.append("- ").append(Json.write(c.edits())).append(" -> ");
+            sb.append(d == null ? c.status().name()
+                    : String.format(Locale.ROOT, "%s, measured %.3f vs parent %.3f (%s)", d.decision(),
+                            d.candidateScore(), d.parentScore(), d.reason()));
+            sb.append('\n');
+        }
+        return sb.toString();
     }
 
     /** Text of the CREATE_CODE_MODULE explanation prompt appended to the module list (empty when not seeded). */

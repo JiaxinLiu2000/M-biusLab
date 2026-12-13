@@ -56,6 +56,12 @@ prompts:
       - role: USER
         volatility: 9
         text: |-
+          Already tried on this goal, with the score the referee measured (parent baseline included); propose
+          something mechanically different, and never an edit set listed here:
+          {{tried}}
+      - role: USER
+        volatility: 9
+        text: |-
           Lessons: {{lessons}}
           Hypotheses: {{hypotheses}}
           Edit budget: {{editBudget}}
