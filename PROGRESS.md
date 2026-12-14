@@ -105,6 +105,24 @@
 
 ## 验证记录
 
+- v0.2.1：**提交前审计，改掉报告里三处与数据不符的说法**（独立 reviewer + 逐条回查数据库）：
+  ①两次 KEEP 的第一次其实是**把分类节点从 `sonnet` 换成 `opus`**（0.700 → 0.767），第二次才是自写特征提取器
+  （0.767 → 0.800，只多对 1 条，处于重测噪声量级）——此前把两次都算在提取器头上；
+  ②划分不是 92/31/31：`ref_task_case` 里那 4 条属于另一个 goal，本项目是 **90/30/30**（与每次评测的 tasks 数一致）；
+  ③"29 个候选全部高估"是**阈值造成的选择效应**——`checkSelfAssessment` 只在 gap>0.15 时落库，正确说法是
+  30 个候选里 29 个高估超过 0.15；去掉 10 个全崩候选后平均高估 0.344（n=19）。
+  另修：成本改用可核对的总计 $22.25 / 5275 次调用；数据集 `human_nontata_promoters` 正例本就没有 TATA box，
+  提取器里的 TATA 特征是模型误判；"17 次门控被缺陷浪费"改为 wasted 而非 settled。
+  `docs/report/related-work.md`、`results/promoter-run/README.md`、`docs/demo-promoter-run.md` 同步更正。
+
+- v0.2.0：**期末报告按投稿体例重写并压到 5 页内**。结构改为 Abstract / Keywords / Introduction /
+  Previous Work and Contributions / Methodology and Results / Conclusion / Statement of Contributions /
+  References（APA），参照 CS6140 范文体例；行文按 Gopen–Swan 的主位-重音原则和金字塔原理（结论前置、
+  每节标题即论点）打磨。作者定为 Jiaxin Yan（核心平台与实验）/ Meixuan Yu（前端、测试与数据）。
+  新增 `docs/report/build-pdf.py`：markdown → HTML → PDF（Letter，1 英寸边距，11pt Times，单倍行距），
+  并打印页数。实测 **正文 5 页（不含参考文献），全文 6 页**；两张图重绘为小尺寸下仍可读的版本
+  （字号 9.5–12pt，图例移到轴下）。
+
 - v0.2.0：**课程期末报告材料就位**。从运行库导出真实数据到 `results/promoter-run/data/`（30 条门控决策、
   29 条裁判告警、91 条评测、27 次 run），`results/promoter-run/make-figures.py` 生成两张图：
   ①候选分数轨迹（三段制度：平台缺陷 → 无跨 run 记忆 → 修复后分化，2 次 KEEP）；
@@ -112,7 +130,14 @@
   相关工作 10 篇（ADAS / AFlow / Gödel Agent / DGM / Reflexion / FunSearch / 自我纠错 / LLM-as-judge /
   Genomic Benchmarks / CpG）写入 `docs/report/related-work.md`，报告正文 `docs/report/final-report.md`。
   核对发现：留出集台账 `checks=2` 的两次比较指向的都是**基线基因组**，进化后的基因组从未在 HELD_OUT 上评过分，
-  报告中据实写明，不把 0.767 当作泛化提升。
+  报告中据实写明，不把 0.767 当作泛化提升。（**该缺口随后已补测，见下一条**。）
+
+- v0.2.0：**补测了进化后基因组的 held-out 分数**（之前两次比较指向的都是基线）。按平台自己的流程解锁：回答决断
+  `dec_01M9QY1ZAXAMPM0BRWH5` 为 `approve`（额度 +1），再 `POST /api/evolution/{goalId}/final`，耗时 7 分 53 秒、
+  90 次 CLI 调用、$0.79。结果：基线 `gen_01M9N7N2DAZVKNWWBTAA` **0.733**，进化后 `gen_01M9QX5F5639NGP2JZ7F`
+  **0.700**——**VALIDATION 0.700→0.800 的提升没有迁移到保留集**，反而差 1 条序列。同一基线基因组相隔两天在同一批
+  30 条保留集上测出 0.767 / 0.733，说明讨论范围只有两条序列宽。台账现为 `checks=3, evaluations=2, extra_allowance=1`。
+  报告、`results/promoter-run/README.md`、`docs/demo-promoter-run.md` 均已据实更新；累计 5275 次调用 / $22.25。
 
 - v0.2.0（前端默认值与输出语言）：清空 localStorage 后首次打开实测为 `lang=en` / `design=notebook` /
   `theme=paper`（暖纸）。模型输出语言实测：英文提问得到干净英文回答且不提规则；

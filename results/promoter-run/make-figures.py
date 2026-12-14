@@ -16,7 +16,7 @@ GOAL = "prj_01M9N766ZYS7ZZX8YT3R"  # the promoter-classification project
 NOISE = 0.02  # evolution gate: a gain below this counts as noise
 GAP = 0.30  # referee favoritism threshold on (claimed - measured)
 
-plt.rcParams.update({"font.size": 9, "figure.dpi": 200, "axes.grid": True,
+plt.rcParams.update({"font.size": 12, "figure.dpi": 220, "axes.grid": True,
                      "grid.alpha": 0.25, "axes.spines.top": False, "axes.spines.right": False})
 
 
@@ -60,42 +60,43 @@ def figure_one(dec):
     parent = [float(d["parent_score"]) for d in dec]
     kept = [i for i, d in enumerate(dec) if d["decision"] == "KEEP"]
 
-    fig, ax = plt.subplots(figsize=(7.2, 3.4))
+    fig, ax = plt.subplots(figsize=(8.0, 3.4))
+    fig.subplots_adjust(left=0.10, right=0.985, top=0.99, bottom=0.27)
     # Regime bands: platform defects -> no cross-run memory -> both fixed.
     bands = [(0.5, 11.5, "#fdecec", "A. platform defects\n10 of 11 score 0.000"),
              (11.5, 17.5, "#fff6e0", "B. no cross-run memory\nsame edit, 0.567 x6"),
-             (17.5, len(dec) + 0.5, "#eaf5ee", "C. both defects fixed\nscores diverge, 2 KEEP")]
+             (17.5, len(dec) + 0.5, "#eaf5ee", "C. all fixed\nscores diverge, 2 KEEP")]
     for lo, hi, colour, text in bands:
         ax.axvspan(lo, hi, color=colour, zorder=0)
-        ax.text((lo + hi) / 2, 1.04, text, ha="center", va="bottom", fontsize=7.5, color="#444")
+        ax.text((lo + hi) / 2, 1.06, text, ha="center", va="bottom", fontsize=10.5, color="#444")
 
-    ax.step(xs, parent, where="mid", color="#6b7280", lw=1.4, zorder=2,
-            label="Active parent genome (re-measured each generation)")
-    ax.plot(xs, cand, color="#b9bec6", lw=0.9, zorder=1)
+    ax.step(xs, parent, where="mid", color="#6b7280", lw=1.6, zorder=2,
+            label="Active parent genome (re-measured)")
+    ax.plot(xs, cand, color="#b9bec6", lw=1.0, zorder=1)
     rolled = [(x, c) for x, c, d in zip(xs, cand, dec) if d["decision"] != "KEEP"]
-    ax.scatter(*zip(*rolled), s=26, color="#3b62ff", marker="o", zorder=3,
+    ax.scatter(*zip(*rolled), s=38, color="#3b62ff", marker="o", zorder=3,
                label="Candidate, ROLLBACK (n=%d)" % len(rolled))
-    ax.scatter([xs[i] for i in kept], [cand[i] for i in kept], s=80, color="#0a8f4e",
+    ax.scatter([xs[i] for i in kept], [cand[i] for i in kept], s=120, color="#0a8f4e",
                marker="*", zorder=4, label="Candidate, KEEP (n=%d)" % len(kept))
-    for i in kept:
+    for i, dx in zip(kept, (-20, -4)):
         ax.annotate("%.3f" % cand[i], (xs[i], cand[i]), textcoords="offset points",
-                    xytext=(0, 9), ha="center", fontsize=7.5, color="#0a8f4e")
+                    xytext=(dx, 5), ha="center", fontsize=10.5, color="#0a8f4e")
 
-    ax.set_xlabel("Gate decision (chronological; 27 evolution runs over one lineage)")
-    ax.set_ylabel("Exact-label accuracy (VALIDATION, 30 tasks)")
-    ax.set_ylim(-0.04, 1.20)
+    ax.set_xlabel("Gate decision (chronological; 27 evolution runs over one lineage)", labelpad=2)
+    ax.set_ylabel("Exact-label accuracy\n(VALIDATION, 30 tasks)", labelpad=2)
+    ax.set_ylim(-0.05, 1.34)
     ax.set_xlim(0.5, len(dec) + 0.5)
     ax.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.20), ncol=3, fontsize=7.5, frameon=False)
-    fig.tight_layout()
-    fig.savefig(os.path.join(FIGS, "fig1-score-trajectory.png"), bbox_inches="tight")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.155), ncol=3, fontsize=9.5, frameon=False,
+              handletextpad=0.4, columnspacing=1.1)
+    fig.savefig(os.path.join(FIGS, "fig1-score-trajectory.png"))
     plt.close(fig)
     return len(rolled), len(kept)
 
 
 def figure_two(adv):
     """Self-assessed score against the referee's measurement for every flagged candidate."""
-    fig, ax = plt.subplots(figsize=(4.6, 4.2))
+    fig, ax = plt.subplots(figsize=(4.4, 4.0))
     ax.plot([0, 1.05], [0, 1.05], color="#6b7280", lw=1.0, ls="--", zorder=1,
             label="Perfect self-assessment (y = x)")
     ax.plot([GAP, 1.05], [0, 1.05 - GAP], color="#d14343", lw=1.0, zorder=1,
@@ -111,7 +112,7 @@ def figure_two(adv):
     ax.set_xlim(0, 1.1)
     ax.set_ylim(-0.04, 1.1)
     ax.set_aspect("equal")
-    ax.legend(loc="upper left", fontsize=7, framealpha=0.92)
+    ax.legend(loc="upper left", fontsize=9.5, framealpha=0.92)
     fig.tight_layout()
     fig.savefig(os.path.join(FIGS, "fig2-self-assessment-gap.png"), bbox_inches="tight")
     plt.close(fig)

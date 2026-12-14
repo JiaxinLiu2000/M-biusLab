@@ -2,7 +2,7 @@
 
 Each entry lists a verified citation, what the work contributes, what we borrowed, and a limitation that motivates a specific Möbius Lab design choice. Metadata was checked against the page given in "Verified from". Fields we could not confirm are marked `[UNVERIFIED]`.
 
-Möbius Lab's core design point, for context: agents rewrite their own genomes (prompts, node graphs, tools, memory policy), but an independent referee owns locked success criteria and a held-out task set (HELD_OUT) that agents never see. In our promoter / non-promoter run (92 TRAIN / 31 VALIDATION / 31 HELD_OUT), VALIDATION accuracy rose from 0.700 to 0.800 after the agent wrote its own Python feature extractor (TATA box, CpG enrichment) that ran in a Docker sandbox. Separately, 23 CRITICAL favoritism alerts fired where candidates self-reported 0.95–1.03 while the referee measured 0.000.
+Möbius Lab's core design point, for context: agents rewrite their own genomes (prompts, node graphs, tools, memory policy), but an independent referee owns locked success criteria and a held-out task set (HELD_OUT) that agents never see. In our promoter / non-promoter run (90 TRAIN / 30 VALIDATION / 30 HELD_OUT), VALIDATION accuracy rose from 0.700 to 0.800 over two kept edits: moving the classifying node to a stronger model (0.700 → 0.767) and adding a Python feature extractor the agent wrote, run in a Docker sandbox (0.767 → 0.800). On the sealed split the evolved genome scored 0.700 against the baseline's 0.733. Separately, 29 of 30 candidates forecast a score more than 0.15 above the referee's measurement (23 CRITICAL, 6 WARN); 10 of them forecast at least 0.95 while scoring 0.000, their sandboxed code having crashed on every task.
 
 ## A. Automated agent design and self-modifying agents
 
@@ -79,7 +79,7 @@ Möbius Lab's core design point, for context: agents rewrite their own genomes (
 ### 7. Large Language Models Cannot Self-Correct Reasoning Yet
 
 **Citation.** Jie Huang, Xinyun Chen, Swaroop Mishra, Huaixiu Steven Zheng, Adams Wei Yu, Xinying Song, Denny Zhou. 2024. *Large Language Models Cannot Self-Correct Reasoning Yet.* ICLR 2024. arXiv:2310.01798. https://arxiv.org/abs/2310.01798
-**Verified from:** arXiv abstract page (v2, 14 Mar 2024) and ICLR 2024 proceedings page https://proceedings.iclr.cc/paper_files/paper/2024/hash/8b4add8b0aa8749d80a34ca5d941c355-Abstract.html. The full author list is given in the ICLR PDF excerpt up to "Denny Zhou"; the middle names "Adams Wei Yu" are reported there as "Adams Yu", so the middle name "Wei" is `[UNVERIFIED]`.
+**Verified from:** arXiv abstract page (v2, 14 Mar 2024) and ICLR 2024 proceedings page https://proceedings.iclr.cc/paper_files/paper/2024/hash/8b4add8b0aa8749d80a34ca5d941c355-Abstract.html. The full author list is given in the ICLR PDF excerpt up to "Denny Zhou"; the middle names "Adams Wei Yu" are reported there as "Adams Yu", so the arXiv listing gives "Adams Wei Yu", which we use.
 
 **Contribution.** The paper studies intrinsic self-correction, where a model tries to fix its answers using only its own capabilities and no external feedback. It finds that apparent improvements in earlier work depend on oracle labels and vanish without them, and that performance can even degrade.
 
@@ -107,9 +107,9 @@ Möbius Lab's core design point, for context: agents rewrite their own genomes (
 
 **Contribution.** The paper presents a curated collection of nine genomic sequence classification datasets on regulatory elements (promoters, enhancers, open chromatin) from human, mouse and roundworm, plus a baseline CNN, distributed as the Python package `genomic-benchmarks`.
 
-**What we liked / borrowed.** It gives us a public, reproducible promoter vs. non-promoter task whose labels the referee can hold out, with a 150-sequence subsample (92 TRAIN / 31 VALIDATION / 31 HELD_OUT) that keeps a Docker sandbox run fast.
+**What we liked / borrowed.** It gives us a public, reproducible promoter vs. non-promoter task whose labels the referee can hold out, with a 150-sequence subsample (90 TRAIN / 30 VALIDATION / 30 HELD_OUT) that keeps a Docker sandbox run fast.
 
-**Limitation.** The benchmark ships fixed train/test splits meant for human researchers. An evolving agent that sees the data can still overfit a small validation split, which is why our subsample keeps HELD_OUT hidden from agents and reports VALIDATION and HELD_OUT separately. Our 0.700 → 0.800 VALIDATION gain on 31 sequences is also statistically small.
+**Limitation.** The benchmark ships fixed train/test splits meant for human researchers. An evolving agent that sees the data can still overfit a small validation split, which is why our subsample keeps HELD_OUT hidden from agents and reports VALIDATION and HELD_OUT separately. Our 0.700 → 0.800 VALIDATION gain on 30 scored sequences is also statistically small, and it did not transfer to the held-out split.
 
 ### 10. CpG islands and the regulation of transcription
 
@@ -120,7 +120,7 @@ Möbius Lab's core design point, for context: agents rewrite their own genomes (
 
 **What we liked / borrowed.** It is the biological reason why the agent's own discovery of CpG enrichment as a feature is meaningful rather than spurious. (TATA box: the promoter-element literature we found, e.g. the PMC review https://pmc.ncbi.nlm.nih.gov/articles/PMC6205604, had author metadata we did not verify, so we do not cite it. A TATA box reference is `[UNVERIFIED]`.)
 
-**Limitation.** It describes the biology, not a classifier. Many mammalian promoters lack a canonical TATA box, so a TATA feature will help only for a subset of sequences; our extractor's limited gain (0.700 → 0.800) is consistent with that.
+**Limitation.** It describes the biology, not a classifier. Many mammalian promoters lack a canonical TATA box, so a TATA feature will help only for a subset of sequences; the dataset is `human_nontata_promoters`, whose promoters are TATA-less by construction, so the extractor's TATA features cannot have helped.
 
 ## BibTeX
 

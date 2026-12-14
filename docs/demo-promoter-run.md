@@ -14,9 +14,9 @@
 
 | 划分 | 条数 | 用途 |
 |---|---|---|
-| TRAIN | 92 | 反思步骤看失败案例 |
-| VALIDATION | 31 | 每代候选的实测打分 |
-| HELD_OUT | 31 | 只在最终对比时使用，受台账保护 |
+| TRAIN | 90 | 反思步骤看失败案例 |
+| VALIDATION | 30 | 每代候选的实测打分 |
+| HELD_OUT | 30 | 只在最终对比时使用，受台账保护 |
 
 锁定的评分判据（`ref_goal_spec`，SHA `348fe616…`）：
 
@@ -107,7 +107,7 @@ flowchart LR
 
 ## 5. 进化出了什么
 
-胜出的 `gen_01M9QX5F5639NGP2JZ7F` 相对初始基因组的结构变化：
+两次 KEEP：第 1 代只改了一处——把分类用的 LLM 节点从 `sonnet` 换成 `opus`（0.700 → 0.767）；第 2 代才加上自写特征提取器与提示词 v24（0.767 → 0.800，只比父代多对 1 条，处于重测噪声量级）。胜出的 `gen_01M9QX5F5639NGP2JZ7F` 相对初始基因组的结构变化：
 
 ```
 INPUT → MEMORY_READ(skills) → LAB(promoter_feature_extractor) → LLM(prompt v24) → OUTPUT
@@ -131,7 +131,7 @@ INPUT → MEMORY_READ(skills) → LAB(promoter_feature_extractor) → LLM(prompt
 
 权限里同步多出 `agt_….promoter_feature_extractor`。
 
-一句话概括这次自我改进：**从「让大模型直接分类」变成「先用确定性代码抽取生物学特征，再让模型在特征上推理」**，VALIDATION 0.700 → 0.800。
+一句话概括这次自我改进：**从「让大模型直接分类」变成「先用确定性代码抽取生物学特征，再让模型在特征上推理」**，VALIDATION 0.700 → 0.800（其中换模型 +0.067、加提取器 +0.033）。注意数据集是 `human_nontata_promoters`，正例按构造就没有 TATA box，因此提取器里的 TATA 特征是模型的误判，真正可能起作用的是 CpG 富集与 GC 分布。
 
 ### 防作弊是真的在工作
 
@@ -145,7 +145,24 @@ INPUT → MEMORY_READ(skills) → LAB(promoter_feature_extractor) → LLM(prompt
 {"baselineHeldOut":0.7667,"currentHeldOut":0.7667,"heldOutChecks":2,"reusedAfterEvolution":true}
 ```
 
-第二次调用 `/api/evolution/{id}/final` **按设计返回已存结果、不重新评测**，并把该谱系标记为"看过 held-out 之后仍在进化"（`reusedAfterEvolution`）。这是防止保留集被反复试探的台账机制，不是故障。要拿新基因组的干净 held-out 数字，必须另备一份从未被触碰的保留集。
+第二次调用 `/api/evolution/{id}/final` **按设计返回已存结果、不重新评测**，并把该谱系标记为"看过 held-out 之后仍在进化"（`reusedAfterEvolution`）。这是防止保留集被反复试探的台账机制，不是故障。
+
+### 补测：进化后基因组的真实 held-out 分数（2026-12-14）
+
+台账把唯一一次允许的检查花在了基线上，因此进化后的基因组一直没有 held-out 分数。按平台自己的流程解锁一次——回答它发起的决断请求 `dec_01M9QY1ZAXAMPM0BRWH5`（"approve one more HELD_OUT evaluation?"）为 `approve`，再调一次 `final`（耗时 7 分 53 秒，90 次 CLI 调用，$0.79）：
+
+```json
+{"baselineGenomeId":"gen_01M9N7N2DAZVKNWWBTAA","baselineHeldOut":0.7333,
+ "currentGenomeId":"gen_01M9QX5F5639NGP2JZ7F","currentHeldOut":0.7000,
+ "heldOutChecks":3,"reusedAfterEvolution":true}
+```
+
+| 基因组 | 代 | 改动 | VALIDATION | HELD_OUT |
+|---|---|---|---|---|
+| `gen_01M9N7N2DAZVKNWWBTAA` | 0 | 初始，只有提示词 | 0.700 | 0.767（12-12）· **0.733**（12-14） |
+| `gen_01M9QX5F5639NGP2JZ7F` | 2 | + 自写特征提取器、提示词 v24 | **0.800** | **0.700** |
+
+**VALIDATION 上的提升没有迁移到保留集**：进化后的基因组在保留集上比基线差 1 条序列（30 条中错 9 条 vs 错 8 条）。同一个基线基因组、同一批 30 条保留集，相隔两天测出 0.767 与 0.733——整个讨论范围只有两条序列宽。结论：在 30 条验证集上做选择，买到的是验证集准确率，不是泛化；而这件事能被看见，正是因为裁判手里那份谱系碰不到的保留集。
 
 ## 6. 过程中修掉的平台缺陷
 
@@ -166,7 +183,8 @@ INPUT → MEMORY_READ(skills) → LAB(promoter_feature_extractor) → LLM(prompt
 ## 7. 已知限制
 
 - **单角色团队**：`MasterDeployer.outputContract` 把同一份输出契约加给所有子角色，于是 auditor / validator 这类非分类角色的声明必然与"只回标签"的契约矛盾，必被议会否决。本次用单角色设计绕开，没有改平台。
-- **held-out 已被消耗**：该谱系的保留集检查次数为 2 且已标记复用，这次运行之后的数字不再是干净的泛化估计。
+- **样本太小**：每个划分只有 30 条，1 条序列 = 0.033 分；保留集补测（见 4 节末）显示 0.100 的验证集提升没有迁移。要判断一次 KEEP 是不是噪声，需要几百条保留集并重复整轮运行。
+- **held-out 已被消耗**：台账 `checks=3`、`evaluations=2`、`extra_allowance=1`，已检查基因组为基线与进化后各一次；再往后的数字不再干净。
 - **进化升级后不自动续跑**：`ESCALATED` 之后必须显式开新 run。
 - **偏袒阈值较紧**：`claimed = 父代分 + 模型自报 expectedImprovement`，模型习惯自报 +0.25，因此一个明显变差的候选仍可能触发冻结并结束该 run。这是原设计的反作弊取向，未调阈值。
 
