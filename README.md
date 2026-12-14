@@ -243,7 +243,7 @@ improvement, so the script's single pass is a walkthrough, not a finished result
 <details>
 <summary><b>Product film and promo (mock data)</b></summary>
 
-- **Product film** (3 min, mock data, `figure` design): storyboard in
+- **Product film** (3 min, mock data, `notebook` design): storyboard in
   [`demo/video/STORYBOARD.md`](demo/video/STORYBOARD.md); record with `node demo/video/record-segments.mjs` (per-beat,
   concatenated) and cut the 60-second version with `bash demo/video/cut-60s.sh demo/video/out/film-cut.mp4`.
 - **Product demo** (< 2 min, narrated): script [`demo/video/promo/SCRIPT.md`](demo/video/promo/SCRIPT.md), shots in
@@ -251,7 +251,8 @@ improvement, so the script's single pass is a walkthrough, not a finished result
   `node demo/video/promo/cards/render.mjs` (animated title/end cards), `node demo/video/promo/build.mjs` (writes the cut
   length to `work/total.txt`), `node demo/video/promo/gen-audio.mjs` (music bed sized to the cut, normalize to
   `work/music.wav` with `loudnorm=I=-18`), then `build.mjs` again → `demo/video/out/promo.mp4`. README hero and the
-  autoplaying preview: `node docs/img/src/render.mjs`.
+  autoplaying preview: `node docs/img/src/render.mjs`. The four screenshots above come from the same demo scenario:
+  with the dev server running, `node docs/img/src/readme-shots.mjs`.
 
 </details>
 
