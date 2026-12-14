@@ -27,7 +27,7 @@ function Mark({ kind }: { kind: TaskLook }) {
   return <svg {...p}><circle cx="12" cy="12" r={kind === 'running' ? 4 : 5} fill={kind === 'running' ? 'currentColor' : 'none'} /></svg>;
 }
 
-const OP_LABEL: Record<string, string> = { ADD: 'added', ADDED: 'added', DONE: 'done', COMPLETE: 'done', FAIL: 'failed', FAILED: 'failed', STRIKE: 'struck', STRUCK: 'struck', START: 'started', STARTED: 'started', REPLACE: 'replaced', UPDATE: 'updated' };
+const OP_LABEL: Record<string, string> = { ADD: 'added', ADDED: 'added', DONE: 'done', COMPLETE: 'done', FAIL: 'failed', FAILED: 'failed', STRIKE: 'struck', STRUCK: 'struck', STRIKE_REPLACE: 'replaced', START: 'started', STARTED: 'started', REPLACE: 'replaced', UPDATE: 'updated', RESTRUCTURE: 'restructured', ARCHIVE: 'archived' };
 
 /** Changes since the researcher last marked the board seen: live via eventsSince, demo derived from item styles. */
 function useSinceAway(boardId: string | undefined, tasks: TaskItem[]) {

@@ -57,12 +57,33 @@ export function useAgentGenomes(agentId: string | null): Genome[] {
   }, [list, detail]);
 }
 
-/** Lineages of every evolution tree, optionally filtered to one agent. */
+/**
+ * Lineages of every evolution tree, optionally filtered to one agent. The backend returns one lineage per run, and
+ * a goal accumulates a run per attempt, so runs of the same lineage are merged into one tree (genomes deduplicated,
+ * the record carrying a decision wins). Without this an agent with 27 runs renders 27 identical objective tabs and
+ * 27 copies of the same tree.
+ */
 export function useLineages(agentId?: string | null): Lineage[] {
   const trees = useMobius((s) => s.evolution.trees);
   return useMemo(() => {
     const all = Object.values(trees).flatMap((t) => t.lineages);
-    return agentId ? all.filter((l) => l.agentId === agentId) : all;
+    const mine = agentId ? all.filter((l) => l.agentId === agentId) : all;
+    const byLineage = new Map<string, Lineage>();
+    for (const l of mine) {
+      const prev = byLineage.get(l.lineageId);
+      if (!prev) {
+        byLineage.set(l.lineageId, { ...l, nodes: [...l.nodes] });
+        continue;
+      }
+      const nodes = new Map(prev.nodes.map((n) => [n.genomeId, n]));
+      for (const n of l.nodes) {
+        const have = nodes.get(n.genomeId);
+        if (!have || (!have.decision && n.decision)) nodes.set(n.genomeId, n);
+      }
+      // the newest run decides the status shown for the lineage
+      byLineage.set(l.lineageId, { ...l, nodes: [...nodes.values()] });
+    }
+    return [...byLineage.values()];
   }, [trees, agentId]);
 }
 

@@ -112,7 +112,9 @@
 .cv-file button { border: 0; background: none; color: var(--muted); cursor: pointer; padding: 0 2px; }
 
 /* ---- tasks */
-.cv-tasks { display: grid; gap: var(--space-3); }
+/* minmax(0, 1fr): an `auto` track grows to its content's max-content width and overflows the dock panel, which
+   clips the right half of every row (task titles, ids, the progress bar). */
+.cv-tasks { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
 .cv-progress__row { display: flex; justify-content: space-between; font-size: var(--fs-12); margin-bottom: 4px; }
 .cv-progress__track { height: 2px; background: var(--line); overflow: hidden; }
 .cv-progress__fill { height: 100%; background: var(--ink); transform-origin: left; transition: transform var(--dur-slow) var(--ease-out); }
@@ -123,8 +125,10 @@
 .cv-task:first-child { border-top: 0; }
 .cv-task__mark { flex: none; width: 14px; padding-top: 2px; color: var(--ink-2); }
 .cv-task__body { display: grid; gap: 2px; flex: 1; min-width: 0; }
-.cv-task__title { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.cv-task__repl, .cv-task__detail { font-size: var(--fs-11); color: var(--ink-2); }
+/* flex, not inline-flex: an inline-flex box is shrink-to-fit, so a long task title keeps its max-content width
+   and runs past the panel instead of wrapping. Ids have no spaces to break at, hence `anywhere`. */
+.cv-task__title { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; overflow-wrap: anywhere; }
+.cv-task__repl, .cv-task__detail { font-size: var(--fs-11); color: var(--ink-2); min-width: 0; overflow-wrap: anywhere; }
 .cv-task--done .cv-task__title { color: var(--muted); }
 .cv-task--done .cv-task__mark { color: var(--ink); }
 .cv-task--failed .cv-task__mark, .cv-task--failed .cv-task__detail { color: var(--alert); }
@@ -135,7 +139,7 @@
 .cv-task.is-changed { border-left: 2px solid var(--ink); padding-left: var(--space-2); }
 
 /* ---- decisions */
-.cv-decisions { display: grid; gap: var(--space-2); }
+.cv-decisions { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 .cv-dec__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .cv-dec__q { margin: var(--space-2) 0; font-size: var(--fs-13); line-height: 1.45; }
 .cv-dec--halt { border-color: var(--alert); }

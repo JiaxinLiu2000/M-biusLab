@@ -73,7 +73,7 @@ function DeviceTile({ d, i }: { d: DeviceInfo; i: number }) {
     <article className="ins-device" data-demo-id={'device-' + d.id} style={{ animationDelay: i * 50 + 'ms' }}>
       <header>
         <span className={'ins-device__icon' + (busy ? ' is-busy' : '')}><SvgIcon id={d.iconId ? d.iconId : 'devices'} size={56} title={enumLabel(d.kind)} /></span>
-        <div className="ins-device__title"><strong>{d.name}</strong><span className="mono muted">{enumLabel(d.kind)} · {d.driver}</span></div>
+        <div className="ins-device__title"><strong title={d.name}>{d.name}</strong><span className="mono muted">{enumLabel(d.kind)} · {d.driver}</span></div>
         <StatusDot status={busy ? 'running' : online ? 'ok' : /error|fail/i.test(d.status) ? 'failed' : 'idle'} label={enumLabel(d.status)} />
       </header>
       <span className="sl-plate">{t('insights.devices.spec')} {String(i + 1).padStart(2, '0')} · {d.id}</span>
