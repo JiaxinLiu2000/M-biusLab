@@ -34,7 +34,7 @@
 | S23 前端 | ✅ | v0.0.34 | Vite+React+TS；无限画布、agent 详情、进化树、对话/任务板/决断、安全员覆盖层、洞察/知识图谱/设备/工作区/设置 |
 | S26 设计方案与画布重构 | ✅ | v0.0.39 | 5 套可切换方案（notebook / figure / console / blueprint / mono），默认 `notebook` + `paper`（v0.2.0 起） |
 | S27 low-vision lab 应用案例 | ✅ | v0.0.37 | `docs/use-case-low-vision.md`、`docs/references.md`、低视力演示与模拟设备 |
-| S30 交付报告 | ✅ | v0.0.48 | `results/low-vision-run/`：模拟运行报告、影响假设、截图与原始 JSON（沿用原始运行产物） |
+| S30 交付报告 | ✅ | v0.2.0 | `results/promoter-run/`：导出的决策行与据此生成的图；上游的模拟运行产物已删除 |
 | S31 补齐缺口 | ✅ | v0.0.49 | 留出账本与锁定（V23）、按受试者分组切分、WORKSPACE_READ、训练数据导出、UI 扩展截图链路 |
 | **S32 本机 Claude 化** | ✅ | **v0.1.0** | 删除全部云端模型 API（Crusoe / TypeSafe / Anthropic HTTP / You.com），统一走本机 `claude -p` |
 | **S33 前端中英双语** | ✅ | **v0.1.0** | `core/i18n` 单一扁平键空间 + 顶栏语言开关；现为中英各 1126 条键，无单语缺口 |

@@ -18,12 +18,12 @@ deploys a team of sub-agents, and then runs an evolution loop — review → mut
 policy). An independent referee owns the criteria and a held-out task set the agents never see, so every
 "improvement" is measured, not claimed.
 
-> The demo video, product film and promo run on **simulated data** (frontend demo mode); they show the product flow,
-> not live results.
+> The screenshots, the product film and the promo run on **simulated data** (the frontend's demo mode); they show the
+> product flow, not live results. For a run on real data see [`docs/demo-promoter-run.md`](docs/demo-promoter-run.md).
 
 ## Why Möbius Lab is different
 
-Built for three problem statements of The Recursive Agents Hackathon:
+It is built around three capabilities, each of which the platform has to demonstrate rather than assert:
 
 | | |
 |---|---|
@@ -135,10 +135,10 @@ run the gaze-contingent display and model the visual field. It ships with mock e
 (`sim-eye-tracker-lab`, `sim-vr-headset`, `sim-gaze-display`). Mock data parameters are drawn from the lab's papers
 (see [Credits and citations](#-credits-and-citations)); how the demo uses them: [`docs/references.md`](docs/references.md).
 
-**What the lab would get:** [project report (PDF)](results/low-vision-run/report.pdf) · [simulated run report](results/low-vision-run/README.md) — deliverables (headset
-eye-movement classifier, pre-train/fine-tune pipeline, latency validation, degradation simulator, PRL tracking,
-hardware test reports, knowledge base, audit trail) with figures and raw data — and the
-[impact hypothesis](results/low-vision-run/impact.md): pain points, expected gains and a pilot plan to measure them.
+**What such a lab would get:** a classifier that keeps improving against criteria it cannot see, every change backed by
+recorded runs. The one real run of the platform so far is on a genomics task, not on this lab's data:
+[`docs/demo-promoter-run.md`](docs/demo-promoter-run.md) and [`results/promoter-run/`](results/promoter-run) (exported
+decision rows and the figures built from them).
 
 ## 🧠 Models
 
@@ -299,11 +299,11 @@ vendored in `.claude/skills/` (hairline, taste-skill, MIT).
 
 ## 📚 Credits and citations
 
-**Team:** Jiaxin Liu, Meixuan Li.
+**Authors:** Jiaxin Liu, Meixuan Li.
 
 **Applied use case:** a project of [low-vision lab](docs/use-case-low-vision.md), Northeastern University — PI ***REMOVED***
-Lee; Jiaxin Liu is a graduate researcher in the lab. The mock data parameters in the low-vision demo are drawn from
-these papers (every other number is synthetic; see [`docs/references.md`](docs/references.md)):
+Lee. The mock data parameters in the low-vision demo are drawn from these papers (every other number is synthetic;
+see [`docs/references.md`](docs/references.md)):
 
 - Liu, R., & Lee, M. (2016). Integrating oculomotor and perceptual training to induce a pseudofovea: A model system
   for studying central vision loss. *Journal of Vision, 16*(6):10, 1–21. https://doi.org/10.1167/16.6.10

@@ -1,7 +1,7 @@
 # Mobius Lab — 自进化科研 Agent 平台：实施计划
 
 > 本文件是项目的**唯一规划来源**。任何 Claude / 子 agent 开工前必须先读本文件和 `PROGRESS.md`。
-> 设计原文：`docs/DESIGN.md`（用户撰写）。赛事规则调研：`docs/hackathon-research.md`。
+> 设计原文：`docs/DESIGN.md`。
 > 语言：本文件与汇报用中文；代码、注释、package README、页面文字一律英文。
 
 ---
@@ -37,15 +37,14 @@
 
 ### 模型搭配（固定，配置在 `src/main/resources/models.yml`）
 
-| 用途 | 模型 | 理由 |
+| 用途 | 模型（本机 CLI 别名） | 理由 |
 |---|---|---|
-| 主 agent 规划/设计/复盘 | `nvidia/Nemotron-3-Super-120B-A12B` | 协作 agent 定位；参评 Best Use of Nemotron |
-| 子 agent 主力 | `nvidia/nemotron-3.5-lightning-30b-a3b` | 长时运行子 agent，1M 上下文，最便宜 |
-| 裁判 LLM 审查/主观评分 | `deepseek-ai/Deepseek-V4-Flash` | 与被评对象不同家族，降低自我偏袒 |
-| 结构化输出兜底 | `openai/gpt-oss-120b` | Crusoe 称 tool calling / structured output 最稳定 |
-| 小型决策（分诊/路由/打分/安全初筛） | Decision `haiku` | 输出带概率的类型化决策 |
+| 主 agent 规划/设计/复盘 | `opus` | 最强推理，承担设计、议会表决、进化复盘与变异 |
+| 子 agent 主力 | `sonnet` | 长时运行的子 agent、结构化输出、看图 |
+| 裁判打分 / 安全复审 | `sonnet` | 与被评对象同模型但独立判据与留出集，偏袒由裁判阈值监控 |
+| 小型决策（分诊/路由/打分/安全初筛） | `haiku` | 输出带概率的类型化决策，便宜且可并行 |
 
-> 模型 ID 需在拿到 key 后用 `GET /v1/models` 核对（大小写敏感）。key 只经环境变量注入（`.env`，已 gitignore）。
+> 全部调用走本机 Claude Code CLI，无云端 API、无密钥；输出语言由 `mobius.claude.output-language` 统一决定。
 
 ## 2. 架构总览
 
@@ -58,7 +57,7 @@ flowchart TB
   master --> topo[topology: TeamTopology engine + triggers]
   factory --> genome[genome: Genome / ModuleCatalog / lifecycle]
   topo --> runner[runtime: AgentRunner / node graph executor]
-  runner --> llm[llm: LlmGateway Crusoe+Decision]
+  runner --> llm[llm: LlmGateway -> 本机 Claude CLI]
   runner --> mem[memory: Obsidian + Qdrant]
   runner --> lab[lab: LabRegistry + Docker sandbox]
   runner --> ws[workspace: private + shared w/ locks]
@@ -78,7 +77,7 @@ flowchart TB
 |---|---|---|
 | `common` | Ids、Actor、ErrorCode/MobiusException、Json（规范化序列化 + sha256）、Backoff、MobiusProperties、`audit.RevisionLog` | 主线程 ✅ |
 | `monitor` | MonitorBus/Span/MonitorStats，异步批量落库，环形缓冲，订阅 | 主线程 ✅ |
-| `llm` | LlmGateway 实现：Crusoe 客户端、Decision 客户端、结构化输出校验+3 次重试、模型/价格注册、流量与成本计量、缓存命中统计 | A |
+| `llm` | LlmGateway 实现：本机 Claude CLI 客户端（对话/类型化决策/联网检索同一传输层）、结构化输出校验+3 次重试、模型/价格注册、流量与成本计量、缓存命中统计 | A |
 | `prompt` | PromptLibrary 实现：版本、调用计数、渲染（稳定前缀在前，变量按易变程度在后）、提案经安全审查、种子提示词 | A |
 | `safety` | SafetyGate：硬编码规则 + Decision 初筛 + LLM 复审；安全策略文档；安全员对话；受保护路径清单 | B |
 | `safety.referee` | 裁判：锁定标准、保留任务（只存裁判域）、评分执行、偏袒监控与建议；不共享记忆 | B |
@@ -139,7 +138,7 @@ flowchart TB
 - 验收：`mvn compile` 通过；`docker compose up -d` 两个容器健康；应用能启动并完成 V1/V2 迁移。
 
 ### S1 LLM 网关（A）
-- Crusoe 客户端：`POST /v1/chat/completions`；读 `reasoning_content`/`reasoning`；`max_tokens` 默认 ≥1024；429/503 退避；读取 `x-ratelimit-remaining-*` 做客户端节流；`usage.prompt_tokens_details.cached_tokens`。
+- 本机 CLI 客户端：每次调用起一个 `claude -p --output-format json` 进程；用量与真实费用取自 CLI 返回的 `usage` / `total_cost_usd`；按模型限流；超时强杀。
 - Decision 客户端：`POST https://api.typesafe.ai/v1/systemone`，Bearer；noul/choice/score；记录 `x-typesafe-request-id`；429/529 退避；422 不重试。
 - `chatStructured`：`response_format: {type: json_schema}`（不支持时降级为提示内嵌 schema）→ 解析 → Schema 校验 → 失败把错误追加为 user 消息重问，**最多 3 次重试**。
 - `ModelRegistry`（`models.yml`：provider、id、角色默认、价格 input/cached/output per 1M）。
@@ -207,7 +206,7 @@ flowchart TB
 
 ### S10 主 agent（第 2 波 F）
 - 内部议会：`Planner`、`Coordinator`、`StandardsCommittee`（务实派/严格派/红队）；重要决策（创建/删除 agent、改标准提案、自我编辑、拓扑变更）需投票，投票规则（多数/一致/加权）存基因组可进化。
-- 准备阶段：项目会话、文件上传（存工作区）、联网查证（You.com Search API，若无 key 则只抓取用户给的 URL）、生成设计稿（目标、评分标准、train/validation/held-out 划分、预期）交用户审阅。
+- 准备阶段：项目会话、文件上传（存工作区）、联网查证（本机 CLI 的 WebSearch / WebFetch 工具）、生成设计稿（目标、评分标准、train/validation/held-out 划分、预期）交用户审阅。
 - 长按展开：`POST /api/project/{id}/deploy` → 标准与 held-out 交裁判锁定 → 创建初始团队 → 启动拓扑。
 - 聊天模块：Decision 分诊（read/progress/general → 直接答；architecture/complex → 转主 agent），只读，共享主 agent 记忆。
 - 验收：端到端：创建项目 → 对话 → 设计稿 → 展开 → 子 agent 运行并产生监控事件。
@@ -244,7 +243,7 @@ flowchart TB
 - 部署后 `design_doc` 中的 held-out 期望值替换为计数；补齐缺失的子包 README。
 
 ### S17 无 AI 验证（W4）
-- 端到端测试改用独立库 `mobiuslab_e2e` 与临时 Qdrant collection / MOBIUS_HOME；开启团队进化并覆盖其保留与回滚路径；Crusoe / Decision 请求体与官方示例格式的契约测试；对运行中服务的 API 冒烟脚本（含 SSE）。
+- 端到端测试改用独立库 `mobiuslab_e2e` 与临时 Qdrant collection / MOBIUS_HOME；开启团队进化并覆盖其保留与回滚路径；本机 CLI 拼装的系统提示词与参数的契约测试；对运行中服务的 API 冒烟脚本（含 SSE）。
 
 ### S18 初始知识图谱与技能库（K，`knowledge`，V18）
 - 用户澄清：agent 不是完全从 0 开始，而是具备通用的科研、编程、规划能力，并会使用平台的全部功能；这些能力以**初始知识图谱 + 技能**形式提供（Obsidian 笔记，按需检索），不塞进提示词。
