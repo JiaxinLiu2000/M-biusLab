@@ -98,7 +98,9 @@ flowchart TB
   api --> tasks[tasks: TaskBoard + decisions]
 ```
 
-Each package has its own `README.md`; the full design is in [`docs/DESIGN.md`](docs/DESIGN.md).
+Each package has its own `README.md`; the full design is in [`docs/DESIGN.md`](docs/DESIGN.md). A full write-up of one
+real run on the local Claude CLI — council rejections, 29 candidate evaluations, the kept genome and its cost — is in
+[`docs/demo-promoter-run.md`](docs/demo-promoter-run.md) (Chinese).
 
 <details>
 <summary><b>Packages (<code>ai.mobiuslab.*</code>)</b></summary>
