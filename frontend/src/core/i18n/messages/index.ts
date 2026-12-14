@@ -4,10 +4,9 @@ import { canvas } from './canvas';
 import { agent } from './agent';
 import { conversation } from './conversation';
 import { insights } from './insights';
-import { demo } from './demo';
 import { common } from './common';
 
-const parts = [shell, canvas, agent, conversation, insights, demo, common];
+const parts = [shell, canvas, agent, conversation, insights, common];
 
 /** Every message of one language, keyed by its flat key. */
 export const dictionaries = {

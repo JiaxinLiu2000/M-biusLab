@@ -3,8 +3,7 @@ import { useMemo, useState } from 'react';
 import { useMobius } from '../../core/data/store';
 import type { MonitorEvent, StoredVerdict, TriggerSpec, UsageRow } from '../../core/data/types';
 import { Badge, BarList, EmptyState, Sparkline, StatusDot, Table, Tabs, Tooltip } from '../../core/ui';
-import { Card, KpiStrip, Meter, Page, Stat, bucketize, enumLabel, fmtAge, fmtBytes, fmtNum, fmtPct, fmtUsd, isDemo, parsePayload, useApi, useNow } from './shared';
-import { demoNetwork, demoTools, demoVerdicts, type NetRow } from './mock';
+import { Card, KpiStrip, Meter, Page, Stat, bucketize, enumLabel, fmtAge, fmtBytes, fmtNum, fmtPct, fmtUsd, parsePayload, useApi, useNow } from './shared';
 import { translate, useT } from '../../core/i18n';
 
 const WARN_AT = 0.8;
@@ -88,7 +87,7 @@ function ToolsCard() {
       m.set(name, (m.get(name) ?? 0) + 1);
     });
     const live = [...m].map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value);
-    return live.some((i) => i.value) || !isDemo() ? live : demoTools();
+    return live;
   }, [events, labTools]);
   return (
     <Card title="insights.tools.title" demoId="insights-tools" note={t('insights.tools.note')}>
@@ -98,6 +97,9 @@ function ToolsCard() {
 }
 
 /** Domain rows derived from TOOL_CALL / SAFETY_VERDICT events with a url or domain in the payload. */
+/** Internet access log row aggregated per domain and decision. */
+interface NetRow { domain: string; agent: string; calls: number; bytes: number; decision: 'ALLOW' | 'DENY' | 'ESCALATE' }
+
 function networkFromEvents(events: MonitorEvent[]): NetRow[] {
   const m = new Map<string, NetRow>();
   for (const e of events) {
@@ -119,7 +121,7 @@ function networkFromEvents(events: MonitorEvent[]): NetRow[] {
 function NetworkCard() {
   const t = useT();
   const events = useMobius((s) => s.monitorEvents);
-  const rows = useMemo(() => { const r = networkFromEvents(events); return r.length || !isDemo() ? r : demoNetwork(); }, [events]);
+  const rows = useMemo(() => networkFromEvents(events), [events]);
   const denied = rows.filter((r) => r.decision !== 'ALLOW').length;
   return (
     <Card title="insights.network.title" demoId="insights-network" note={rows.length ? t('insights.network.noteCount', { n: rows.length, denied }) : t('insights.network.note')}>
@@ -214,7 +216,7 @@ function FlowCard() {
 /** Allow / deny / escalate counts per verdict kind. */
 function SafetyCard() {
   const t = useT();
-  const [page] = useApi<{ items: StoredVerdict[] }>('/safety/verdicts?limit=200', { items: [] }, () => ({ items: demoVerdicts() }));
+  const [page] = useApi<{ items: StoredVerdict[] }>('/safety/verdicts?limit=200', { items: [] });
   const verdicts = page?.items ?? [];
   const incidents = useMobius((s) => s.safety.incidents);
   const byKind = useMemo(() => {

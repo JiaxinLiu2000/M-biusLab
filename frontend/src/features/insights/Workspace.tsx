@@ -3,9 +3,8 @@ import { useMemo, useState } from 'react';
 import { useMobius } from '../../core/data/store';
 import type { FileEntry, FilePreview, MonitorEvent } from '../../core/data/types';
 import { Badge, EmptyState, Spinner, Table, Tabs } from '../../core/ui';
-import { Card, Page, enumLabel, fmtBytes, fmtTime, isDemo, parsePayload, useApi } from './shared';
+import { Card, Page, enumLabel, fmtBytes, fmtTime, parsePayload, useApi } from './shared';
 import { useT } from '../../core/i18n';
-import { demoFiles, demoPreview, demoSandbox } from './mock';
 
 type Area = 'SHARED' | 'PRIVATE' | 'PROJECT';
 
@@ -27,9 +26,9 @@ function Browser() {
   const [file, setFile] = useState<string | null>(null);
   const agent = agentId || agents[0]?.id || '';
   const listPath = area === 'PRIVATE' && !agent ? null : '/workspace/files?' + areaQuery(area, agent, pid, 'dir=' + encodeURIComponent(dir));
-  const [files, loading] = useApi<FileEntry[]>(listPath, [], () => demoFiles(area, dir), [area, dir, agent]);
+  const [files, loading] = useApi<FileEntry[]>(listPath, [], [area, dir, agent]);
   const previewPath = file ? '/workspace/file?' + areaQuery(area, agent, pid, 'path=' + encodeURIComponent(file)) : null;
-  const [preview, pLoading] = useApi<FilePreview | null>(previewPath, null, () => (file ? { path: file, size: 0, modifiedEpochMs: 0, binary: /\.(tif|pdf)$/.test(file), truncated: false, content: demoPreview(file) } : null), [file, area, agent]);
+  const [preview, pLoading] = useApi<FilePreview | null>(previewPath, null, [file, area, agent]);
   const crumbs = dir ? dir.split('/') : [];
   const rows = (Array.isArray(files) ? files : []).slice().sort((a, b) => Number(b.directory) - Number(a.directory) || a.path.localeCompare(b.path));
   return (
@@ -84,7 +83,7 @@ function SandboxCard() {
   const agents = useMobius((s) => s.agents);
   const rows = useMemo(() => {
     const live = events.filter((e) => e.type === 'TOOL_CALL' && /python|sandbox|runner/i.test(`${e.targetId} ${e.sourceId} ${e.summary}`)).slice(-12).reverse();
-    return live.length || !isDemo() ? live : demoSandbox();
+    return live;
   }, [events]);
   return (
     <Card title="insights.workspace.sandbox.title" span={2} demoId="workspace-sandbox">

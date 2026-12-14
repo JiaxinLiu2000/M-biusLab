@@ -1,6 +1,6 @@
 // Derivations for the agent feature: genomes, lineages, gene history, diffs, live flow activity and icon bindings.
 import { useEffect, useMemo, useState } from 'react';
-import { useMobius, source } from '../../core/data';
+import { useMobius } from '../../core/data';
 import { translate } from '../../core/i18n';
 import type { EvolutionDecision, Genome, Lineage, NodeGene, TreeNode } from '../../core/data/types';
 
@@ -205,11 +205,10 @@ export function useFlow(agentId: string | null, windowMs = 2600) {
 
 let bindingCache: Promise<Map<string, string>> | null = null;
 
-/** Icon bindings for nodes (`node:agentId/geneId`) and modules (`module:moduleId`); empty in demo mode or on error. */
+/** Icon bindings for nodes (`node:agentId/geneId`) and modules (`module:moduleId`); empty on error. */
 export function useBindings(): Map<string, string> {
   const [m, setM] = useState<Map<string, string>>(new Map());
   useEffect(() => {
-    if (source.kind !== 'live') return;
     bindingCache ??= Promise.all(['node', 'module'].map((t) =>
       fetch('/api/visual/bindings?entityType=' + t).then((r) => (r.ok ? r.json() : [])).catch(() => []),
     )).then((lists: { entityType: string; entityId: string; iconId: string }[][]) =>

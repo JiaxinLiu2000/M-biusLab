@@ -1,4 +1,4 @@
-// Shared helpers for the insights pages: data fetching (live API or demo mock), cards, stats, formatters.
+// Shared helpers for the insights pages: data fetching (live API), cards, stats, formatters.
 import { useEffect, useState, type ReactNode } from 'react';
 import { apiOr } from '../../core/data/http';
 import { source, useMobius } from '../../core/data/store';
@@ -51,17 +51,13 @@ export function KpiStrip({ items }: { items: { label: string; value: ReactNode; 
   );
 }
 
-/** True when the active source is the in-memory demo world. */
-export const isDemo = () => source.kind === 'demo';
-
-/** Fetches `path` in live mode (fallback on error) or returns `demo()` in demo mode; refetches when deps change. */
-export function useApi<T>(path: string | null, fallback: T, demo: () => T, deps: unknown[] = []): [T, boolean, () => void] {
+/** Fetches `path` from the API (fallback on error); refetches when deps change. */
+export function useApi<T>(path: string | null, fallback: T, deps: unknown[] = []): [T, boolean, () => void] {
   const [data, setData] = useState<T>(fallback);
   const [loading, setLoading] = useState(true);
   const [tick, setTick] = useState(0);
   useEffect(() => {
     let alive = true;
-    if (isDemo()) { setData(demo()); setLoading(false); return; }
     if (!path) { setData(fallback); setLoading(false); return; }
     setLoading(true);
     void apiOr<T>(path, fallback).then((d) => { if (alive) { setData(d); setLoading(false); } });

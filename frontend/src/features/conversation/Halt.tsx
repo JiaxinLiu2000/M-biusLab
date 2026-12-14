@@ -1,26 +1,19 @@
 // Global halt overlay (slot "halt"): caution-tape frame around the viewport, blocked content, and one incident card.
 import { useEffect, useState } from 'react';
-import { api, source, useMobius } from '../../core/data';
-import type { DemoSource, HaltState } from '../../core/data';
-import { translate, useT } from '../../core/i18n';
+import { api, useMobius } from '../../core/data';
+import type { HaltState } from '../../core/data';
+import { useT } from '../../core/i18n';
 import { Button } from '../../core/ui';
 import { clock, enumLabel } from './shared';
 
 /** Halt answers understood by POST /api/safety/halt/{projectId}/decide (raw backend values, never translated). */
 const ANSWERS = { resume: 'Resume', rollback: 'Roll back last change', keep: 'Keep halted' } as const;
 
-/** Applies a halt decision (live: decide endpoint; demo: resume locally with a system note). */
+/** Applies a halt decision (POST decide endpoint). */
 async function decide(projectId: string, key: keyof typeof ANSWERS) {
   const st = useMobius.getState();
-  if (source.kind === 'live') {
-    const h = await api<HaltState>(`/safety/halt/${projectId}/decide`, { body: { answer: ANSWERS[key], note: null } });
-    st.applyPatch({ safety: { ...st.safety, halt: h } });
-    return;
-  }
-  if (key === 'keep') return;
-  const demo = source as DemoSource;
-  await demo.resume(projectId);
-  demo.say(st.meId, 'SYSTEM', key === 'rollback' ? translate('conversation.halt.demoRolledBack') : translate('conversation.halt.demoResumed'));
+  const h = await api<HaltState>(`/safety/halt/${projectId}/decide`, { body: { answer: ANSWERS[key], note: null } });
+  st.applyPatch({ safety: { ...st.safety, halt: h } });
 }
 
 /** Halt overlay; stays mounted 400 ms after resume for the exit transition. */

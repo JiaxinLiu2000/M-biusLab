@@ -213,7 +213,7 @@ export function ChatPanel() {
     if (el) el.scrollTo({ top: el.scrollHeight, behavior: reducedMotion() ? 'auto' : 'smooth' });
   }, [visible.length, draft.text]);
   useEffect(() => {
-    if (source.kind !== 'live' || !project) return;
+    if (!project) return;
     void apiOr<PrepResult | null>(`/projects/${project.id}/prep`, null).then((p) => p && setPrep(p));
   }, [project?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -233,19 +233,19 @@ export function ChatPanel() {
   };
   const attach = async (list: FileList | null) => {
     if (!list?.length) return;
-    if (!project || source.kind !== 'live') { setFiles((f) => [...f, ...[...list].map((x, i) => ({ id: 'local' + i + x.name, projectId: 'demo', fileName: x.name, workspacePath: 'uploads/' + x.name, sizeBytes: x.size, sha256: '', createdAt: new Date().toISOString() }))]); return; }
+    if (!project) { setFiles((f) => [...f, ...[...list].map((x, i) => ({ id: 'local' + i + x.name, projectId: '', fileName: x.name, workspacePath: 'uploads/' + x.name, sizeBytes: x.size, sha256: '', createdAt: new Date().toISOString() }))]); return; }
     setBusy('upload');
     try { for (const f of [...list]) { const u = await uploadFile(project.id, f); setFiles((x) => [...x, u]); } } catch (e) { setNote((e as Error).message); }
     setBusy(null);
   };
   const draftDesign = async () => {
-    if (!project || source.kind !== 'live') { setNote(t('conversation.chat.draftNote')); return; }
+    if (!project) { setNote(t('conversation.chat.draftNote')); return; }
     setBusy('draft');
     try { const d = await api<DesignVersion>(`/projects/${project.id}/design/draft`, { method: 'POST', body: {} }); useMobius.getState().applyPatch({ design: d }); setNote(t('conversation.chat.draftReady', { version: d.version })); } catch (e) { setNote(t('conversation.chat.draftFailed', { error: (e as Error).message })); }
     setBusy(null);
   };
   const runPrep = async () => {
-    if (!project || source.kind !== 'live') { if (!prepShown) setNote(t('conversation.chat.prepNote')); return; }
+    if (!project) { if (!prepShown) setNote(t('conversation.chat.prepNote')); return; }
     setBusy('prep');
     try { setPrep(await api<PrepResult>(`/projects/${project.id}/prep/run`, { method: 'POST', body: {} })); } catch (e) { setNote(t('conversation.chat.prepFailed', { error: (e as Error).message })); }
     setBusy(null);

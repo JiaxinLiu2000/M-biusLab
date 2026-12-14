@@ -51,16 +51,6 @@ Visual neuroscience:
   neuron i prefers `seed("neuron:i") mod 180`, sharpness κ 1.5–3.4; neuron 11 is untuned. Noise σ 0.04.
 - `sim-ephys-amp`: `record(duration_ms 10..10000, channel 1..32)` → Poisson spike times; rate 3 Hz + 35 Hz ×
   contrast × tuning (each channel has its own preferred orientation, κ 2).
-Low vision (simulated use case); the display state is shared with both trackers:
-- `sim-eye-tracker-lab` (icon sensor): `record(duration_s 1..600, hz 250..2000 = 1000)` → up to 2000 gaze samples
-  (deg, `label` fixation/saccade/blink; null x/y during blinks), `events`, counts, `mean_fixation_ms`,
-  `mean_saccade_amp_deg`, PRL estimate `prl_x_deg/prl_y_deg/prl_ecc_deg` (target − gaze during fixations), `fixation_sd_deg`.
-- `sim-vr-headset` (icon sensor): `record(duration_s, hz 60..120 = 90)`, with 0.35° tracker noise (lab 0.01°);
-  `set_degradation(type none|blur|contrast|phase-scramble|distortion|scotoma, level 0..1)`*, `status`.
-- `sim-gaze-display` (icon stimulus-display): `show_scotoma(radius_deg 0..10)`*, `latency_stats(samples 10..5000 = 400)`
-  → median/p95/mean ms and the fraction within the 20 ms budget, `status`.
-  Hidden structure: a scotoma of radius r moves fixations to a PRL at (−(r + 2.5°), 0) and adds 0.35° fixation
-  dispersion; degradation level s scales fixation duration by 1 + 0.6·s and saccade amplitude by 1 − 0.35·s.
 
 ## Main classes
 `DeviceSpec`, `DeviceInfo`, `DeviceRegistry`, `DeviceGrant`, `DeviceCommand`, `DeviceStore`/`JdbcDeviceStore`

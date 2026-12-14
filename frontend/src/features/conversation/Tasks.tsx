@@ -1,6 +1,6 @@
 // Tasks panel: the board with four distinct item styles, original-plan progress and a "since you were away" summary.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { apiOr, selectCurrentProject, source, useMobius } from '../../core/data';
+import { apiOr, selectCurrentProject, useMobius } from '../../core/data';
 import type { TaskEvent, TaskItem } from '../../core/data';
 import { useT } from '../../core/i18n';
 import { Button, EmptyState } from '../../core/ui';
@@ -29,24 +29,21 @@ function Mark({ kind }: { kind: TaskLook }) {
 
 const OP_LABEL: Record<string, string> = { ADD: 'added', ADDED: 'added', DONE: 'done', COMPLETE: 'done', FAIL: 'failed', FAILED: 'failed', STRIKE: 'struck', STRUCK: 'struck', STRIKE_REPLACE: 'replaced', START: 'started', STARTED: 'started', REPLACE: 'replaced', UPDATE: 'updated', RESTRUCTURE: 'restructured', ARCHIVE: 'archived' };
 
-/** Changes since the researcher last marked the board seen: live via eventsSince, demo derived from item styles. */
+/** Changes since the researcher last marked the board seen: from the board's event log. */
 function useSinceAway(boardId: string | undefined, tasks: TaskItem[]) {
   const key = 'mobius.ui.tasks.seen.' + (boardId ?? 'none');
   const [cursor, setCursor] = useState<string>(() => { try { return localStorage.getItem(key) ?? ''; } catch { return ''; } });
   const [events, setEvents] = useState<TaskEvent[]>([]);
   useEffect(() => { try { setCursor(localStorage.getItem(key) ?? ''); } catch { /* ignore */ } }, [key]);
   useEffect(() => {
-    if (!boardId || source.kind !== 'live') return;
+    if (!boardId) return;
     void apiOr<TaskEvent[]>(`/tasks/${boardId}/events?after=${Number(cursor) || 0}&limit=200`, []).then(setEvents);
   }, [boardId, cursor, tasks.length]);
   const derived = useMemo(() => {
-    if (source.kind === 'live') return events.map((e) => ({ op: OP_LABEL[e.op.toUpperCase()] ?? e.op.toLowerCase(), taskId: e.taskId ?? null }));
-    const seenIds = new Set(cursor.split(',').filter(Boolean));
-    return tasks.filter((t) => !seenIds.has(t.id + ':' + styleOf(t)) && ['done', 'failed', 'new', 'struck'].includes(styleOf(t)))
-      .map((t) => ({ op: { done: 'done', failed: 'failed', new: 'added', struck: 'struck' }[styleOf(t) as 'done'] ?? 'updated', taskId: t.id }));
-  }, [events, tasks, cursor]);
+    return events.map((e) => ({ op: OP_LABEL[e.op.toUpperCase()] ?? e.op.toLowerCase(), taskId: e.taskId ?? null }));
+  }, [events]);
   const markSeen = () => {
-    const next = source.kind === 'live' ? String(events.length ? Math.max(...events.map((e) => e.id)) : Number(cursor) || 0) : tasks.map((t) => t.id + ':' + styleOf(t)).join(',');
+    const next = String(events.length ? Math.max(...events.map((e) => e.id)) : Number(cursor) || 0);
     try { localStorage.setItem(key, next); } catch { /* ignore */ }
     setCursor(next);
     setEvents([]);

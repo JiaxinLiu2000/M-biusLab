@@ -12,14 +12,11 @@ Chat, tasks, decisions, activity, the safety officer and the halt overlay.
 | `Safety.tsx` | slot `safety`: officer button (calm/watching/warning/halted), WARN toasts "Safety officer → master", drawer with chat (`/api/safety/chat`), incidents, policy, manual halt |
 | `Halt.tsx` | slot `halt`: caution-tape frame, blocked content, incident card with Roll back / Resume / Keep halted (`POST /api/safety/halt/{id}/decide`), fade-out on resume |
 
-## Film hooks (`data-demo-id`)
+## Automation hooks (`data-demo-id`)
 `chat-composer`, `chat-send`, `chat-attach`, `chat-new-thread`, `chat-history`, `chat-team`, `prep-draft`, `prep-run`, `prep-cards`,
 `deploy`, `criteria-locked`, `researcher-switcher`, `researcher-<id>`, `task-<id>` (+ `data-style`), `tasks-since-away`,
 `decision-<id>`, `decision-<id>-<option-slug>`, `safety-button`, `safety-toast`, `safety-chat-input`, `safety-halt-project`,
 `safety-halt-confirm`, `incident-card`, `incident-rollback`, `incident-resume`, `incident-keep`, `incident-reopen`.
-`window.mobiusSafety.open('chat' | 'incidents' | 'policy')` / `.close()` drive the officer drawer.
-
-Screenshots: `node .shots/conversation/shoot.mjs` (from `frontend/`).
 
 ## Design tokens
 - Role tiles: master `--kind-master`, chat module `--kind-agent`, researchers `--kind-person`; decisions tile `--warn`. Safety/halt keep `--alert`.

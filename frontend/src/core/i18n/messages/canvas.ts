@@ -1,11 +1,6 @@
-// Canvas strings (toolbar, legend, node cards, edge tooltips, metric callouts, demo scenario).
+// Canvas strings (toolbar, legend, node cards, edge tooltips, metric callouts).
 export const canvas = {
   en: {
-    'canvas.demo.title': 'Canvas dev: team unfolds',
-    'canvas.demo.team': 'Team unfolds',
-    'canvas.demo.lab': 'Instruments join',
-    'canvas.demo.focus': 'Focus classifier',
-    'canvas.demo.unfocus': 'Whole lab',
 
     'canvas.view.minimap': 'Canvas minimap',
     'canvas.view.key': 'Key',
@@ -169,11 +164,6 @@ export const canvas = {
     'canvas.metric.toolCalls': '{n} calls',
   },
   zh: {
-    'canvas.demo.title': '画布开发：团队展开',
-    'canvas.demo.team': '团队展开',
-    'canvas.demo.lab': '仪器接入',
-    'canvas.demo.focus': '聚焦 classifier',
-    'canvas.demo.unfocus': '整个实验室',
 
     'canvas.view.minimap': '画布小地图',
     'canvas.view.key': '图例',

@@ -9,7 +9,7 @@ import { useEffect, useRef } from 'react';
 function Connection() {
   const c = useMobius((s) => s.connection);
   const t = useT();
-  const status = c === 'live' ? 'ok' : c === 'demo' ? 'running' : c === 'connecting' ? 'warn' : 'failed';
+  const status = c === 'live' ? 'ok' : c === 'connecting' ? 'warn' : 'failed';
   const text = t(`shell.conn.${c}`);
   return <span className="shell-conn" aria-live="polite"><StatusDot status={status} label={text} />{text}</span>;
 }

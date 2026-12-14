@@ -7,7 +7,6 @@ import { Dock } from './Dock';
 import { Outlet } from './Outlet';
 import { useRegistry } from './registry';
 import { useTheme } from './useTheme';
-import { FakeCursor } from '../demo/FakeCursor';
 import { CautionTape } from '../ui';
 import { useT } from '../i18n';
 
@@ -39,7 +38,6 @@ export function AppShell() {
       <div className="shell-safety">{slot('safety').map((r, i) => <div key={i}>{r()}</div>)}</div>
       {slot('halt').map((r, i) => <div key={i} className="shell-halt-layer">{r()}</div>)}
       {halted && !slot('halt').length && <DefaultHalt />}
-      <FakeCursor />
     </div>
   );
 }

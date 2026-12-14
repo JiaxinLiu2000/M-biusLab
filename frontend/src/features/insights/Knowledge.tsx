@@ -3,9 +3,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMobius } from '../../core/data/store';
 import type { GraphNode, Skill } from '../../core/data/types';
 import { Drawer, EmptyState, Sparkline, Table } from '../../core/ui';
-import { Card, Page, enumLabel, fmtPct, isDemo, useApi } from './shared';
+import { Card, Page, enumLabel, fmtPct, useApi } from './shared';
 import { useT } from '../../core/i18n';
-import { demoSkills } from './mock';
 import { Graph2D, Graph3D, hasWebGL, kindOf, kindToken, scopeOf, type FGLink, type FGNode } from './Graph';
 
 export const KINDS = ['PLATFORM_DOC', 'SKILL', 'LESSON', 'SOURCE', 'FACT', 'PERSON'];
@@ -58,9 +57,7 @@ function NoteDrawer({ node, onClose }: { node: GraphNode | null; onClose: () => 
           <dt>{t('insights.knowledge.version')}</dt><dd className="mono">{node.invalidated ? t('insights.knowledge.retracted') : t('insights.knowledge.current')}</dd>
           <dt>{t('insights.knowledge.supersedes')}</dt><dd>{node.invalidated ? t('insights.knowledge.superseded') : '—'}</dd>
         </dl>
-        <p className="ins-note__body">{isDemo()
-          ? t('insights.knowledge.demoBody', { title: node.title, author })
-          : t('insights.knowledge.liveBody')}</p>
+        <p className="ins-note__body">{t('insights.knowledge.liveBody')}</p>
       </div>}
     </Drawer>
   );
@@ -89,7 +86,7 @@ export function KnowledgePage() {
   const [owner, setOwner] = useState('');
   const [kind, setKind] = useState('');
   const [open, setOpen] = useState<GraphNode | null>(null);
-  const [skills] = useApi<Skill[]>('/knowledge/skills?limit=50', [], demoSkills);
+  const [skills] = useApi<Skill[]>('/knowledge/skills?limit=50', []);
   const webgl = useMemo(hasWebGL, []);
   const filtered = useMemo(() => graph.nodes.filter((n) => (!scope || scopeOf(n) === scope) && (!owner || n.ownerAgentId === owner) && (!kind || kindOf(n) === kind)), [graph.nodes, scope, owner, kind]);
   const data = useStableGraph(filtered, graph.links);

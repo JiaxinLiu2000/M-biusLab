@@ -4,22 +4,20 @@ import { useMobius } from '../../core/data/store';
 import { api } from '../../core/data/http';
 import type { Health, PolicyDocument, Researcher, SafetySettings, UiProposal } from '../../core/data/types';
 import { Badge, Button, DesignPicker, EmptyState, StatusDot, Table } from '../../core/ui';
-import { Card, Page, enumLabel, fmtAge, isDemo, useApi } from './shared';
+import { Card, Page, enumLabel, fmtAge, useApi } from './shared';
 import { useT } from '../../core/i18n';
-import { demoHealth, demoPolicy, demoProposals, demoSettings, demoThemeHistory } from './mock';
 
 interface UiDocRow { id?: string; kind: string; version: number; status: string; content: unknown; createdBy?: string; reason?: string; createdAt?: string; screenshotPath?: string | null }
 
-/** Runs a mutating call in live mode; in demo mode only reports success. */
+/** Runs a mutating call; resolves to an error message or null. */
 async function mutate(path: string, body: unknown, method = 'POST'): Promise<string | null> {
-  if (isDemo()) return null;
   try { await api(path, { method, body }); return null; } catch (e) { return (e as Error).message; }
 }
 
 /** Safety toggles and thresholds. */
 function SafetySettingsCard() {
   const t = useT();
-  const [s, , reload] = useApi<SafetySettings>('/safety/settings', {}, demoSettings);
+  const [s, , reload] = useApi<SafetySettings>('/safety/settings', {});
   const [local, setLocal] = useState<SafetySettings>({});
   const [msg, setMsg] = useState('');
   useEffect(() => setLocal(s ?? {}), [s]);
@@ -44,7 +42,7 @@ function SafetySettingsCard() {
 /** Policy document editor (markdown text). */
 function PolicyCard() {
   const t = useT();
-  const [doc, loading, reload] = useApi<PolicyDocument | null>('/safety/policy', null, demoPolicy);
+  const [doc, loading, reload] = useApi<PolicyDocument | null>('/safety/policy', null);
   const [text, setText] = useState('');
   const [msg, setMsg] = useState('');
   useEffect(() => setText(doc?.content ?? ''), [doc]);
@@ -68,7 +66,7 @@ function PolicyCard() {
 function Shot({ src }: { src: string | null }) {
   const t = useT();
   const [ok, setOk] = useState(true);
-  if (!src || !ok || isDemo()) return <span className="ins-shot ins-shot--none">{t('insights.settings.noShot')}</span>;
+  if (!src || !ok ) return <span className="ins-shot ins-shot--none">{t('insights.settings.noShot')}</span>;
   return <img className="ins-shot" src={src} alt={t('insights.settings.shotAlt')} onError={() => setOk(false)} loading="lazy" />;
 }
 
@@ -77,7 +75,7 @@ function ThemeCard() {
   const t = useT();
   const theme = useMobius((s) => s.theme);
   const layout = useMobius((s) => s.layout);
-  const [hist, , reload] = useApi<UiDocRow[]>('/ui/theme/history', [], demoThemeHistory);
+  const [hist, , reload] = useApi<UiDocRow[]>('/ui/theme/history', []);
   const [msg, setMsg] = useState('');
   const rollback = async (kind: 'theme' | 'layout') => {
     const err = await mutate(`/ui/${kind}/rollback`, { requestedBy: 'user', reason: 'rolled back in settings' });
@@ -87,8 +85,8 @@ function ThemeCard() {
   const tokens = Object.entries({ ...(theme?.content.paper ?? {}), ...(theme?.content.ink ?? {}) });
   return (
     <Card title="insights.settings.theme.title" span={2} demoId="settings-theme" note={msg} actions={<>
-      <Button onClick={() => rollback('theme')} disabled={!theme?.version && !isDemo()}>{t('insights.settings.theme.rollbackTheme')}</Button>
-      <Button onClick={() => rollback('layout')} disabled={!layout?.version && !isDemo()}>{t('insights.settings.theme.rollbackLayout')}</Button>
+      <Button onClick={() => rollback('theme')} disabled={!theme?.version}>{t('insights.settings.theme.rollbackTheme')}</Button>
+      <Button onClick={() => rollback('layout')} disabled={!layout?.version}>{t('insights.settings.theme.rollbackLayout')}</Button>
     </>}>
       <p className="ins-line">{t('insights.settings.theme.version', { v: theme?.version ?? 0, builtIn: theme?.version ? '' : t('insights.settings.theme.builtIn') })} · {t('insights.settings.layout.version', { v: layout?.version ?? 0, builtIn: layout?.version ? '' : t('insights.settings.theme.builtIn') })}</p>
       {tokens.length > 0 && <ul className="ins-chips">{tokens.map(([k, v]) => <li key={k} className="mono">{k}: {v}</li>)}</ul>}
@@ -107,7 +105,7 @@ function ThemeCard() {
 /** Applied UI extensions and proposals with rollback. */
 function ExtensionsCard() {
   const t = useT();
-  const [rows, , reload] = useApi<UiProposal[]>('/ui-extensions/applied', [], demoProposals);
+  const [rows, , reload] = useApi<UiProposal[]>('/ui-extensions/applied', []);
   const [msg, setMsg] = useState('');
   const rollback = async (p: UiProposal) => {
     const err = await mutate(`/ui-extensions/${encodeURIComponent(p.extensionId)}/rollback`, { requestedBy: 'user', reason: 'rolled back in settings' });
@@ -169,7 +167,7 @@ function ResearchersCard() {
 /** Backend health and the model providers it can reach (the local Claude CLI; there are no API keys). */
 function HealthCard() {
   const t = useT();
-  const [h] = useApi<Health | null>('/health', null, demoHealth);
+  const [h] = useApi<Health | null>('/health', null);
   return (
     <Card title="insights.settings.keys.title" demoId="settings-keys">
       {!h ? <EmptyState text={t('insights.settings.keys.unreachable')} tone="alert" /> : <>

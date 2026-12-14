@@ -122,41 +122,6 @@ class MockInstrumentsTest {
     }
 
     @Test
-    void gazeRecordingsAreDeterministicAndLabelled() {
-        Map<String, Object> a = run("sim-vr-headset", "record", Map.of("duration_s", 5));
-        Map<String, Object> b = run("sim-vr-headset", "record", Map.of("duration_s", 5));
-        assertEquals(a, b);
-        assertEquals(90, a.get("hz"));
-        assertEquals(450, a.get("sample_count"));
-        Map<String, Object> lab = run("sim-eye-tracker-lab", "record", Map.of("duration_s", 2));
-        assertEquals(1000, lab.get("hz"));
-        assertEquals(MockInstruments.MAX_SAMPLES, ((List<?>) lab.get("samples")).size());
-        assertTrue((Integer) lab.get("fixations") > 3 && (Integer) lab.get("saccades") > 3);
-        assertTrue((Double) lab.get("prl_ecc_deg") < 0.5, "no scotoma: PRL is the fovea");
-    }
-
-    @Test
-    void scotomaShiftsPrlAwayFromFovea() {
-        double fovea = (Double) run("sim-eye-tracker-lab", "record", Map.of("duration_s", 5)).get("prl_ecc_deg");
-        run("sim-gaze-display", "show_scotoma", Map.of("radius_deg", 6));
-        Map<String, Object> with = run("sim-eye-tracker-lab", "record", Map.of("duration_s", 5));
-        double ecc = (Double) with.get("prl_ecc_deg");
-        assertTrue(ecc > 7 && ecc > fovea + 6, "PRL should sit outside the 6° scotoma, was " + ecc);
-        assertTrue((Double) with.get("prl_x_deg") < 0);
-    }
-
-    @Test
-    void degradationLengthensFixationsAndLatencyMeetsBudget() {
-        double clear = (Double) run("sim-vr-headset", "record", Map.of("duration_s", 20)).get("mean_fixation_ms");
-        run("sim-vr-headset", "set_degradation", Map.of("type", "blur", "level", 1.0));
-        double blurred = (Double) run("sim-vr-headset", "record", Map.of("duration_s", 20)).get("mean_fixation_ms");
-        assertTrue(blurred > clear * 1.3, clear + " -> " + blurred);
-        Map<String, Object> lat = run("sim-gaze-display", "latency_stats", Map.of());
-        assertTrue((Double) lat.get("median_ms") < 20);
-        assertEquals(lat, run("sim-gaze-display", "latency_stats", Map.of()));
-    }
-
-    @Test
     void newPresetIconsPassSanitizer() {
         SvgSanitizer sanitizer = new SvgSanitizer();
         for (String hint : List.of("hardware:sequencer", "hardware:gene-analyzer", "hardware:qpcr",

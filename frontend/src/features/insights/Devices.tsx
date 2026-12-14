@@ -4,25 +4,13 @@ import { useMobius } from '../../core/data/store';
 import { api } from '../../core/data/http';
 import type { ClusterNode, ConnectedClient, DeviceCommand, DeviceGrant, DeviceInfo } from '../../core/data/types';
 import { Badge, Button, EmptyState, SvgIcon, StatusDot, Table } from '../../core/ui';
-import { Card, Page, enumLabel, fmtAge, isDemo, useApi, useNow } from './shared';
+import { Card, Page, enumLabel, fmtAge, useApi, useNow } from './shared';
 import { useT } from '../../core/i18n';
-import { demoClients, demoCommands, rand } from './mock';
-import { gazeTrace } from '../../demo/fixtures/vision';
 
-/** Eye-tracker read-out: horizontal gaze position (deg) over 2 s of reading, lab-grade vs headset sampling; blinks leave gaps. */
-function GazeTraces({ seed }: { seed: number }) {
-  const t = useT();
-  const X0 = 18, Y1 = 50;
-  const lines = [[1000, 0.01], [90, 0.35]].map(([hz, noise], k) =>
-    gazeTrace(2, hz, noise, seed).filter((_, i) => hz < 200 || i % 10 === 0).map((g) => ({ x: X0 + (g.t / 2) * (140 - X0), y: Number.isNaN(g.x) ? null : 14 + k * 14 + 12 - ((g.x + 10) / 20) * 22 })));
-  return (
-    <svg viewBox="0 0 144 62" preserveAspectRatio="xMidYMid meet" className="ins-readout" role="img" aria-label={t('insights.devices.gaze.aria')}>
-      <line x1={X0} y1={4} x2={X0} y2={Y1} className="ins-axis-line" /><line x1={X0} y1={Y1} x2={140} y2={Y1} className="ins-axis-line" />
-      {[0, 0.5, 1, 1.5, 2].map((s, i) => { const x = X0 + (i / 4) * (140 - X0); return <g key={s}><line x1={x} x2={x} y1={Y1} y2={Y1 + 2} className="ins-axis-line" /><text x={x} y={Y1 + 8} textAnchor="middle" className="ins-axis">{s}</text></g>; })}
-      <text x={2} y={8} className="ins-axis">x°</text><text x={140} y={Y1 - 3} textAnchor="end" className="ins-axis">{t('insights.devices.axis.time')}</text>
-      {lines.map((l, k) => <polyline key={k} points={l.filter((p) => p.y !== null).map((p) => `${p.x},${p.y}`).join(' ')} fill="none" stroke="currentColor" strokeWidth={0.8} strokeLinejoin="round" opacity={1 - k * 0.35} className="ins-trace" style={{ animationDelay: k * 0.2 + 's' }} />)}
-    </svg>
-  );
+/** Seeded pseudo-random in [0,1). */
+function rand(seed: number) {
+  const x = Math.sin(seed * 9301 + 49297) * 233280;
+  return x - Math.floor(x);
 }
 
 /** 8×12 plate map with row (A–H) and column (1–12) labels; filled wells dispensed, outlined pending. */
@@ -55,8 +43,7 @@ function Gauge({ seed, label }: { seed: number; label: string }) {
 function Readout({ d, seed }: { d: DeviceInfo; seed: number }) {
   const t = useT();
   const s = (d.name + ' ' + d.driver).toLowerCase();
-  const [fig, cap] = /eye|gaze|headset|tracker/.test(s) ? [<GazeTraces seed={seed} />, t('insights.devices.gaze.caption')]
-    : /robot|opentrons|pipett|liquid|plate/.test(s) ? [<PlateMap seed={seed} />, t('insights.devices.plate.caption')]
+  const [fig, cap] = /robot|opentrons|pipett|liquid|plate/.test(s) ? [<PlateMap seed={seed} />, t('insights.devices.plate.caption')]
     : d.kind === 'DATABASE' ? [<Gauge seed={seed} label={t('insights.devices.gauge.queries')} />, t('insights.devices.gauge.queriesCaption')]
     : [<Gauge seed={seed} label={t('insights.devices.gauge.util')} />, t('insights.devices.gauge.utilCaption')];
   return <figure className="ins-figure">{fig}<figcaption>{cap}</figcaption></figure>;
@@ -66,7 +53,7 @@ function Readout({ d, seed }: { d: DeviceInfo; seed: number }) {
 function DeviceTile({ d, i }: { d: DeviceInfo; i: number }) {
   const t = useT();
   const agents = useMobius((s) => s.agents);
-  const [cmds] = useApi<DeviceCommand[]>(`/devices/${encodeURIComponent(d.id)}/commands?limit=5`, [], () => demoCommands(d.id), [d.id]);
+  const [cmds] = useApi<DeviceCommand[]>(`/devices/${encodeURIComponent(d.id)}/commands?limit=5`, [], [d.id]);
   const online = /online|ready|idle|ok|running/i.test(d.status);
   const busy = /running|busy|acquir/i.test(d.status);
   return (
@@ -132,7 +119,6 @@ function RegisterCard() {
   const submit = async () => {
     let spec: unknown;
     try { spec = JSON.parse(text); } catch { setMsg({ tone: 'alert', text: t('insights.devices.register.invalid') }); return; }
-    if (isDemo()) { setMsg({ tone: 'ok', text: t('insights.devices.register.demo') }); return; }
     try { await api('/devices', { body: spec }); setMsg({ tone: 'ok', text: t('insights.devices.register.done') }); }
     catch (e) { setMsg({ tone: 'alert', text: (e as Error).message }); }
   };
@@ -149,10 +135,8 @@ function ClusterCard() {
   const t = useT();
   const nodes = useMobius((s) => s.clusterNodes);
   const researchers = useMobius((s) => s.researchers);
-  const [clients] = useApi<ConnectedClient[]>('/cluster/clients', [], demoClients, [researchers.length]);
-  const wall = useNow(5000);
-  // Demo fixtures live on their own clock: measure heartbeats against the newest one.
-  const now = isDemo() ? Math.max(0, ...nodes.map((n) => Date.parse(n.lastHeartbeatAt ?? '') || 0)) + 4000 : wall;
+  const [clients] = useApi<ConnectedClient[]>('/cluster/clients', [], [researchers.length]);
+  const now = useNow(5000);
   return (
     <Card title="insights.devices.cluster.title" span={2} demoId="devices-cluster" note={nodes.length ? t('insights.devices.cluster.note', { online: nodes.filter((n) => n.status === 'ONLINE').length, total: nodes.length }) : undefined}>
       <Table<ClusterNode> rows={nodes} rowKey={(n) => n.id} empty={t('insights.devices.cluster.empty')} columns={[

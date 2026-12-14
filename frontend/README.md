@@ -1,23 +1,21 @@
 # Mobius Lab frontend
 
 Vite + React 19 + TypeScript. `npm install`, `npm run dev` (http://localhost:55173, `/api` proxied to :58080, SSE-friendly),
-`npm run build`, `npm run shots` (Playwright + installed Chrome → `.shots/`, dev server must run). Pass `MOBIUS_HOME` like the backend
-(default `../runtime`). Demo mode: `/?demo=smoke` (see `src/core/demo/README.md`). Design rules: `DESIGN.md` (binding).
+`npm run build`. Pass `MOBIUS_HOME` like the backend
+(default `../runtime`). Design rules: `DESIGN.md` (binding).
 
 ```
 frontend/
   src/
-    main.tsx              entry: styles, default registrations, src/features/*, extensions, demo
-    core/                 PROTECTED: styles, ui, shell (registries), data (store/sources), demo, extensions, preview
+    main.tsx              entry: styles, default registrations, src/features/*, extensions
+    core/                 PROTECTED: styles, ui, shell (registries), data (store/source), extensions, preview
     features/<name>/      feature modules (register panels/routes/slots in index.ts[x])
-    demo/scenarios/       video scenarios (DemoScenario exports)
     extensions/
       <extensionId>/      agent-modifiable, one folder per extension
         index.tsx         default-exports a React component
         manifest.json     {"id", "title", "slot": "panel" | "canvas-overlay" | "page", "description"}
         ...               more .tsx/.ts/.css/.json/.svg files (max 20 files / 200 KB)
   preview/                preview contract for staged (not yet applied) proposals, see preview/README.md
-  scripts/shots.mjs       screenshot script
 ```
 
 ## Rules

@@ -2,7 +2,6 @@
 import { create } from 'zustand';
 import { EMPTY_DATA, type ConnectionStatus, type DataSource, type DataState } from './source';
 import { LiveSource } from './live';
-import { DemoSource } from './demo';
 import type { MonitorEvent } from './types';
 
 export type ThemeName = 'paper' | 'ink';
@@ -13,7 +12,7 @@ export type DesignId = (typeof DESIGN_IDS)[number];
 /** Camera request consumed by the canvas (nonce changes on every request). */
 export interface CameraTarget { ids: string[]; zoom?: number; durationMs?: number; nonce: number }
 
-/** UI state shared by shell, panels and the demo driver. */
+/** UI state shared by shell and panels. */
 export interface UiState {
   route: string;
   openPanels: string[];
@@ -25,7 +24,7 @@ export interface UiState {
   design: DesignId;
   compareGenomes: [string, string] | null;
   searchQuery: string;
-  /** Text being typed into the chat composer (demo typing and drafts); chat panel mirrors it. */
+  /** Text being typed into the chat composer (drafts); chat panel mirrors it. */
   chatDraft: { text: string; researcherId: string | null };
 }
 
@@ -51,13 +50,11 @@ export interface Actions {
   sendChat(text: string, researcherId?: string): Promise<void>;
 }
 
-export type MobiusState = DataState & { ui: UiState; connection: ConnectionStatus; demoScenario: string | null } & Actions;
+export type MobiusState = DataState & { ui: UiState; connection: ConnectionStatus } & Actions;
 
 const params = new URLSearchParams(location.search);
-const demoScenario = params.get('demo');
-
-/** The active source: ?demo=<scenarioId> selects DemoSource, otherwise LiveSource. */
-export const source: DataSource = demoScenario ? new DemoSource() : new LiveSource();
+/** The active source: the live backend (REST + SSE). */
+export const source: DataSource = new LiveSource();
 
 const EVENT_RING = 500;
 const savedTheme = (() => {
@@ -95,8 +92,7 @@ let initialized = false;
 
 export const useMobius = create<MobiusState>()((set, get) => ({
   ...EMPTY_DATA,
-  connection: demoScenario ? 'demo' : 'connecting',
-  demoScenario,
+  connection: 'connecting',
   ui: {
     route: routeFromHash(), openPanels: initialPanels(), selectedAgentId: null, selectedNodeId: null, camera: null,
     // paper unless the researcher picked a theme before: the notebook design is warm paper, and the OS's dark
@@ -197,7 +193,7 @@ export const useMobius = create<MobiusState>()((set, get) => ({
     const pid = get().currentProjectId;
     const rid = researcherId ?? get().meId;
     if (!pid && source.kind === 'live') return;
-    const msgs = await source.sendMessage(pid ?? 'demo', text, rid);
+    const msgs = await source.sendMessage(pid ?? '', text, rid);
     if (source.kind === 'live') {
       set((s) => ({ chat: { ...s.chat, [rid]: [...(s.chat[rid] ?? []), ...msgs] } }));
     }

@@ -14,7 +14,7 @@ export type GroupBy = 'lab' | 'role' | 'none';
 /** Visual class of a resource: decides its shape, size and kind colour. */
 export type ResClass = 'device' | 'software' | 'memory' | 'workspace' | 'tool' | 'external';
 export type Trigger = 'ON_DEMAND' | 'SCHEDULED' | 'EVENT' | 'BATCH';
-/** Optional demo/backend stats attached to a resource or device (`stats` field, frontend-additive). */
+/** Optional backend stats attached to a resource or device (`stats` field, frontend-additive). */
 export type Stats = Record<string, string | number>;
 
 /** One node on the canvas. */

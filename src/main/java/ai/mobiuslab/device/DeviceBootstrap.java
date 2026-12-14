@@ -3,7 +3,6 @@ package ai.mobiuslab.device;
 import ai.mobiuslab.common.Actor;
 import ai.mobiuslab.device.DeviceSpec.ArgSpec;
 import ai.mobiuslab.device.DeviceSpec.CommandSpec;
-import ai.mobiuslab.device.driver.MockLabWorld;
 import ai.mobiuslab.lab.LabRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -96,30 +95,7 @@ public class DeviceBootstrap {
                 new DeviceSpec("sim-ephys-amp", "HARDWARE", "Electrophysiology amplifier (simulated)", "simulated",
                         "ephys_amp", Map.of("instrument", "ephys_amp"), List.of(
                         CommandSpec.of("record", "Record spike times on one channel under the current stimulus", false,
-                                integer("duration_ms", 10, 10000), integer("channel", 1, 32)))),
-                new DeviceSpec("sim-eye-tracker-lab", "HARDWARE", "Lab eye tracker, EyeLink-class (simulated)", "simulated",
-                        "sensor", Map.of("instrument", "eye_tracker_lab"), List.of(
-                        CommandSpec.of("record", "Record gaze (deg) with fixation/saccade/blink labels, PRL estimate", false,
-                                integer("duration_s", 1, 600), optionalInteger("hz", 250, 2000)))),
-                new DeviceSpec("sim-vr-headset", "HARDWARE", "VR headset eye tracker (simulated)", "simulated",
-                        "sensor", Map.of("instrument", "vr_headset"), List.of(
-                        CommandSpec.of("record", "Record noisy headset gaze with event labels, PRL estimate", false,
-                                integer("duration_s", 1, 600), optionalInteger("hz", 60, 120)),
-                        CommandSpec.of("set_degradation", "Render a degradation (none, blur, contrast, phase-scramble, distortion, scotoma)",
-                                true, new ArgSpec("type", "string", null, null, MockLabWorld.DEGRADATION_TYPES, true),
-                                ArgSpec.number("level", 0, 1)),
-                        CommandSpec.of("status", "Current degradation and scotoma", false))),
-                new DeviceSpec("sim-gaze-display", "HARDWARE", "Gaze-contingent display, Unity (simulated)", "simulated",
-                        "stimulus_display", Map.of("instrument", "gaze_display"), List.of(
-                        CommandSpec.of("show_scotoma", "Lock a simulated central scotoma (radius deg, 0 = off) to gaze", true,
-                                ArgSpec.number("radius_deg", 0, 10)),
-                        CommandSpec.of("latency_stats", "Gaze-to-display latency distribution vs the 20 ms budget", false,
-                                optionalInteger("samples", 10, 5000)),
-                        CommandSpec.of("status", "Current degradation and scotoma", false))));
-    }
-
-    private static ArgSpec optionalInteger(String name, int min, int max) {
-        return new ArgSpec(name, "integer", (double) min, (double) max, null, false);
+                                integer("duration_ms", 10, 10000), integer("channel", 1, 32)))));
     }
 
     private static ArgSpec integer(String name, int min, int max) {

@@ -288,43 +288,6 @@ public class MockLabWorld {
         return stimulus;
     }
 
-    // ------------------------------------------------------------------ low vision (gaze-contingent display)
-
-    /** Image degradation on the headset / display: type (none, blur, contrast, phase-scramble, distortion, scotoma), level 0..1. */
-    public record Degradation(String type, double level) {
-        /** No degradation. */
-        public static final Degradation NONE = new Degradation("none", 0);
-    }
-
-    /** Supported degradation types (phase-scramble and distortion are project additions to the papers' blur/contrast/scotoma). */
-    public static final List<String> DEGRADATION_TYPES = List.of("none", "blur", "contrast", "phase-scramble", "distortion", "scotoma");
-
-    private Degradation degradation = Degradation.NONE;
-    private double scotomaRadiusDeg;
-
-    /** Sets the degradation rendered on the gaze-contingent display. */
-    public synchronized void degrade(Degradation d) {
-        if (!DEGRADATION_TYPES.contains(d.type())) {
-            throw MobiusException.invalid("degradation type must be one of " + DEGRADATION_TYPES);
-        }
-        degradation = d.level() <= 0 ? Degradation.NONE : d;
-    }
-
-    /** Current degradation. */
-    public synchronized Degradation degradation() {
-        return degradation;
-    }
-
-    /** Sets the radius (deg) of the gaze-locked simulated central scotoma; 0 removes it. */
-    public synchronized void scotoma(double radiusDeg) {
-        scotomaRadiusDeg = Math.max(0, radiusDeg);
-    }
-
-    /** Radius (deg) of the simulated central scotoma. */
-    public synchronized double scotomaRadiusDeg() {
-        return scotomaRadiusDeg;
-    }
-
     /** Immutable view of the demo dataset ids. */
     public List<String> datasetIds() {
         return Collections.unmodifiableList(new ArrayList<>(new TreeMap<>(datasetSequences).keySet()));

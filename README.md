@@ -18,7 +18,7 @@ deploys a team of sub-agents, and then runs an evolution loop — review → mut
 policy). An independent referee owns the criteria and a held-out task set the agents never see, so every
 "improvement" is measured, not claimed.
 
-> The screenshots run on **simulated data** (the frontend's demo mode); they show the product flow, not live results. For a run on real data see [`docs/demo-promoter-run.md`](docs/demo-promoter-run.md).
+> One real run of the platform is written up in [`docs/demo-promoter-run.md`](docs/demo-promoter-run.md) (Chinese), with its exported data and figures in [`results/promoter-run/`](results/promoter-run).
 
 ## Why Möbius Lab is different
 
@@ -34,7 +34,6 @@ It is built around three capabilities, each of which the platform has to demonst
 
 ### 🗺️ The canvas: master, team, lab
 
-<img src="docs/img/canvas-overview-1920.png" alt="Canvas overview: master agent, sub-agent team and lab instruments" width="100%">
 
 The master agent runs an internal council (planner / coordinator / criteria committee vote), a chat module (decision
 triage) and a prep phase (uploads, web, design), then deploys the team with a long press. Teams follow a configurable
@@ -42,7 +41,6 @@ topology: hierarchy, groups and edges, EACH · ALL · K_OF_N · BATCH activation
 
 ### 🧩 Inside an agent: modular nodes, traced end to end
 
-<img src="docs/img/canvas-inside-1920.png" alt="Inside an agent: its modular node graph with per-node calls, latency and evolution history" width="100%">
 
 Every agent is a graph of modular nodes: LLM, typed decision, code, tool, lab instrument, memory read/write and
 sub-agent call nodes, each a versioned entry in a shared module catalog. The master agent composes them freely: it
@@ -59,7 +57,6 @@ evidence chain alongside the genome's lineage.
 
 ### 🔁 Evolution: only measured gains are kept
 
-<img src="docs/img/panels-beat-result-1920.png" alt="Result: baseline vs evolved on held-out tasks" width="100%">
 
 Agents are genomes: prompts, node graphs, tools and memory policy, stored with lineage and lifecycle. The evolution
 loop is multi-objective and can grow multiple trees; every keep or rollback carries its evidence chain and a held-out
@@ -67,7 +64,6 @@ comparison owned by the referee.
 
 ### 📊 Insights: every call traced and metered
 
-<img src="docs/img/panels-insights-1920.png" alt="Insights panel: usage, cost, cache hits and monitor stream" width="100%">
 
 Every LLM and tool call goes through MonitorBus: spans, an SSE stream, traffic and cost metering, cache-hit stats, a
 3D memory graph and workspace files.
@@ -169,17 +165,9 @@ no cloud model API and no API key: the CLI uses your own local Claude session.
 
 - **Java 21+**, **Maven**, **Docker**.
 - **Node.js** and npm for the frontend.
-- **Claude Code CLI** on PATH (`claude`). No API key: every model call uses your local Claude session. Not needed for demo mode.
+- **Claude Code CLI** on PATH (`claude`). No API key: every model call uses your local Claude session.
 
 ### Quick start
-
-#### UI only (no backend, no models)
-
-```bash
-cd frontend && npm install && npm run dev   # http://localhost:55173
-# demo mode with mock data: http://localhost:55173/?demo=film
-# endless booth loop (live data flow, bounded memory): http://localhost:55173/?demo=live   (&tour=1 cycles the camera, &speed=2 faster)
-```
 
 #### Full stack
 
@@ -225,9 +213,6 @@ python module it wrote itself (TATA / CAAT / GC-box / Inr positions, offsets fro
 enrichment) and reasons over those features, moving VALIDATION accuracy from 0.700 to 0.800. 5171 local Claude calls,
 $21.26 by the CLI's own accounting. Evolution takes 3-5 minutes per generation and several generations per
 improvement, so the script's single pass is a walkthrough, not a finished result.
-
-The four screenshots above come from the demo scenario: with the dev server running,
-`node docs/img/src/readme-shots.mjs`.
 
 ## API
 

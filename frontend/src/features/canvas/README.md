@@ -9,6 +9,5 @@ The `/canvas` home route: a React Flow graph of the lab, tinted by the design-pr
 - `CanvasView.tsx` tweens between layouts, new agents grow out of their creator, hover tracing, `ui.highlightedIds`, the `ui.camera` contract, keyboard shortcuts (F, /, 1–6), lab collapse (`mobius.ui.canvas.collapsed`), legend toggle. Fits use `FIT_PAD` (top clear of toolbar + run HUD) and refit when the pane resizes (dock open/close) unless the view was moved by the user or a camera beat.
 - `FlowDots.tsx` rides real monitor events along the drawn edge path (`getPointAtLength`).
 - `Legend.tsx` is the floating key (node shapes, edge colours, caption); `Toolbar.tsx` the floating toolbar.
-- `fixture.ts` is `?demo=canvas-dev`. Screenshots: `shots-designs.mjs [design…]` → `.shots/designs/<id>/canvas-<beat>-<width>.png`.
 
-Demo hooks: `canvas`, `canvas-agent-<id>`, `canvas-res-<id>`, `canvas-group-<groupId>`, `canvas-group-toggle-<groupId>`, `canvas-person-<id>`, `canvas-machine-<id>`, `canvas-legend`, `canvas-toolbar-<fit|zoom-in|zoom-out|layer-<id>|group-by|group-<lab|role|none>|search|play|minimap|legend>`.
+Automation hooks: `canvas`, `canvas-agent-<id>`, `canvas-res-<id>`, `canvas-group-<groupId>`, `canvas-group-toggle-<groupId>`, `canvas-person-<id>`, `canvas-machine-<id>`, `canvas-legend`, `canvas-toolbar-<fit|zoom-in|zoom-out|layer-<id>|group-by|group-<lab|role|none>|search|play|minimap|legend>`.

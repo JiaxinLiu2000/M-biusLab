@@ -1,4 +1,4 @@
-// DataSource contract shared by LiveSource (REST + SSE) and DemoSource (in-memory scenario world).
+// DataSource contract implemented by LiveSource (REST + SSE).
 import type {
   AgentDetail, CanvasAgent, CanvasEdge, CanvasPermission, CanvasResource, AgentMessage, ClusterNode, CouncilDecision,
   DeployResult, DesignVersion, DeviceInfo, EvolutionDecision, EvolutionRequest, EvolutionStatus, EvolutionTree, Genome,
@@ -41,7 +41,7 @@ export interface DataState {
   layout: UiDoc<LayoutContent> | null;
 }
 
-export type ConnectionStatus = 'connecting' | 'live' | 'offline' | 'demo';
+export type ConnectionStatus = 'connecting' | 'live' | 'offline';
 
 /** Messages pushed by a source to the store. */
 export type SourceMsg =
@@ -49,9 +49,9 @@ export type SourceMsg =
   | { type: 'patch'; patch: Partial<DataState> }
   | { type: 'status'; status: ConnectionStatus };
 
-/** Reads, commands and a push channel; both live and demo implement it. */
+/** Reads, commands and a push channel; implemented by LiveSource. */
 export interface DataSource {
-  readonly kind: 'live' | 'demo';
+  readonly kind: 'live';
   /** Loads all slices for a project (or the first project when null). */
   load(projectId: string | null): Promise<Partial<DataState>>;
   loadAgent(agentId: string): Promise<{ detail: AgentDetail | null; genomes: Genome[] }>;

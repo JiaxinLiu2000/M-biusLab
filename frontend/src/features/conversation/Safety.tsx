@@ -55,14 +55,14 @@ function WarnToasts() {
   );
 }
 
-/** Safety chat thread (GET/POST /api/safety/chat); demo answers locally from the policy summary. */
+/** Safety chat thread (GET/POST /api/safety/chat). */
 function OfficerChat() {
   const t = useT();
   const [msgs, setMsgs] = useState<SafetyChatMessage[]>([]);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (source.kind === 'live') void apiOr<SafetyChatMessage[]>('/safety/chat?limit=50', []).then(setMsgs); }, []);
+  useEffect(() => { void apiOr<SafetyChatMessage[]>('/safety/chat?limit=50', []).then(setMsgs); }, []);
   useEffect(() => { listRef.current?.scrollTo({ top: listRef.current.scrollHeight }); }, [msgs.length]);
   const mk = (role: string, content: string): SafetyChatMessage => ({ id: 'l' + Date.now() + role, role, content, proposalStatus: 'NONE', createdAt: new Date().toISOString() });
   const send = async () => {
@@ -72,9 +72,7 @@ function OfficerChat() {
     setMsgs((m) => [...m, mk('user', q)]);
     setBusy(true);
     try {
-      const reply = source.kind === 'live'
-        ? await api<SafetyChatMessage>('/safety/chat', { body: { message: q } })
-        : mk('officer', t('conversation.safety.demoReply'));
+      const reply = await api<SafetyChatMessage>('/safety/chat', { body: { message: q } });
       setMsgs((m) => [...m, reply]);
     } catch (e) { setMsgs((m) => [...m, mk('system', t('conversation.safety.unavailable', { error: (e as Error).message }))]); }
     setBusy(false);
@@ -111,7 +109,7 @@ function Incidents() {
   const ack = async (i: SafetyIncident) => {
     try {
       const done = await source.ackIncident(i.id);
-      if (done && source.kind === 'live') useMobius.getState().applyPatch({ safety: { ...useMobius.getState().safety, incidents: useMobius.getState().safety.incidents.map((x) => (x.id === i.id ? done : x)) } });
+      if (done) useMobius.getState().applyPatch({ safety: { ...useMobius.getState().safety, incidents: useMobius.getState().safety.incidents.map((x) => (x.id === i.id ? done : x)) } });
     } catch { /* stays open */ }
   };
   return (
@@ -143,11 +141,10 @@ function Policy() {
   const [doc, setDoc] = useState<PolicyDocument | null>(null);
   const [settings, setSettings] = useState<SafetySettings | null>(null);
   useEffect(() => {
-    if (source.kind !== 'live') return;
     void apiOr<PolicyDocument | null>('/safety/policy', null).then(setDoc);
     void apiOr<SafetySettings | null>('/safety/settings', null).then(setSettings);
   }, []);
-  const text = doc?.content ?? (source.kind === 'demo' ? t('conversation.safety.demoPolicy') : '');
+  const text = doc?.content ?? '';
   return (
     <div className="cv-policy">
       {doc && <p className="muted cv-small">{t('conversation.safety.policyMeta', { version: doc.version, who: doc.updatedBy })} · <span className="mono">{doc.sha256.slice(0, 10)}</span></p>}
@@ -174,7 +171,7 @@ function HaltControl() {
   const halt = async () => {
     try {
       const h = await source.halt(project.id, t('conversation.safety.manualReason'));
-      if (source.kind === 'live') useMobius.getState().applyPatch({ safety: { ...useMobius.getState().safety, halt: h } });
+      useMobius.getState().applyPatch({ safety: { ...useMobius.getState().safety, halt: h } });
     } catch { /* backend reports via SSE */ }
     setArmed(false);
   };
@@ -198,10 +195,6 @@ export function SafetyOfficer() {
   const lang = useLang();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const tabs = useMemo(() => [{ id: 'chat', label: t('conversation.safety.tabChat') }, { id: 'incidents', label: t('conversation.safety.tabIncidents') + (openCount ? ' ' + openCount : '') }, { id: 'policy', label: t('conversation.safety.tabPolicy') }], [openCount, lang]);
-  useEffect(() => {
-    const w = window as unknown as { mobiusSafety?: { open: (t?: string) => void; close: () => void } };
-    w.mobiusSafety = { open: (t) => { setTab(t ?? 'chat'); setOpen(true); }, close: () => setOpen(false) };
-  }, []);
   return (
     <>
       <WarnToasts />
