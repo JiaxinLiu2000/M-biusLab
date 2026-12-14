@@ -2,7 +2,9 @@
 
 > 与 `PLAN.md` 配套。每完成/开始一步就更新此表并提交。状态：⬜ 未开始 · 🔄 进行中 · ✅ 完成 · ⚠️ 阻塞
 
-**当前阶段：** 平台全量移植完成（后端 + 前端 + 数据库架构），模型调用已整体切到**本机 Claude Code CLI**，前端改为**中英双语**。
+**当前阶段：** 平台全量移植完成（后端 + 前端 + 数据库架构），模型调用已整体切到**本机 Claude Code CLI**，
+前端为**中英双语**。已用本机 Claude 跑通完整 demo 并观测到真实的自进化（VALIDATION 0.700 → 0.800，
+见 [`docs/demo-promoter-run.md`](docs/demo-promoter-run.md)）。当前版本 **v0.2.0**，332 个单元测试 + 19 个集成测试全绿。
 
 | 步骤 | 状态 | 版本 | 备注 |
 |---|---|---|---|
@@ -20,7 +22,7 @@
 | S11 进化引擎 | ✅ | v0.0.8 | 复盘 → 有界编辑 → 安全审查 → 验证集关卡 → 保留/回滚；停滞/偏袒升级；团队进化 |
 | S12 集成与演示 | ✅ | v0.0.16 | `PipelineEndToEndIT` / `TeamEvolutionEndToEndIT` / `ContextLoadsIT`（需 MySQL + Qdrant） |
 | S14 硬件/外部软件操作 | ✅ | v0.0.18 | simulated/http/cli/serial 驱动；`DEVICE_CONNECT` 审查 + 用户同意；命令白名单；设备独占锁 |
-| S15 图标工作室 | ✅ | v0.0.19 | SVG 净化器、19 个预制动画图标、风格指南版本化 |
+| S15 图标工作室 | ✅ | v0.0.19 | SVG 净化器、25 个预制图标（`resources/visual/presets/`）、风格指南版本化 |
 | S16 需求复核补漏 | ✅ | v0.0.20 | PROJECT 工作区、agent 自写代码模块、输出 JSON Schema 契约、子包 README |
 | S18 初始知识图谱与技能库 | ✅ | v0.0.27 | 30 篇种子笔记（17 平台手册 + 11 技能 + 2 索引），按需检索而非塞进提示词 |
 | S19 准备阶段增强 | ✅ | v0.0.24 | 自我反驳、备选方案、TRAIN 小样本试跑、预测与推荐 |
@@ -33,7 +35,9 @@
 | S30 交付报告 | ✅ | v0.0.48 | `results/low-vision-run/`：模拟运行报告、影响假设、截图与原始 JSON（沿用原始运行产物） |
 | S31 补齐缺口 | ✅ | v0.0.49 | 留出账本与锁定（V23）、按受试者分组切分、WORKSPACE_READ、训练数据导出、UI 扩展截图链路 |
 | **S32 本机 Claude 化** | ✅ | **v0.1.0** | 删除全部云端模型 API（Crusoe / TypeSafe / Anthropic HTTP / You.com），统一走本机 `claude -p` |
-| **S33 前端中英双语** | ✅ | **v0.1.0** | `core/i18n` 单一扁平键空间 + 顶栏语言开关；1120 条键，中英各一份 |
+| **S33 前端中英双语** | ✅ | **v0.1.0** | `core/i18n` 单一扁平键空间 + 顶栏语言开关；现为中英各 1126 条键，无单语缺口 |
+| **S34 真实 demo 与缺陷修复** | ✅ | **v0.1.9** | 本机 Claude 跑通启动子 demo；修掉 6 个让进化无法成立的缺陷；出现 KEEP（0.700 → 0.800） |
+| **S35 demo 文档** | ✅ | **v0.2.0** | [`docs/demo-promoter-run.md`](docs/demo-promoter-run.md)：全过程、议会否决原文、分数轨迹、缺陷清单、成本 |
 
 ## 契约变更登记（v0.1.0）
 
@@ -53,6 +57,30 @@
 - `models.yml`：模型 id 改为 CLI 别名 `opus` / `sonnet` / `haiku`；价格只作为 CLI 未报告费用时的兜底估算。
 - 安全规则：受保护密钥模式改为 `ANTHROPIC_API_KEY|CLAUDE_CODE_OAUTH_TOKEN|MOBIUS_DB_PASSWORD`；
   允许访问的主机列表删除全部云端模型/搜索域名。
+
+## 契约变更登记（v0.1.3 – v0.1.8）
+
+- `master.DesignDoc.TeamRole`：新增 `labs` 字段。角色声明了 labs 时，`MasterDeployer` 只授予这些工具，
+  GROUP 记忆访问也按 design 请求发放，不再一律发配置默认值（议会审的就是 design，部署必须与之一致）。
+- `runtime.RunningGenomes`（新类，`@Component`）：引用计数的运行期授权表。`DefaultAgentRunner.runGenome`
+  在执行期间登记候选基因组自己声明的工具，`wiring.GenomeDrivenPolicies` 查询它；因此
+  `GenomeDrivenPolicies` 构造器新增该参数。否则候选新增的 LAB 节点必被 FORBIDDEN，得分恒为 0。
+- `lab.PythonRunnerTool.toResult`：语义变更。脚本成功时打印的 JSON 对象的字段会**合并进** `LabResult.data`，
+  因而成为下游节点的提示词变量；`exitCode` / `stdout` / `stderr` / `status` 为保留键，不会被覆盖。
+  原本只把 stdout 当字符串，字段全部丢失。
+- `lab.DockerSandbox.scriptArg` / `escapeWindowsArg`：传给脚本的参数在 Windows 上转义引号及其前导反斜杠，
+  其它平台原样传递。agent 自写工具在 Windows 上此前 100% 失败。
+- `evolution.EvolutionStore`：新增 `candidatesForGoal(String goalId)`（跨 run 查该目标全部候选）。
+  自定义实现需补上该方法。
+- `evolution.GenomeMutator`：REUSE_MODULE 分支现在也把被复用模块的 `toolId` 加进候选权限（与 CREATE_CODE_MODULE 一致）。
+- `evolution.DefaultEvolutionEngine`：候选 `failures == tasks` 时跳过裁判自评比对，决策理由为
+  `candidate failed every task (n/n)`，不再因机械缺陷冻结谱系。
+- 提示词种子：`evolution.mutate` 新增 `{{tried}}` 变量（历史候选 + 实测分），
+  `evolution.mutate.codemodule` 写明自写工具输出如何成为下游提示词变量。
+  ⚠️ 提示词正文中不得出现 `{{...}}` 字面量，渲染器会把它当成待填变量。
+- `llm.DecisionClient` / `runtime.DefaultAgentRunner`：Spring 构造器补 `@Autowired`（多构造器时必需）。
+- `frontend/vite.config.ts`：dev server 改为 `host: true`（监听全部网卡）。此前只绑 127.0.0.1，
+  浏览器把 localhost 解析为 `::1` 时会连接被拒。
 
 ## 验证记录
 
@@ -140,5 +168,7 @@
   （545 prompt / 127 completion token，CLI 报告费用 0.00118 USD）；结构化输出返回带围栏的合法 JSON 并被网关解析；
   类型化决策一次调用返回 `urgent=0.92 (noul)` 与 `team=billing (choice)`。
 - v0.1.0：前端 101 个 ts/tsx 文件通过 Bun 转译器语法检查；i18n 键校验：中英各 1120 条、无单语缺失，
-  代码中用到的 638 个键全部有定义。⚠️ `tsc` 类型检查未执行——本机无网络，`npm install` 无法下载依赖。
-- 集成测试（`mvn -Pintegration test`：Docker 沙盒、MySQL、Qdrant、端到端流水线）本轮未运行：依赖 maven 与本地服务。
+  代码中用到的 638 个键全部有定义。（当时 `tsc` 未执行、无网络装不上依赖；**v0.1.1 已补**：换 npmmirror 源装好依赖后
+  `npx tsc -b` 0 错、`npm run build` 通过，并逐页核对了中英文案。）
+- v0.1.0：集成测试当时未跑；**v0.1.2 已补**：`mvn -o -Pintegration test` 19 个集成测试全绿（Docker 沙盒、MySQL、
+  Qdrant、端到端流水线）。

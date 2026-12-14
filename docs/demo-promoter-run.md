@@ -5,7 +5,7 @@
 - 运行时间：2026-12-12 13:31 — 2026-12-13 15:10
 - 项目：`prj_01M9N766ZYS7ZZX8YT3R`
 - 被进化的 agent：`agt_01M9N7KYJPV3FQ45P8HB`（`promoter-classifier`）
-- 代码版本：v0.1.0 → v0.1.9（过程中修掉 6 个只有真跑才会暴露的缺陷，见[第 6 节](#6-过程中修掉的平台缺陷)）
+- 代码版本：v0.1.0 → v0.1.9（过程中修掉 6 个只有真跑才会暴露的缺陷，见[第 6 节](#6-过程中修掉的平台缺陷)）；本文写于 v0.2.0
 
 ## 1. 任务与数据
 
@@ -192,7 +192,7 @@ INPUT → MEMORY_READ(skills) → LAB(promoter_feature_extractor) → LLM(prompt
 ```bash
 docker compose up -d                       # MySQL 53306 / Qdrant 56333
 mvn -o -DskipTests package
-java -jar target/mobius-lab-0.1.9.jar      # API 58080
+java -jar target/mobius-lab-*.jar          # API 58080
 cd frontend && npm run dev                 # 前端 55173
 BASE=http://localhost:58080 ./demo/run-demo.sh
 ```

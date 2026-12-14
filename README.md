@@ -157,7 +157,10 @@ no cloud model API and no API key: the CLI uses your own local Claude session.
 
 - `llm.ClaudeCliClient` starts one `claude -p --output-format json` process per call in a scratch directory under
   `mobius.home/llm`, with `--safe-mode --no-session-persistence --strict-mcp-config --disable-slash-commands
-  --tools ""`, so a platform call never inherits this repository's CLAUDE.md, MCP servers, hooks or settings.
+  --permission-prompts none --tools ""`, so a platform call never inherits this repository's CLAUDE.md, MCP servers,
+  hooks or settings. The system prompt goes in through `--system-prompt-file`, and a structured call appends its JSON
+  Schema to that file rather than passing it as an argument: on Windows a process re-parses its command line and
+  strips the quotes out of JSON. The gateway validates the reply against the schema either way.
 - Token usage and the real cost come from the CLI's own envelope (`usage`, `total_cost_usd`); the price table in
   `models.yml` is only a fallback estimate.
 - Typed decisions (`DecisionClient`, the old "System One" role) answer many independent questions about one state in a
@@ -224,6 +227,14 @@ held-out accuracy. The model-dependent steps need the local `claude` CLI.
 ./demo/run-demo.sh                                           # bash
 powershell -ExecutionPolicy Bypass -File demo\run-demo.ps1   # Windows
 ```
+
+One real run of this demo is written up in [`docs/demo-promoter-run.md`](docs/demo-promoter-run.md) (Chinese): the
+council rejected four deployment proposals over a label spelling that contradicted the locked criteria and over
+permissions that could reach held-out labels; 29 candidate generations later the agent kept a genome that calls a
+python module it wrote itself (TATA / CAAT / GC-box / Inr positions, offsets from the transcription start site, CpG
+enrichment) and reasons over those features, moving VALIDATION accuracy from 0.700 to 0.800. 5171 local Claude calls,
+$21.26 by the CLI's own accounting. Evolution takes 3-5 minutes per generation and several generations per
+improvement, so the script's single pass is a walkthrough, not a finished result.
 
 <details>
 <summary><b>Product film and promo (mock data)</b></summary>

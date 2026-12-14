@@ -15,12 +15,16 @@ Per-project master agent: preparation chat, design review, council, deploy, chat
 REST: `/api/projects` (see `web.ProjectController`). Config: `mobius.master.*` (`MasterProperties`). Prompts: `prompts/master-*.yml`.
 
 Team evolution: `MasterDeployer` starts `TeamEvolutionEngine` only after the individual evolution run reaches a terminal status (a waiting virtual thread polls every 10 s), so the two loops never mutate the same agents concurrently or compete for rate limits. Entry = the first sub-agent (the master's planner genome needs chat context and cannot take task inputs); team edits grow the collaboration graph from there. Enabled when the team has >= 2 sub-agents and `mobius.master.team-evolution-enabled` (default true). `MasterAgent.applySelfEditParams(projectId, params, reason)` runs the council + `selfEdit` for explicit param changes (FactoryCapability stays private); a change that leaves the params identical is skipped (`wouldChange`), and `concludeSelfEdit` never rolls back a parentless baseline; a non-active candidate is marked ROLLED_BACK.
-Sub-agent lab permissions: generated sub-agents are granted `mobius.master.default-sub-agent-labs` (default `[python-runner, dataset-store]`) unioned with the template's labs, so LAB/TOOL nodes added by evolution pass the lab-permission check.
+Sub-agent lab permissions: a role that names `labs` in the design gets exactly those (the design is what the council reviewed, so the deployment must match it); a role that names none falls back to `mobius.master.default-sub-agent-labs` (default `[python-runner, dataset-store]`). Either way the template's own labs are unioned in, and GROUP memory access follows the design's request, so LAB/TOOL nodes added by evolution pass the lab-permission check.
 Sub-agent prompts are pinned to the prompt version that is latest at creation, so evolution prompt proposals (which supersede the shared key's latest) never change the baseline genome. When locking criteria, a criterion whose `category` matches no task category is widened to `*` (otherwise every task would score 0). Dataset `category` must be a task category, not the class label (see `demo/README.md`).
 
 ## Sub-agent output contract
 
 `MasterDeployer.outputContract(design)` appends to every sub-agent description an instruction to reply with ONLY a JSON object holding the fields the referee reads (union of `expected` keys over TRAIN tasks; small categorical fields list their allowed values). `LlmNode` merges top-level JSON fields of the reply into the agent output, so EXACT/JSON_FIELD criteria can score real model answers.
+
+Known limit: the contract is appended to *every* role, so a design with a non-answering role (auditor, validator) states
+an instruction that contradicts that role's own description and the council rejects the deployment. Until the contract
+is per-role, a design evaluated by the referee should use a single answering role.
 
 ## S16 additions
 - `ProjectFolders`: `projectRootResolver` bean for `WorkspaceArea.PROJECT`; sub-agents get the `project-read` grant by default.
