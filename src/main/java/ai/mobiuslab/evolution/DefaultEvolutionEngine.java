@@ -406,8 +406,10 @@ public class DefaultEvolutionEngine implements EvolutionEngine {
                 EvolutionDecision d = byCandidate.get(c.id());
                 String summary = String.join("; ", c.edits().stream().map(Edit::summary).toList());
                 if (c.candidateGenomeId() == null) {
-                    nodes.add(new EvolutionTree.Node(null, c.parentGenomeId(), c.generation() + 1, c.status().name(),
-                            Map.of(), null, summary));
+                    // A candidate denied before a genome existed still belongs in the tree; it is keyed by its
+                    // candidate id so that it is a distinct, childless node rather than another null-id root.
+                    nodes.add(new EvolutionTree.Node(c.id(), c.parentGenomeId(), c.generation() + 1,
+                            c.status().name(), Map.of(), null, summary));
                 } else {
                     nodes.add(node(c.candidateGenomeId(), c.parentGenomeId(), c.generation() + 1,
                             d == null ? null : d.decision().name(), summary));

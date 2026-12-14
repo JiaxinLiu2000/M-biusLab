@@ -13,6 +13,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -315,5 +316,8 @@ class DefaultEvolutionEngineTest {
         String runId = e.start(req(1));
         assertEquals(RunStatus.FINISHED, store.runs.get(runId).status());
         assertEquals(CandidateStatus.DENIED, store.candidates.values().iterator().next().status());
+        // a denied candidate has no genome, but a node without an id would group with the roots and make the
+        // lineage layout cyclic
+        e.tree("goal1").lineages().forEach(l -> l.nodes().forEach(n -> assertNotNull(n.genomeId())));
     }
 }

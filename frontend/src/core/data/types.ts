@@ -7,7 +7,7 @@ export type Json = Record<string, unknown>;
 export interface ApiErrorBody { code: string; message: string; traceId: string }
 export interface Health {
   status: 'UP' | 'DEGRADED'; version: string; db: boolean; qdrant: boolean;
-  docker: { available: boolean; detail: string }; apiKeys: Record<string, boolean>;
+  docker: { available: boolean; detail: string }; providers: Record<string, boolean>;
 }
 
 // ---- agents / genomes

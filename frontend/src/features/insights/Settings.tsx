@@ -166,7 +166,7 @@ function ResearchersCard() {
   );
 }
 
-/** Configured API keys and backend health. */
+/** Backend health and the model providers it can reach (the local Claude CLI; there are no API keys). */
 function HealthCard() {
   const t = useT();
   const [h] = useApi<Health | null>('/health', null, demoHealth);
@@ -180,7 +180,7 @@ function HealthCard() {
           <li><StatusDot status={h.docker.available ? 'ok' : 'warn'} /> {t('insights.settings.keys.docker')}</li>
         </ul>
         <ul className="ins-keys">
-          {Object.entries(h.apiKeys).map(([k, v]) => <li key={k}><StatusDot status={v ? 'ok' : 'idle'} /> <span className="mono">{k}</span> <span className="muted">{v ? t('insights.settings.keys.configured') : t('insights.settings.keys.missing')}</span></li>)}
+          {Object.entries(h.providers ?? {}).map(([k, v]) => <li key={k}><StatusDot status={v ? 'ok' : 'failed'} /> <span className="mono">{k}</span> <span className="muted">{v ? t('insights.settings.keys.configured') : t('insights.settings.keys.missing')}</span></li>)}
         </ul>
       </>}
     </Card>

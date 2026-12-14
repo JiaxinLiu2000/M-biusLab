@@ -23,7 +23,11 @@ export function LineageTree({ lineage, currentId, selectedIds = [], onPick, onCo
     const kids = new Map<string | null, TreeNode[]>();
     lineage.nodes.forEach((n) => kids.set(n.parentId ?? null, [...(kids.get(n.parentId ?? null) ?? []), n]));
     let rows = 0;
+    const placed = new Set<string>();
     const place = (n: TreeNode, row: number) => {
+      // a tree arriving with a repeated or self-referencing id must not take the layout (and the page) down
+      if (placed.has(n.genomeId)) return;
+      placed.add(n.genomeId);
       pos.set(n.genomeId, { x: 40 + n.generation * COL, y: 28 + row * ROW });
       const ch = [...(kids.get(n.genomeId) ?? [])].sort((a, b) => Number(isRolled(a)) - Number(isRolled(b)) || a.generation - b.generation);
       ch.forEach((c, i) => place(c, i === 0 ? row : ++rows));

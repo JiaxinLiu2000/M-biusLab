@@ -35,7 +35,7 @@ export class LiveSource implements DataSource {
     const project = projects.find((p) => p.id === projectId) ?? projects[0] ?? null;
     this.projectId = project?.id ?? null;
     const pid = project?.id;
-    const [canvas, tasks, decisions, msgs, usage, graph, devices, events, incidents, halt, researchers, me, nodes, theme, layout, council, design] = await Promise.all([
+    const [canvas, tasks, decisions, msgs, usage, graph, devices, events, incidents, halt, researchers, me, nodes, theme, layout, council, design, tree, evoDecisions] = await Promise.all([
       pid ? apiOr<CanvasView | null>('/canvas/' + pid, null) : null,
       project ? apiOr<TaskItem[]>('/tasks/' + project.boardId, []) : [],
       apiOr<UserDecision[]>('/decisions/open', []),
@@ -53,6 +53,10 @@ export class LiveSource implements DataSource {
       apiOr<UiDoc<LayoutContent> | null>('/ui/layout', null),
       pid ? apiOr<CouncilDecision[]>('/projects/' + pid + '/council', []) : [],
       pid ? apiOr<DesignVersion | null>('/projects/' + pid + '/design', null) : null,
+      // The project is its own goal, so its tree is part of the project's state: the evolution views would
+      // otherwise stay empty until a run is started in this session.
+      pid ? apiOr<EvolutionTree | null>('/evolution/' + pid + '/tree', null) : null,
+      pid ? apiOr<EvolutionDecision[]>('/evolution/' + pid + '/decisions', []) : [],
     ]);
     return {
       projects, currentProjectId: this.projectId,
@@ -62,6 +66,7 @@ export class LiveSource implements DataSource {
         : EMPTY_DATA.topology,
       labTools: (canvas?.resources ?? []).filter((r) => r.type === 'LAB_TOOL').map((r) => ({ id: r.id, name: r.name, description: r.description, iconId: r.iconId })),
       tasks, decisions, chat: groupChat(msgs), usage, memoryGraph: graph, devices, monitorEvents: events,
+      evolution: { trees: tree && pid ? { [pid]: tree } : {}, decisions: evoDecisions ?? [], runs: {} },
       safety: { incidents, halt }, researchers, meId: me?.id ?? currentResearcher(), clusterNodes: nodes, theme, layout, council, design,
     };
   }
