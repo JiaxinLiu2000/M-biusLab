@@ -269,7 +269,7 @@ flowchart TB
 ### S23 前端（F0–F5）
 - 遵循 `frontend/DESIGN.md` 与 `.claude/skills/`（hairline + taste-skill）；Vite + React + TS + React Flow + zustand + react-force-graph-3d。
 - F0 基础：外壳、设计令牌、基础组件、数据层（Live/Demo 数据源）、演示控制 API `window.mobiusDemo`、预览服务。
-- F1 无限画布；F2 agent 详情（内部节点图/数据流/进化树/版本拖拽对比/节点详情/议会）；F3 对话（多研究员）+ 安全员悬浮窗 + 警戒线 + 决断 + 任务板；F4 洞察页（用量/端口/第三方/设备/工作区/集群/技能/知识图谱 3D/准备阶段/长按部署/UI 提案）；F5 演示剧本与 mock 数据（`demo/video/STORYBOARD.md`）。
+- F1 无限画布；F2 agent 详情（内部节点图/数据流/进化树/版本拖拽对比/节点详情/议会）；F3 对话（多研究员）+ 安全员悬浮窗 + 警戒线 + 决断 + 任务板；F4 洞察页（用量/端口/第三方/设备/工作区/集群/技能/知识图谱 3D/准备阶段/长按部署/UI 提案）；F5 演示剧本与 mock 数据（前端 demo 模式）。
 
 ### S24 宣传片（3 分钟）
 - 用 Playwright 录制 `?demo=film`，按分镜生成 1920×1080 视频；剪辑与字幕在后续阶段。

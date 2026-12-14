@@ -18,8 +18,7 @@ deploys a team of sub-agents, and then runs an evolution loop — review → mut
 policy). An independent referee owns the criteria and a held-out task set the agents never see, so every
 "improvement" is measured, not claimed.
 
-> The screenshots, the product film and the promo run on **simulated data** (the frontend's demo mode); they show the
-> product flow, not live results. For a run on real data see [`docs/demo-promoter-run.md`](docs/demo-promoter-run.md).
+> The screenshots run on **simulated data** (the frontend's demo mode); they show the product flow, not live results. For a run on real data see [`docs/demo-promoter-run.md`](docs/demo-promoter-run.md).
 
 ## Why Möbius Lab is different
 
@@ -240,21 +239,8 @@ enrichment) and reasons over those features, moving VALIDATION accuracy from 0.7
 $21.26 by the CLI's own accounting. Evolution takes 3-5 minutes per generation and several generations per
 improvement, so the script's single pass is a walkthrough, not a finished result.
 
-<details>
-<summary><b>Product film and promo (mock data)</b></summary>
-
-- **Product film** (3 min, mock data, `notebook` design): storyboard in
-  [`demo/video/STORYBOARD.md`](demo/video/STORYBOARD.md); record with `node demo/video/record-segments.mjs` (per-beat,
-  concatenated) and cut the 60-second version with `bash demo/video/cut-60s.sh demo/video/out/film-cut.mp4`.
-- **Product demo** (< 2 min, narrated): script [`demo/video/promo/SCRIPT.md`](demo/video/promo/SCRIPT.md), shots in
-  `demo/video/promo/edl/*.json`; `node demo/video/promo/tts.mjs 1.12` (Kokoro `af_heart`, one take per sentence),
-  `node demo/video/promo/cards/render.mjs` (animated title/end cards), `node demo/video/promo/build.mjs` (writes the cut
-  length to `work/total.txt`), `node demo/video/promo/gen-audio.mjs` (music bed sized to the cut, normalize to
-  `work/music.wav` with `loudnorm=I=-18`), then `build.mjs` again → `demo/video/out/promo.mp4`. README hero and the
-  autoplaying preview: `node docs/img/src/render.mjs`. The four screenshots above come from the same demo scenario:
-  with the dev server running, `node docs/img/src/readme-shots.mjs`.
-
-</details>
+The four screenshots above come from the demo scenario: with the dev server running,
+`node docs/img/src/readme-shots.mjs`.
 
 ## API
 
@@ -302,8 +288,8 @@ vendored in `.claude/skills/` (hairline, taste-skill, MIT).
 **Authors:** Jiaxin Liu, Meixuan Li.
 
 **Applied use case:** a project of [low-vision lab](docs/use-case-low-vision.md), Northeastern University — PI ***REMOVED***
-Lee. The mock data parameters in the low-vision demo are drawn from these papers (every other number is synthetic;
-see [`docs/references.md`](docs/references.md)):
+Lee; Jiaxin Liu is a graduate researcher in the lab. The mock data parameters in the low-vision demo are drawn from
+these papers (every other number is synthetic; see [`docs/references.md`](docs/references.md)):
 
 - Liu, R., & Lee, M. (2016). Integrating oculomotor and perceptual training to induce a pseudofovea: A model system
   for studying central vision loss. *Journal of Vision, 16*(6):10, 1–21. https://doi.org/10.1167/16.6.10

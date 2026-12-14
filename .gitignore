@@ -26,7 +26,6 @@ logs/
 /vault/
 !src/main/resources/**
 target-*/
-demo/video/promo/work/
 scripts/nemoclaw/install.log
 frontend/dist-film/
 docs/img/src/.tmp/
