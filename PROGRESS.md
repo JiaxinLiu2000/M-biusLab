@@ -118,7 +118,7 @@
 - v0.2.0：**期末报告按投稿体例重写并压到 5 页内**。结构改为 Abstract / Keywords / Introduction /
   Previous Work and Contributions / Methodology and Results / Conclusion / Statement of Contributions /
   References（APA），参照 CS6140 范文体例；行文按 Gopen–Swan 的主位-重音原则和金字塔原理（结论前置、
-  每节标题即论点）打磨。作者定为 Jiaxin Yan（核心平台与实验）/ Meixuan Yu（前端、测试与数据）。
+  每节标题即论点）打磨。作者定为 Jiaxin Liu（核心平台与实验）/ Meixuan Li（前端、测试与数据）。
   新增 `docs/report/build-pdf.py`：markdown → HTML → PDF（Letter，1 英寸边距，11pt Times，单倍行距），
   并打印页数。实测 **正文 5 页（不含参考文献），全文 6 页**；两张图重绘为小尺寸下仍可读的版本
   （字号 9.5–12pt，图例移到轴下）。

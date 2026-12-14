@@ -1,6 +1,6 @@
 **Möbius Lab: A Self-Improving Agent Measured by a Referee It Cannot See**
 
-Jiaxin Yan and Meixuan Yu
+Jiaxin Liu and Meixuan Li
 
 Khoury College of Computer Sciences, Northeastern University, CS5100: Foundations of Artificial Intelligence
 
@@ -110,7 +110,7 @@ Four directions follow. Sample size comes first, because one sequence is worth .
 
 # 5 Statement of Contributions
 
-Jiaxin Yan led the core platform and the experiment: cross-module contracts and the database schema; the genome store, node-graph runtime, evolution engine, referee (locked criteria, splits, held-out ledger, favoritism monitor), safety gate, Docker sandbox and the local model transport; and the 27-run experiment, including diagnosis and repair of the six defects in Section 3.4. Meixuan Yu led the frontend, testing and data: the React canvas, the bilingual interface and demo mode; the 334 unit and 19 integration tests, including the regression tests for those defects; the database export, the figure pipeline and both figures here; and the documentation. Project design, the evaluation protocol, the literature survey and this report were joint work.
+Jiaxin Liu led the core platform and the experiment: cross-module contracts and the database schema; the genome store, node-graph runtime, evolution engine, referee (locked criteria, splits, held-out ledger, favoritism monitor), safety gate, Docker sandbox and the local model transport; and the 27-run experiment, including diagnosis and repair of the six defects in Section 3.4. Meixuan Li led the frontend, testing and data: the React canvas, the bilingual interface and demo mode; the 334 unit and 19 integration tests, including the regression tests for those defects; the database export, the figure pipeline and both figures here; and the documentation. Project design, the evaluation protocol, the literature survey and this report were joint work.
 
 # References
 
