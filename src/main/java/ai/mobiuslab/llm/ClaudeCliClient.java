@@ -336,7 +336,8 @@ public class ClaudeCliClient {
             }
         }
         if (system.isEmpty()) {
-            system.append("You are a model called by the Mobius Lab research platform. Answer the request directly.");
+            system.append("You are a model called by the Mobius Lab research platform. Answer the request directly, "
+                    + "in English.");
         }
         if (maxTokens > 0) {
             system.append("\n\nReply budget: keep the reply under about ").append(maxTokens).append(" tokens.");

@@ -204,10 +204,11 @@ cd frontend && npm install && npm run dev   # http://localhost:55173 (proxies /a
 
 The frontend is Vite + React + TypeScript with a research-instrument design — see [`frontend/DESIGN.md`](frontend/DESIGN.md).
 
-The whole interface is bilingual (中文 / English): the top bar has a language switch, the first language is taken from
-the browser and remembered in `localStorage` under `mobius.lang`. Strings live in
-`frontend/src/core/i18n/messages/<namespace>.ts` (one flat key space, both languages in the same file) and components
-read them with `useT()` / `translate()`.
+The whole interface is bilingual (English / 中文): it opens in English with the `notebook` design on warm paper, the
+top bar switches language, design and theme, and each choice is remembered in `localStorage` (`mobius.lang`,
+`mobius.ui.design`, `mobius.ui.theme`). Strings live in `frontend/src/core/i18n/messages/<namespace>.ts` (one flat key
+space, both languages in the same file) and components read them with `useT()` / `translate()`. The agents themselves
+always write English: every seed prompt that produces prose says so.
 
 ### Multi-computer lab
 

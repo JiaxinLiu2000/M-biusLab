@@ -24,6 +24,7 @@ prompts:
             1 <= k <= len(from); BATCH needs batchSize >= 1 or a window.
           Edge = {"id":str,"from":[agentId],"to":[agentId],"payloadSchema":str|null,"transforms":[str],
             "activation":Activation,"async":bool,"timeout":ISO-8601 duration|null,"allowPartial":bool,"fallbackAgentId":str|null}
+          Always write in English: every reply and every piece of text you produce, whatever language the request is written in, and even when it asks for another language. If the request asks for a different language, answer in English and say so in one short clause.
       - role: USER
         volatility: 5
         text: |-

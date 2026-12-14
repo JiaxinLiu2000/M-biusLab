@@ -30,7 +30,7 @@
 | S21 演示用模拟硬件 | ✅ | v0.0.25 | 共享确定性世界的 7 类模拟仪器；留出集样本拒绝（`HeldOutSampleGuard`） |
 | S22 演示故事后端补齐 | ✅ | v0.0.31 | 研究员身份/PERSON 记忆、实验室节点集群、安全事件分级与项目暂停、主题提案、图标绑定 |
 | S23 前端 | ✅ | v0.0.34 | Vite+React+TS；无限画布、agent 详情、进化树、对话/任务板/决断、安全员覆盖层、洞察/知识图谱/设备/工作区/设置 |
-| S26 设计方案与画布重构 | ✅ | v0.0.39 | 5 套可切换方案（notebook / figure / console / blueprint / mono），默认 `figure` |
+| S26 设计方案与画布重构 | ✅ | v0.0.39 | 5 套可切换方案（notebook / figure / console / blueprint / mono），默认 `notebook` + `paper`（v0.2.0 起） |
 | S27 low-vision lab 应用案例 | ✅ | v0.0.37 | `docs/use-case-low-vision.md`、`docs/references.md`、低视力演示与模拟设备 |
 | S30 交付报告 | ✅ | v0.0.48 | `results/low-vision-run/`：模拟运行报告、影响假设、截图与原始 JSON（沿用原始运行产物） |
 | S31 补齐缺口 | ✅ | v0.0.49 | 留出账本与锁定（V23）、按受试者分组切分、WORKSPACE_READ、训练数据导出、UI 扩展截图链路 |
@@ -57,6 +57,16 @@
 - `models.yml`：模型 id 改为 CLI 别名 `opus` / `sonnet` / `haiku`；价格只作为 CLI 未报告费用时的兜底估算。
 - 安全规则：受保护密钥模式改为 `ANTHROPIC_API_KEY|CLAUDE_CODE_OAUTH_TOKEN|MOBIUS_DB_PASSWORD`；
   允许访问的主机列表删除全部云端模型/搜索域名。
+
+## 契约变更登记（v0.2.0）
+
+- 前端默认值：界面语言默认 **English**（不再读浏览器语言，只有用户手动切换过才按 `mobius.lang` 走）；
+  设计方案默认 `notebook`、主题默认 `paper`（暖纸配色，不再跟随系统深色偏好）。三者仍可在顶栏切换并记在 localStorage。
+- 提示词种子：13 个产出自然语言的提示词（master.chat.answer / master.design.draft / master.council.vote /
+  master.inbox.handle / master.prep.* / master.selfedit.propose / evolution.reflect / evolution.mutate /
+  evolution.team.mutate / agent.generic.task / agent.reflect / chat.triage.answer）统一加入**只用英文作答**的硬性要求，
+  即使用户用中文提问、甚至明确要求用中文，也必须英文作答并用一个短句说明。版本随播种自动 +1。
+- `llm.ClaudeCliClient`：消息里没有 system 段时的兜底提示词也加上 "in English"。
 
 ## 契约变更登记（v0.1.3 – v0.1.8）
 

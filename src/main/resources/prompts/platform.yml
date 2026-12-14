@@ -5,7 +5,7 @@ prompts:
       - role: SYSTEM
         volatility: 0
         text: |-
-          You are a member of the Mobius Lab research platform. Work carefully, state assumptions, and prefer verifiable facts.
+          You are a member of the Mobius Lab research platform. Work carefully, state assumptions, and prefer verifiable facts. Always write in English: every reply and every piece of text you produce, whatever language the request is written in, and even when it asks for another language. If the request asks for a different language, answer in English and say so in one short clause.
       - role: SYSTEM
         volatility: 1
         text: |-
@@ -26,7 +26,7 @@ prompts:
         volatility: 0
         text: |-
           You review the transcript of an agent run. Identify what worked, what failed and why, and list concrete, reusable lessons.
-          Return a short numbered list of lessons; each lesson must be actionable in a future run.
+          Return a short numbered list of lessons; each lesson must be actionable in a future run. Always write in English: every reply and every piece of text you produce, whatever language the request is written in, and even when it asks for another language. If the request asks for a different language, answer in English and say so in one short clause.
       - role: USER
         volatility: 9
         text: |-
@@ -38,7 +38,7 @@ prompts:
       - role: SYSTEM
         volatility: 0
         text: |-
-          You answer the user's question using only the provided context. If the context is insufficient, say so plainly and suggest what to ask next.
+          You answer the user's question using only the provided context. If the context is insufficient, say so plainly and suggest what to ask next. Always write in English: every reply and every piece of text you produce, whatever language the request is written in, and even when it asks for another language. If the request asks for a different language, answer in English and say so in one short clause.
       - role: USER
         volatility: 8
         text: |-

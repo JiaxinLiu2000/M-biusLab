@@ -63,12 +63,12 @@ const EVENT_RING = 500;
 const savedTheme = (() => {
   try { return localStorage.getItem('mobius.ui.theme') as ThemeName | null; } catch { return null; }
 })();
-/** Initial design: ?design= wins, then localStorage, then figure (the chosen default). */
+/** Initial design: ?design= wins, then localStorage, then notebook (warm paper, the chosen default). */
 const initialDesign: DesignId = (() => {
   const pick = (v: string | null) => (DESIGN_IDS as readonly string[]).includes(v ?? '') ? (v as DesignId) : null;
   let saved: string | null = null;
   try { saved = localStorage.getItem('mobius.ui.design'); } catch { /* ignore */ }
-  return pick(params.get('design')) ?? pick(saved) ?? 'figure';
+  return pick(params.get('design')) ?? pick(saved) ?? 'notebook';
 })();
 const PANEL_IDS_KEY = 'dock.open';
 
@@ -99,7 +99,9 @@ export const useMobius = create<MobiusState>()((set, get) => ({
   demoScenario,
   ui: {
     route: routeFromHash(), openPanels: initialPanels(), selectedAgentId: null, selectedNodeId: null, camera: null,
-    highlightedIds: [], theme: savedTheme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'ink' : 'paper'), design: initialDesign,
+    // paper unless the researcher picked a theme before: the notebook design is warm paper, and the OS's dark
+    // preference should not decide what the lab looks like on first open
+    highlightedIds: [], theme: savedTheme ?? 'paper', design: initialDesign,
     compareGenomes: null, searchQuery: '', chatDraft: { text: '', researcherId: null },
   },
 

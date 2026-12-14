@@ -9,11 +9,10 @@ export type Lang = 'zh' | 'en';
 const KEY = 'mobius.lang';
 const subs = new Set<() => void>();
 
+/** English unless the researcher picked a language before; the browser's locale does not decide it. */
 function initial(): Lang {
   const saved = typeof localStorage === 'undefined' ? null : localStorage.getItem(KEY);
-  if (saved === 'zh' || saved === 'en') return saved;
-  const nav = typeof navigator === 'undefined' ? '' : navigator.language;
-  return nav.toLowerCase().startsWith('zh') ? 'zh' : 'en';
+  return saved === 'zh' || saved === 'en' ? saved : 'en';
 }
 
 let lang: Lang = initial();
