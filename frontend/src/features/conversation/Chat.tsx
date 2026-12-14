@@ -15,11 +15,16 @@ let seeded = false;
 
 /** Reveals text progressively (about 400 chars/s) once; reduced motion shows it at once. */
 function Reveal({ id, text }: { id: string; text: string }) {
-  const animate = !seen.has(id) && !reducedMotion();
+  // Decided once per mount: `seen` is filled by the effect, so reading it on every render would flip `animate`
+  // to false mid-animation and freeze the message at the few characters revealed so far.
+  const animate = useRef(!seen.has(id) && !reducedMotion()).current;
   const [n, setN] = useState(animate ? 0 : text.length);
   useEffect(() => {
     seen.add(id);
-    if (!animate) return;
+    if (!animate) {
+      setN(text.length);
+      return;
+    }
     const t0 = performance.now();
     let raf = 0;
     const step = () => {
