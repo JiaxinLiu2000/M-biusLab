@@ -33,7 +33,7 @@
 | S22 演示故事后端补齐 | ✅ | v0.0.31 | 研究员身份/PERSON 记忆、实验室节点集群、安全事件分级与项目暂停、主题提案、图标绑定 |
 | S23 前端 | ✅ | v0.0.34 | Vite+React+TS；无限画布、agent 详情、进化树、对话/任务板/决断、安全员覆盖层、洞察/知识图谱/设备/工作区/设置 |
 | S26 设计方案与画布重构 | ✅ | v0.0.39 | 5 套可切换方案（notebook / figure / console / blueprint / mono），默认 `notebook` + `paper`（v0.2.0 起） |
-| S27 low-vision lab 应用案例 | ✅ | v0.0.37 | `docs/use-case-low-vision.md`、`docs/references.md`、低视力演示与模拟设备 |
+| S27 低视力应用案例 | ✅ | v0.0.37 | 低视力演示场景与模拟设备（具名实验室材料已于 v0.2.2 移除） |
 | S30 交付报告 | ✅ | v0.2.0 | `results/promoter-run/`：导出的决策行与据此生成的图；上游的模拟运行产物已删除 |
 | S31 补齐缺口 | ✅ | v0.0.49 | 留出账本与锁定（V23）、按受试者分组切分、WORKSPACE_READ、训练数据导出、UI 扩展截图链路 |
 | **S32 本机 Claude 化** | ✅ | **v0.1.0** | 删除全部云端模型 API（Crusoe / TypeSafe / Anthropic HTTP / You.com），统一走本机 `claude -p` |

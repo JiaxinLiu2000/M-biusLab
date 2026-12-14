@@ -21,7 +21,7 @@ public final class MockInstruments {
     public static final Set<String> TYPES = Set.of("sequencer", "gene_analyzer", "qpcr", "sample_robot",
             "stimulus_display", "two_photon", "ephys_amp", "eye_tracker_lab", "vr_headset", "gaze_display");
 
-    /** Clear-window eccentricity beyond the scotoma edge (deg): 12° scotoma + window at 8.5° in Liu &amp; Lee (2016). */
+    /** Clear-window eccentricity beyond the scotoma edge (deg): 12° scotoma + window at 8.5°, as in published PRL-training studies. */
     static final double PRL_MARGIN_DEG = 2.5;
 
     /** Samples returned verbatim per recording (the rest is summarised). */
@@ -354,8 +354,8 @@ public final class MockInstruments {
 
     /**
      * Reading-like gaze recording with labelled events (fixation / saccade / blink). Degradation lengthens fixations
-     * and shortens saccades (direction as in Yu, Shamsi &amp; Lee 2022); a central scotoma moves fixations onto an
-     * eccentric PRL left of the scotoma at radius + 2.5° (Liu &amp; Lee 2016) and makes them less stable.
+     * and shortens saccades (direction as reported for degraded reading); a central scotoma moves fixations onto an
+     * eccentric PRL left of the scotoma at radius + 2.5°, as in published PRL-training studies and makes them less stable.
      */
     private static void gaze(MockLabWorld world, String tracker, int durationS, int hz, double noiseDeg, Map<String, Object> out) {
         if (durationS < 1 || durationS > 600 || hz < 30 || hz > 2000) {
@@ -467,7 +467,7 @@ public final class MockInstruments {
         return e;
     }
 
-    /** Gaze-to-display latency samples; desktop photocell measure in Liu &amp; Lee (2016) was 16 ± 6 ms, budget 20 ms. */
+    /** Gaze-to-display latency samples; a published desktop photocell measure was 16 ± 6 ms, budget 20 ms. */
     private static void latency(int n, Map<String, Object> out) {
         if (n < 10 || n > 5000) {
             throw MobiusException.invalid("samples must be 10..5000");

@@ -32,7 +32,7 @@ Pages render as lab reports: `Page` shows a small-caps date/run kicker + serif t
 - Knowledge graph colours nodes by kind (`KIND_TOKEN` in `Graph.tsx`, `--kind-*`/`--cat-*`), legend uses the same tokens.
 - Settings > Appearance renders the shared `<DesignPicker variant="full" />` from `core/ui` (scoped `data-design` previews).
 - Insights KPI strip shows Knowledge notes (memory-graph nodes, retracted count) instead of raw event count; AI endpoints show the model id without provider prefix, full id in a tooltip.
-- Demo mock (`mock.ts`) follows the low-vision lab low-vision eye-tracking case (gaze event classifier, PRL, ≤ 20 ms display latency) plus the promoter lab.
+- Demo mock (`mock.ts`) follows a low-vision eye-tracking case (gaze event classifier, PRL, ≤ 20 ms display latency) plus the promoter lab.
 - `design-shots.mjs` shoots every preset to `.shots/designs/<id>/`.
 
 ## i18n

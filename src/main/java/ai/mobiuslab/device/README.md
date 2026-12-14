@@ -51,7 +51,7 @@ Visual neuroscience:
   neuron i prefers `seed("neuron:i") mod 180`, sharpness κ 1.5–3.4; neuron 11 is untuned. Noise σ 0.04.
 - `sim-ephys-amp`: `record(duration_ms 10..10000, channel 1..32)` → Poisson spike times; rate 3 Hz + 35 Hz ×
   contrast × tuning (each channel has its own preferred orientation, κ 2).
-Low vision (low-vision lab use case, `docs/use-case-low-vision.md`); the display state is shared with both trackers:
+Low vision (simulated use case); the display state is shared with both trackers:
 - `sim-eye-tracker-lab` (icon sensor): `record(duration_s 1..600, hz 250..2000 = 1000)` → up to 2000 gaze samples
   (deg, `label` fixation/saccade/blink; null x/y during blinks), `events`, counts, `mean_fixation_ms`,
   `mean_saccade_amp_deg`, PRL estimate `prl_x_deg/prl_y_deg/prl_ecc_deg` (target − gaze during fixations), `fixation_sd_deg`.

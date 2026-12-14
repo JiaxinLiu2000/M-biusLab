@@ -126,19 +126,6 @@ real run on the local Claude CLI — council rejections, 29 candidate evaluation
 
 </details>
 
-## 🔬 Applied use case: low-vision lab
-
-[low-vision lab (low vision, Northeastern University)](docs/use-case-low-vision.md), PI the low-vision lab PI: the team brings
-gaze-contingent PRL training to VR headsets and tablets. Agents classify eye-movement events, simulate degradations,
-run the gaze-contingent display and model the visual field. It ships with mock eye tracker, headset and display devices
-(`sim-eye-tracker-lab`, `sim-vr-headset`, `sim-gaze-display`). Mock data parameters are drawn from the lab's papers
-(see [Credits and citations](#-credits-and-citations)); how the demo uses them: [`docs/references.md`](docs/references.md).
-
-**What such a lab would get:** a classifier that keeps improving against criteria it cannot see, every change backed by
-recorded runs. The one real run of the platform so far is on a genomics task, not on this lab's data:
-[`docs/demo-promoter-run.md`](docs/demo-promoter-run.md) and [`results/promoter-run/`](results/promoter-run) (exported
-decision rows and the figures built from them).
-
 ## 🧠 Models
 
 Every model call on the platform runs through the **Claude Code CLI installed on this machine** (`claude -p`). There is
@@ -283,20 +270,8 @@ jSerialComm, the Docker `python:3.12-slim` image, Genomic Benchmarks data (Apach
 React, Vite, @xyflow/react, zustand, elkjs, react-force-graph-3d, @fontsource (Source Serif 4, IBM Plex); design skills
 vendored in `.claude/skills/` (hairline, taste-skill, MIT).
 
-## 📚 Credits and citations
+## 📚 Credits
 
 **Authors:** Jiaxin Liu, Meixuan Li.
-
-**Applied use case:** a project of [low-vision lab](docs/use-case-low-vision.md), Northeastern University — PI ***REMOVED***
-Lee; Jiaxin Liu is a graduate researcher in the lab. The mock data parameters in the low-vision demo are drawn from
-these papers (every other number is synthetic; see [`docs/references.md`](docs/references.md)):
-
-- Liu, R., & Lee, M. (2016). Integrating oculomotor and perceptual training to induce a pseudofovea: A model system
-  for studying central vision loss. *Journal of Vision, 16*(6):10, 1–21. https://doi.org/10.1167/16.6.10
-- Yu, H., Shamsi, F., & Lee, M. (2022). Altered eye movements during reading under degraded viewing conditions:
-  Background luminance, text blur, and text contrast. *Journal of Vision, 22*(10):4, 1–20.
-  https://doi.org/10.1167/jov.22.10.4
-- Yu, H., & Lee, M. (2023). Altered eye movements during reading with simulated central and peripheral visual field
-  defects. *Investigative Ophthalmology & Visual Science, 64*(13):21. https://doi.org/10.1167/iovs.64.13.21
 
 **Models:** every call runs on the locally installed Claude Code CLI.
