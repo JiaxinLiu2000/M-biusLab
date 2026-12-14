@@ -17,7 +17,7 @@ useful features (CpG content, GC skew, TATA-less core motifs, ...) and the refer
 ## Run
 
 ```bash
-docker compose up -d && java -jar target/mobius-lab-*.jar   # server on :58080, keys in .env
+docker compose up -d && java -jar target/mobius-lab-*.jar   # server on :58080; no API key, DB paths in .env
 ./demo/run-demo.sh                     # or: BASE=http://host:58080 MAX_MINUTES=10 ./demo/run-demo.sh
 powershell -ExecutionPolicy Bypass -File demo\run-demo.ps1 -MaxMinutes 10
 ```
@@ -27,9 +27,9 @@ approve latest version → deploy (hold 2000 ms) → poll `/api/evolution/{goalI
 every 10 s → `POST /api/evolution/{goalId}/final?agentId=...` printing baseline vs current held-out accuracy.
 The goal id is the project id.
 
-## API keys are required for the full run
+## The full run needs the local Claude CLI
 
-Without a working local `claude` CLI the script gets through health, project creation, upload and the
+There is no API key; without a working local `claude` CLI the script gets through health, project creation, upload and the
 goal message, then stops cleanly at the first LLM step:
 
 ```

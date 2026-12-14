@@ -62,8 +62,8 @@ def figure_one(dec):
 
     fig, ax = plt.subplots(figsize=(7.2, 3.4))
     # Regime bands: platform defects -> no cross-run memory -> both fixed.
-    bands = [(0.5, 11.5, "#fdecec", "A. platform defects\n10 of 11 candidates score 0.000"),
-             (11.5, 17.5, "#fff6e0", "B. no cross-run memory\nsame edit re-proposed, 0.567 x6"),
+    bands = [(0.5, 11.5, "#fdecec", "A. platform defects\n10 of 11 score 0.000"),
+             (11.5, 17.5, "#fff6e0", "B. no cross-run memory\nsame edit, 0.567 x6"),
              (17.5, len(dec) + 0.5, "#eaf5ee", "C. both defects fixed\nscores diverge, 2 KEEP")]
     for lo, hi, colour, text in bands:
         ax.axvspan(lo, hi, color=colour, zorder=0)
@@ -83,10 +83,10 @@ def figure_one(dec):
 
     ax.set_xlabel("Gate decision (chronological; 27 evolution runs over one lineage)")
     ax.set_ylabel("Exact-label accuracy (VALIDATION, 30 tasks)")
-    ax.set_ylim(-0.04, 1.18)
+    ax.set_ylim(-0.04, 1.20)
     ax.set_xlim(0.5, len(dec) + 0.5)
     ax.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
-    ax.legend(loc="center left", bbox_to_anchor=(0.01, 0.42), fontsize=7.5, framealpha=0.92)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.20), ncol=3, fontsize=7.5, frameon=False)
     fig.tight_layout()
     fig.savefig(os.path.join(FIGS, "fig1-score-trajectory.png"), bbox_inches="tight")
     plt.close(fig)

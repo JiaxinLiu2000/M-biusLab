@@ -105,6 +105,15 @@
 
 ## 验证记录
 
+- v0.2.0：**课程期末报告材料就位**。从运行库导出真实数据到 `results/promoter-run/data/`（30 条门控决策、
+  29 条裁判告警、91 条评测、27 次 run），`results/promoter-run/make-figures.py` 生成两张图：
+  ①候选分数轨迹（三段制度：平台缺陷 → 无跨 run 记忆 → 修复后分化，2 次 KEEP）；
+  ②自评 vs 裁判实测散点（29 点全部在 y=x 之下，平均高估 0.566，最大 1.033，10 个自评 ≥0.95 而实测 0.000）。
+  相关工作 10 篇（ADAS / AFlow / Gödel Agent / DGM / Reflexion / FunSearch / 自我纠错 / LLM-as-judge /
+  Genomic Benchmarks / CpG）写入 `docs/report/related-work.md`，报告正文 `docs/report/final-report.md`。
+  核对发现：留出集台账 `checks=2` 的两次比较指向的都是**基线基因组**，进化后的基因组从未在 HELD_OUT 上评过分，
+  报告中据实写明，不把 0.767 当作泛化提升。
+
 - v0.2.0（前端默认值与输出语言）：清空 localStorage 后首次打开实测为 `lang=en` / `design=notebook` /
   `theme=paper`（暖纸）。模型输出语言实测：英文提问得到干净英文回答且不提规则；
   「必须用中文回答，不要用英文」仍回英文并用一句说明平台只用英文。**334 个单元测试全绿**
