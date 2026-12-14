@@ -24,6 +24,8 @@ Single gateway for every model call. There is exactly one transport: the **local
   - `temperature` is ignored by the CLI; the gateway still uses `0.0` as the result-cache key.
   - A JSON Schema travels in the system prompt, not as `--json-schema`: Windows strips the quotes out of a JSON
     command-line argument. The gateway validates and repairs the reply either way.
+  - The last line of every system prompt sets the output language (`mobius.claude.output-language`, default
+    `English`), after the caller's own prompt so it outranks a request that asks for another language.
   - `webSearch` / `webFetch` run the same process with `--tools WebSearch` / `--tools WebFetch`; they are the
     platform's only search and page-fetch backends (`master.WebSearchTool`, `master.WebResearch`).
 - `ChatMessage.parts`: optional image content (`ContentPart.image(mime, bytes)`, ≤ 4 MB per image, ≤ 4 images).

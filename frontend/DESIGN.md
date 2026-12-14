@@ -23,10 +23,11 @@ Mobius Lab should feel like a lab notebook crossed with a journal figure and an 
   mem_…]`), sources and versions; evolution decisions read like lab-log entries with method → result → decision.
 - Keep: the `figure` palette (below), hairline line language, semantic warn/alert/ok, calm motion.
 
-## Palette — `figure` preset (default; user choice 2026-10-17)
-- Colour comes only from tokens; the full contract and the four alternative presets (`notebook`, `console`,
+## Palette — presets (`notebook` is the default since 2026-12-13; `figure` was the launch default)
+- Colour comes only from tokens; the full contract and the four alternative presets (`figure`, `console`,
   `blueprint`, `mono`) are in `DESIGN-OPTIONS.md`; preset files live in `src/core/styles/designs/`. Selection order:
-  `?design=`, localStorage `mobius.ui.design`, then `figure`. Light default, dark variant via the theme toggle.
+  `?design=`, localStorage `mobius.ui.design`, then `notebook` on the `paper` theme (warm paper, ink drawing); the
+  theme toggle switches to the dark variant and is remembered in `mobius.ui.theme`.
 - `figure`: white/cool-grey surfaces with a gentle gradient, ink near-black, accent blue `#0072B2`; categorical
   series and node kinds use the Okabe–Ito colour-blind-safe set (`--cat-1..6`, `--kind-*` with `-soft` tints).
 - Colour carries meaning, never decoration: kind (master/agent/tool/device/software/memory/person/machine/external),

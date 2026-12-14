@@ -163,6 +163,9 @@ no cloud model API and no API key: the CLI uses your own local Claude session.
   strips the quotes out of JSON. The gateway validates the reply against the schema either way.
 - Token usage and the real cost come from the CLI's own envelope (`usage`, `total_cost_usd`); the price table in
   `models.yml` is only a fallback estimate.
+- Every reply is written in one language, whatever language a request uses: `mobius.claude.output-language`
+  (`MOBIUS_OUTPUT_LANGUAGE`, default `English`) is appended as the last line of every system prompt, so the lab's
+  record — chat, design documents, council rationales, lessons — stays in that language.
 - Typed decisions (`DecisionClient`, the old "System One" role) answer many independent questions about one state in a
   single schema-pinned call: a calibrated probability, one choice, or a rubric level — never prose.
 - `web-search` and the prep-phase research use the same CLI with `--tools WebSearch` / `--tools WebFetch`; images are
@@ -208,7 +211,7 @@ The whole interface is bilingual (English / 中文): it opens in English with th
 top bar switches language, design and theme, and each choice is remembered in `localStorage` (`mobius.lang`,
 `mobius.ui.design`, `mobius.ui.theme`). Strings live in `frontend/src/core/i18n/messages/<namespace>.ts` (one flat key
 space, both languages in the same file) and components read them with `useT()` / `translate()`. The agents themselves
-always write English: every seed prompt that produces prose says so.
+write English whatever language you ask in — see `mobius.claude.output-language` above.
 
 ### Multi-computer lab
 

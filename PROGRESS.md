@@ -2,9 +2,11 @@
 
 > 与 `PLAN.md` 配套。每完成/开始一步就更新此表并提交。状态：⬜ 未开始 · 🔄 进行中 · ✅ 完成 · ⚠️ 阻塞
 
-**当前阶段：** 平台全量移植完成（后端 + 前端 + 数据库架构），模型调用已整体切到**本机 Claude Code CLI**，
-前端为**中英双语**。已用本机 Claude 跑通完整 demo 并观测到真实的自进化（VALIDATION 0.700 → 0.800，
-见 [`docs/demo-promoter-run.md`](docs/demo-promoter-run.md)）。当前版本 **v0.2.0**，332 个单元测试 + 19 个集成测试全绿。
+**当前阶段：** 平台全量移植完成（后端 + 前端 + 数据库架构），模型调用已整体切到**本机 Claude Code CLI**。
+前端中英双语，**默认英文 + `notebook` 暖纸配色**；agent 的全部输出统一为英文（传输层强制）。
+已用本机 Claude 跑通完整 demo 并观测到真实的自进化（VALIDATION 0.700 → 0.800，
+见 [`docs/demo-promoter-run.md`](docs/demo-promoter-run.md)）。当前版本 **v0.2.0**，
+**334 个单元测试 + 19 个集成测试全绿**；服务与容器已停止。
 
 | 步骤 | 状态 | 版本 | 备注 |
 |---|---|---|---|
@@ -38,6 +40,7 @@
 | **S33 前端中英双语** | ✅ | **v0.1.0** | `core/i18n` 单一扁平键空间 + 顶栏语言开关；现为中英各 1126 条键，无单语缺口 |
 | **S34 真实 demo 与缺陷修复** | ✅ | **v0.1.9** | 本机 Claude 跑通启动子 demo；修掉 6 个让进化无法成立的缺陷；出现 KEEP（0.700 → 0.800） |
 | **S35 demo 文档** | ✅ | **v0.2.0** | [`docs/demo-promoter-run.md`](docs/demo-promoter-run.md)：全过程、议会否决原文、分数轨迹、缺陷清单、成本 |
+| **S36 前端走查与默认值** | ✅ | **v0.2.0** | 修掉 8 处显示缺陷（打字动画冻结、两处白屏、面板裁切、谱系撑宽）；默认英文 + 暖纸；输出语言由传输层强制 |
 
 ## 契约变更登记（v0.1.0）
 
@@ -66,7 +69,15 @@
   master.inbox.handle / master.prep.* / master.selfedit.propose / evolution.reflect / evolution.mutate /
   evolution.team.mutate / agent.generic.task / agent.reflect / chat.triage.answer）统一加入**只用英文作答**的硬性要求，
   即使用户用中文提问、甚至明确要求用中文，也必须英文作答并用一个短句说明。版本随播种自动 +1。
-- `llm.ClaudeCliClient`：消息里没有 system 段时的兜底提示词也加上 "in English"。
+- `common.MobiusProperties.Claude`：新增 `outputLanguage`（`mobius.claude.output-language`，环境变量
+  `MOBIUS_OUTPUT_LANGUAGE`，默认 `English`）。`llm.ClaudeCliClient` 把它作为**每次调用 system prompt 的最后一段**
+  追加（放最后才能压过调用方自己的提示词），因此全平台模型输出语言由这一项统一决定。
+  只改提示词种子不够：实测 haiku 在用户明确要求"必须用中文"时会服从用户。
+- `llm.ClaudeCliClient.render` / `Prompt`：由 private 放宽为包内可见，便于 `ClaudeCliPromptTest` 断言拼装结果。
+- 前端数据契约：`core/data/types.ts` 的 `Health.apiKeys` → `Health.providers`（后端在 v0.1.0 已改名，前端漏改，
+  导致设置页与设备页白屏）。
+- 前端 `EvolutionTree` 消费方式：同一 lineage 的多个 run 在 `features/agent/model.ts` 的 `useLineages` 内合并为
+  一棵树（按 genomeId 去重，带决策的记录优先）。后端仍是每个 run 一条 lineage。
 
 ## 契约变更登记（v0.1.3 – v0.1.8）
 
@@ -94,10 +105,26 @@
 
 ## 验证记录
 
+- v0.2.0（前端默认值与输出语言）：清空 localStorage 后首次打开实测为 `lang=en` / `design=notebook` /
+  `theme=paper`（暖纸）。模型输出语言实测：英文提问得到干净英文回答且不提规则；
+  「必须用中文回答，不要用英文」仍回英文并用一句说明平台只用英文。**334 个单元测试全绿**
+  （新增 `llm.ClaudeCliPromptTest` 2 例），`npx tsc -b` 0 错、`npm run build` 通过。
+- v0.2.0（前端显示缺陷排查）：浏览器逐页走查 12 条路由 × 中英双语 × 5 个侧栏面板，修掉 8 处真实缺陷：
+  1. 对话消息只显示开头几个字符加光标——`Chat.tsx` 的 `Reveal` 在渲染期读模块级 `seen` 集合，而该集合由它自己的
+     effect 填充，任何重渲染都会把 `animate` 翻成 false 并提前 return，打字动画就冻结在当时的字符数。
+  2. `/evolution` 永远空白——`live.load` 从不拉取进化树，`evolution.runs` 在 live 模式下从未被赋值。
+  3. 进化树整页白屏（`RangeError: Maximum call stack size exceeded`）——被拒候选在树里是 `genomeId: null`，
+     布局按 `parentId ?? null` 建索引后，null-id 节点的"子节点"就是根节点列表，无限递归。
+  4. 设置页与设备页白屏——前端仍读已更名的 `health.apiKeys`。
+  5/6. 任务与决断面板被裁掉右半边——单列 `display: grid` 的 `auto` 轨道按内容 max-content 定宽，
+     超出面板宽度；改为 `minmax(0, 1fr)`。
+  7. 任务标题不换行压住右侧标签——`inline-flex` 是 shrink-to-fit，保持 max-content 宽度。
+  8. agent 进化页被撑到 5930px、27 个重复目标标签——`useLineages` 按 run 返回谱系（该目标累计 27 个 run）。
+  复查结果：12 条路由、双语、全部面板，**溢出 0 处、页面错误 0、console 警告 0**；i18n 键 1128/1128 无缺口。
 - v0.2.0：demo 全过程整理为中文文档 [`docs/demo-promoter-run.md`](docs/demo-promoter-run.md)（任务与数据划分、
   议会否决原文、进化分数轨迹、胜出基因组的结构与提示词、六个被修掉的平台缺陷、成本与复现步骤），README 加链接。
   文档中的每个数字都取自本次运行的数据库：5171 次调用 / $21.26、778 次沙盒调用、29 次候选评估、2 次 KEEP。
-  随后停止 `mobius-api` / `vite-dev` 服务与 MySQL/Qdrant 容器。
+  收尾已停止 `mobius-api` / `vite-dev` 服务并 `docker compose down`（数据保留在命名卷中，可原样恢复）。
 - v0.1.9：**真实进化循环出现 KEEP，基因组完成一次自我改进**。在同一个 demo 项目上累计 29 次候选评估、
   4964 次本机 Claude 调用（CLI 自报 $19.50）后：
   - 决策序列（候选实测分，按时间）：`0.000 ×11 → 0.567 ×6 → 0.600/0.633/0.667/0.700 → 0.767 → 0.800`。
