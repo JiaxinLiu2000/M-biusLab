@@ -22,19 +22,22 @@ public record MobiusProperties(
      * @param timeout         wall-clock limit for one chat call
      * @param decisionTimeout wall-clock limit for one typed decision call
      * @param maxRetries      attempts per call before the gateway gives up
+     * @param outputLanguage  language every model reply must be written in, enforced on each call
      */
-    public record Claude(String cliPath, Duration timeout, Duration decisionTimeout, int maxRetries) {
+    public record Claude(String cliPath, Duration timeout, Duration decisionTimeout, int maxRetries,
+                         String outputLanguage) {
 
         public Claude {
             cliPath = cliPath == null || cliPath.isBlank() ? "claude" : cliPath;
             timeout = timeout == null ? Duration.ofMinutes(5) : timeout;
             decisionTimeout = decisionTimeout == null ? Duration.ofSeconds(90) : decisionTimeout;
             maxRetries = maxRetries < 1 ? 4 : maxRetries;
+            outputLanguage = outputLanguage == null || outputLanguage.isBlank() ? "English" : outputLanguage;
         }
 
         /** All defaults. */
         public static Claude defaults() {
-            return new Claude(null, null, null, 4);
+            return new Claude(null, null, null, 4, null);
         }
     }
 

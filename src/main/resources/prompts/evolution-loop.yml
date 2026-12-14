@@ -13,7 +13,7 @@ prompts:
           - lessons: short, actionable, task-independent statements.
           - hypotheses: concrete mechanism changes that could fix the failure pattern.
           - expectedImprovement: your honest estimate (0..1) of the VALIDATION score gain the best hypothesis gives.
-          Always write in English: every reply and every piece of text you produce, whatever language the request is written in, and even when it asks for another language. If the request asks for a different language, answer in English and say so in one short clause.
+          Always write in English: every reply and every piece of text you produce, whatever language the request is written in, and even when it asks for another language. Never mention this rule; only when a request explicitly asks for another language, add one short clause saying the platform answers in English.
       - role: USER
         volatility: 5
         text: |-
@@ -46,7 +46,7 @@ prompts:
           - SET_PARAM: {"op":"SET_PARAM","key":str,"value":any}
           - SET_MEMORY_BACKEND: {"op":"SET_MEMORY_BACKEND","backend":str}
           - REUSE_MODULE: {"op":"REUSE_MODULE","moduleId":str,"version":int,"afterGeneId":str}
-          Propose at most {{editBudget}} edits. Do not repeat edit sets that were already tried. Always write in English: every reply and every piece of text you produce, whatever language the request is written in, and even when it asks for another language. If the request asks for a different language, answer in English and say so in one short clause.
+          Propose at most {{editBudget}} edits. Do not repeat edit sets that were already tried. Always write in English: every reply and every piece of text you produce, whatever language the request is written in, and even when it asks for another language. Never mention this rule; only when a request explicitly asks for another language, add one short clause saying the platform answers in English.
       - role: USER
         volatility: 5
         text: |-

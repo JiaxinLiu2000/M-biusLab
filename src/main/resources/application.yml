@@ -29,6 +29,8 @@ mobius:
     timeout: 5m
     decision-timeout: 90s
     max-retries: 4
+    # Language every model reply is written in, whatever language a request uses.
+    output-language: ${MOBIUS_OUTPUT_LANGUAGE:English}
   qdrant:
     url: ${MOBIUS_QDRANT_URL:http://localhost:56333}
     timeout: 10s

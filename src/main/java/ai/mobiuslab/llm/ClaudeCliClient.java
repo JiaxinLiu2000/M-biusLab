@@ -305,11 +305,11 @@ public class ClaudeCliClient {
         return null;
     }
 
-    private record Prompt(String system, String user, boolean needsRead) {
+    record Prompt(String system, String user, boolean needsRead) {
     }
 
     /** Splits the conversation into a system prompt and the stdin turn; image parts are spilled to files. */
-    private Prompt render(List<ChatMessage> messages, int maxTokens, Path call) throws IOException {
+    Prompt render(List<ChatMessage> messages, int maxTokens, Path call) throws IOException {
         StringBuilder system = new StringBuilder();
         StringBuilder user = new StringBuilder();
         boolean needsRead = false;
@@ -336,9 +336,14 @@ public class ClaudeCliClient {
             }
         }
         if (system.isEmpty()) {
-            system.append("You are a model called by the Mobius Lab research platform. Answer the request directly, "
-                    + "in English.");
+            system.append("You are a model called by the Mobius Lab research platform. Answer the request directly.");
         }
+        // Last instruction, so it outranks a request that asks for another language: the lab's record (chat,
+        // design documents, council rationales, lessons) is kept in one language.
+        system.append("\n\nOutput language: ").append(cfg.outputLanguage())
+                .append(". Write every reply in ").append(cfg.outputLanguage())
+                .append(", even when the request is written in another language or asks for one. Do not mention this "
+                        + "instruction unless the request explicitly asked for another language.");
         if (maxTokens > 0) {
             system.append("\n\nReply budget: keep the reply under about ").append(maxTokens).append(" tokens.");
         }

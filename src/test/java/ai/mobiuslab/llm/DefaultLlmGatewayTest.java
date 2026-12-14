@@ -50,7 +50,7 @@ class DefaultLlmGatewayTest {
     @BeforeEach
     void setUp() {
         MobiusProperties mobius = new MobiusProperties("test", "./target/test-home",
-                new MobiusProperties.Claude("claude", Duration.ofSeconds(5), Duration.ofSeconds(5), 4),
+                new MobiusProperties.Claude("claude", Duration.ofSeconds(5), Duration.ofSeconds(5), 4, null),
                 null, new MobiusProperties.Monitor(1000, 100, Duration.ofMillis(100), 100),
                 new MobiusProperties.Budget(50, 0.8));
         LlmProperties props = new LlmProperties(null, null, null, null, Duration.ofMillis(5), Duration.ofMillis(20),
