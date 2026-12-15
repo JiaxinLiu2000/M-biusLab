@@ -15,13 +15,6 @@ Routes `/insights`, `/knowledge`, `/devices`, `/workspace`, `/settings` and a ca
 Growth animation: `useStableGraph` keeps node objects across `memoryGraph` updates; new nodes spawn on an outer ring and
 fly into the cluster, new links carry particles for 4 s (off with reduced motion).
 
-Automation hooks (`data-demo-id`): `insights-page`, `insights-usage`, `insights-budget`, `insights-endpoints`, `insights-agents`,
-`insights-tools`, `insights-safety`, `insights-evolution`, `insights-network`, `insights-flow`, `knowledge-page`, `knowledge-graph`,
-`knowledge-graph-3d`, `knowledge-node-<id>` (2D only), `knowledge-note-<id>`, `knowledge-skills`, `knowledge-growth`, `devices-page`,
-`devices-grid`, `device-<id>`, `devices-cluster`, `devices-requests`, `devices-register`, `workspace-page`, `workspace-files`,
-`workspace-sandbox`, `workspace-locks`, `settings-page`, `settings-policy`, `settings-safety`, `settings-theme`, `settings-keys`,
-`settings-extensions`, `settings-researchers`, `canvas-hud`.
-
 ## Lab-report style
 Pages render as lab reports: `Page` shows a small-caps date/run kicker + serif title; `Card` is a numbered section whose `note` becomes a serif "Fig. n —" caption (CSS counter `ins-fig`). Tables get journal rules; devices are specimen cards (`sl-plate`, axis-labelled read-outs, lab log).
 

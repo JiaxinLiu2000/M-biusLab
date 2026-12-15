@@ -166,9 +166,6 @@
 .ag-lineage { display: flex; flex-direction: column; gap: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--line); }
 .ag-lineage > header { display: flex; gap: var(--space-3); align-items: center; }
 .ag-lineage h3 { margin: 0; font-size: var(--fs-15); font-weight: 600; }
-.ag-final { padding: var(--space-3) var(--space-4); border: 1px solid var(--line-strong); border-radius: var(--radius-control); max-width: 560px; }
-.ag-final h3 { margin: 0; font-size: var(--fs-15); font-weight: 600; display: flex; gap: var(--space-3); }
-.ag-final p { margin: 2px 0 var(--space-2); font-size: var(--fs-11); }
 
 @media (prefers-reduced-motion: reduce) {
   .ag-flowdot { display: none; }

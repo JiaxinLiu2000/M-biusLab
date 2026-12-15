@@ -66,7 +66,7 @@ export class LiveSource implements DataSource {
         : EMPTY_DATA.topology,
       labTools: (canvas?.resources ?? []).filter((r) => r.type === 'LAB_TOOL').map((r) => ({ id: r.id, name: r.name, description: r.description, iconId: r.iconId })),
       tasks, decisions, chat: groupChat(msgs), usage, memoryGraph: graph, devices, monitorEvents: events,
-      evolution: { trees: tree && pid ? { [pid]: tree } : {}, decisions: evoDecisions ?? [], runs: {} },
+      evolution: { trees: tree && pid ? { [pid]: tree } : {}, decisions: evoDecisions ?? [] },
       safety: { incidents, halt }, researchers, meId: me?.id ?? currentResearcher(), clusterNodes: nodes, theme, layout, council, design,
     };
   }
@@ -79,17 +79,6 @@ export class LiveSource implements DataSource {
     return { detail, genomes };
   }
 
-  async loadEvolution(goalId: string) {
-    const [tree, decisions] = await Promise.all([
-      apiOr<EvolutionTree | null>('/evolution/' + goalId + '/tree', null),
-      apiOr<EvolutionDecision[]>('/evolution/' + goalId + '/decisions', []),
-    ]);
-    return { tree, decisions };
-  }
-
-  createProject(name: string, rootFolder: string) {
-    return api<Project>('/projects', { body: { name, rootFolder } });
-  }
   sendMessage(projectId: string, text: string) {
     return api<ProjectMessage[]>('/projects/' + projectId + '/messages', { body: { text } });
   }
@@ -99,17 +88,11 @@ export class LiveSource implements DataSource {
   deploy(projectId: string, holdMillis: number) {
     return api<import('./types').DeployResult>('/projects/' + projectId + '/deploy', { body: { holdMillis } });
   }
-  startEvolution(req: import('./types').EvolutionRequest) {
-    return api<{ runId: string }>('/evolution/start', { body: req });
-  }
   ackIncident(id: string, note?: string) {
     return api<SafetyIncident>('/safety/incidents/' + id + '/ack', { body: { note } });
   }
   halt(projectId: string, reason: string) {
     return api<HaltState>('/safety/halt/' + projectId, { body: { reason } });
-  }
-  resume(projectId: string, note?: string) {
-    return api<HaltState>('/safety/halt/' + projectId + '/resume', { body: { note } });
   }
   setResearcher(id: string) {
     setResearcherHeader(id);

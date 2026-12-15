@@ -1,15 +1,15 @@
 // DataSource contract implemented by LiveSource (REST + SSE).
 import type {
   AgentDetail, CanvasAgent, CanvasEdge, CanvasPermission, CanvasResource, AgentMessage, ClusterNode, CouncilDecision,
-  DeployResult, DesignVersion, DeviceInfo, EvolutionDecision, EvolutionRequest, EvolutionStatus, EvolutionTree, Genome,
+  DeployResult, DesignVersion, DeviceInfo, EvolutionDecision, EvolutionTree, Genome,
   GraphView, HaltState, LabTool, MonitorEvent, Project, ProjectMessage, Researcher, SafetyIncident, TaskItem, UiDoc,
-  ThemeContent, LayoutContent, UsageSnapshot, UserDecision, FinalComparison, CanvasGroup,
+  ThemeContent, LayoutContent, UsageSnapshot, UserDecision,
 } from './types';
 
 /** Canvas wiring around the agents (hierarchy + team topology, resources, permissions, recent bus messages). */
-export interface Topology { edges: CanvasEdge[]; resources: CanvasResource[]; permissions: CanvasPermission[]; recentMessages: AgentMessage[]; /** Frontend-additive: labs/teams/units. */ groups?: CanvasGroup[] }
+export interface Topology { edges: CanvasEdge[]; resources: CanvasResource[]; permissions: CanvasPermission[]; recentMessages: AgentMessage[] }
 /** Evolution data for the current project. */
-export interface EvolutionSlice { trees: Record<string, EvolutionTree>; decisions: EvolutionDecision[]; runs: Record<string, EvolutionStatus>; final?: FinalComparison[] }
+export interface EvolutionSlice { trees: Record<string, EvolutionTree>; decisions: EvolutionDecision[] }
 /** Safety state: incidents and the project halt. */
 export interface SafetySlice { incidents: SafetyIncident[]; halt: HaltState | null }
 
@@ -55,15 +55,11 @@ export interface DataSource {
   /** Loads all slices for a project (or the first project when null). */
   load(projectId: string | null): Promise<Partial<DataState>>;
   loadAgent(agentId: string): Promise<{ detail: AgentDetail | null; genomes: Genome[] }>;
-  loadEvolution(goalId: string): Promise<{ tree: EvolutionTree | null; decisions: EvolutionDecision[] }>;
-  createProject(name: string, rootFolder: string): Promise<Project>;
   sendMessage(projectId: string, text: string, researcherId: string): Promise<ProjectMessage[]>;
   answerDecision(id: string, answer: string): Promise<UserDecision>;
   deploy(projectId: string, holdMillis: number): Promise<DeployResult>;
-  startEvolution(req: EvolutionRequest): Promise<{ runId: string }>;
   ackIncident(id: string, note?: string): Promise<SafetyIncident>;
   halt(projectId: string, reason: string): Promise<HaltState>;
-  resume(projectId: string, note?: string): Promise<HaltState>;
   /** Switches the researcher identity used for requests. */
   setResearcher(id: string): void;
   subscribe(listener: (msg: SourceMsg) => void): () => void;
@@ -73,7 +69,7 @@ export interface DataSource {
 export const EMPTY_DATA: DataState = {
   projects: [], currentProjectId: null, agents: [], agentDetails: {}, genomes: {},
   topology: { edges: [], resources: [], permissions: [], recentMessages: [] }, design: null, council: [],
-  evolution: { trees: {}, decisions: [], runs: {} }, memoryGraph: { nodes: [], links: [] }, devices: [], labTools: [],
+  evolution: { trees: {}, decisions: [] }, memoryGraph: { nodes: [], links: [] }, devices: [], labTools: [],
   usage: null, monitorEvents: [], tasks: [], decisions: [], chat: {}, safety: { incidents: [], halt: null },
   researchers: [], meId: 'user', clusterNodes: [], theme: null, layout: null,
 };

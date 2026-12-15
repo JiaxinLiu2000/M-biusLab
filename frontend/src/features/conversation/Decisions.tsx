@@ -56,7 +56,7 @@ function DecisionCard({ d, onAnswered }: { d: UserDecision; onAnswered: (d: User
     setBusy(null);
   };
   return (
-    <article className={`cv-card cv-dec cv-dec--${kind} cv-rise`} data-demo-id={`decision-${d.id}`}>
+    <article className={`cv-card cv-dec cv-dec--${kind} cv-rise`}>
       <header className="cv-dec__head">
         <span className="cv-tile" style={{ ['--tile' as string]: 'var(--warn)' }} aria-hidden="true"><Glyph name="decisions" size={14} /></span><span className="cv-form__title">{kind === 'general' ? kindLabel('general') : t('conversation.decision.approval', { kind: kindLabel(kind).toLowerCase() })}</span>
         <Badge tone={kind === 'halt' ? 'alert' : kind === 'device' ? 'warn' : 'default'}>{kind === 'halt' ? t('conversation.decision.critical') : t('conversation.decision.open')}</Badge>
@@ -73,7 +73,7 @@ function DecisionCard({ d, onAnswered }: { d: UserDecision; onAnswered: (d: User
         <span className="cv-form__line" aria-hidden="true">{t('conversation.decision.signature')}</span>
         <div className="cv-dec__opts">
           {d.options.map((o, i) => (
-            <Button key={o} variant={i === 0 ? 'primary' : 'default'} disabled={!!busy} onClick={() => answer(o)} data-demo-id={`decision-${d.id}-${o.toLowerCase().replace(/\s+/g, '-')}`}>
+            <Button key={o} variant={i === 0 ? 'primary' : 'default'} disabled={!!busy} onClick={() => answer(o)}>
               {busy === o ? t('conversation.decision.sending') : optionLabel(o)}
             </Button>
           ))}

@@ -118,13 +118,6 @@
 .ui-badge--alert { color: var(--alert); border-color: var(--alert); }
 .ui-badge--ok { color: var(--ok); border-color: var(--ok); }
 
-.ui-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; border: 1.25px solid var(--muted); flex: none; }
-.ui-dot--running { border-color: var(--ink); background: var(--ink); animation: ui-pulse 1.6s var(--ease-in-out) infinite; }
-.ui-dot--ok { border-color: var(--ok); background: var(--ok); }
-.ui-dot--warn { border-color: var(--warn); background: var(--warn); }
-.ui-dot--failed { border-color: var(--alert); background: var(--alert); }
-.ui-dot--halted { border-color: var(--alert); background: var(--alert); animation: ui-pulse 0.9s var(--ease-in-out) infinite; }
-
 .ui-kbd { display: inline-block; min-width: 18px; padding: 0 4px; border: 1px solid var(--line-strong); border-radius: var(--radius-chip); font-family: var(--font-mono); font-size: var(--fs-11); color: var(--muted); text-align: center; }
 
 .ui-spark { color: var(--ink); vertical-align: middle; }

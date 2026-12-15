@@ -90,7 +90,7 @@ export const AgentNode = memo(function AgentNode({ data }: NodeProps<ItemNode>) 
   const common = `cv-st-${status} ${a.lifecycle === 'RETIRED' ? 'is-retired' : ''} ${it.placeholder ? 'is-placeholder' : ''} ${stateClass(data)}`;
   if (a.kind === 'MASTER') {
     return (
-      <div className={`cv-agent cv-master ${common}`} style={enterStyle(data)} data-demo-id={`canvas-agent-${a.id}`} data-agent-id={a.id}>
+      <div className={`cv-agent cv-master ${common}`} style={enterStyle(data)} data-agent-id={a.id}>
         <Ports />
         {it.council && (
           <span className="cv-council" aria-label={t('canvas.node.council')}>
@@ -102,7 +102,7 @@ export const AgentNode = memo(function AgentNode({ data }: NodeProps<ItemNode>) 
           <span className="cv-master__kick"><span>{t('canvas.node.master')}</span><Led status={status} label={statusText} /><span className="cv-master__st">{statusText}</span></span>
           <span className="cv-master__role">{a.role}</span>
           <span className="cv-master__goal" title={it.goal ?? undefined}>{it.goal ? <><b>{t('canvas.node.goal')}</b> {it.goal}</> : t('canvas.node.noGoal')}</span>
-          <span className="cv-master__meta"><span>{t('canvas.node.gen')} <b>{a.generation ?? '—'}</b></span><span>{t('canvas.node.score')} <b>{a.score != null ? a.score.toFixed(2) : '—'}</b></span><span>{t('canvas.node.councilN', { n: 5 })}</span></span>
+          <span className="cv-master__meta"><span>{t('canvas.node.councilN', { n: 5 })}</span></span>
         </span>
         <Callout lines={data.metrics} side="left" />
       </div>
@@ -110,7 +110,7 @@ export const AgentNode = memo(function AgentNode({ data }: NodeProps<ItemNode>) 
   }
   const cat = it.cat ? `var(--cat-${it.cat})` : 'var(--kind-agent)';
   return (
-    <div className={`cv-agent cv-sub ${common}`} style={enterStyle(data, { '--cv-cat': cat } as CSSProperties)} data-demo-id={`canvas-agent-${a.id}`} data-agent-id={a.id}>
+    <div className={`cv-agent cv-sub ${common}`} style={enterStyle(data, { '--cv-cat': cat } as CSSProperties)} data-agent-id={a.id}>
       <Ports />
       <span className="cv-sub__head">
         <span className="cv-sub__icon"><SvgIcon id={a.iconId ?? 'agent'} size={18} title={a.role} /></span>
@@ -119,8 +119,6 @@ export const AgentNode = memo(function AgentNode({ data }: NodeProps<ItemNode>) 
       </span>
       <span className="cv-sub__meta">
         <span className="cv-sub__st">{statusText}</span>
-        <span>G<b>{a.generation ?? 0}</b></span>
-        <span>{a.score != null ? a.score.toFixed(2) : '—'}</span>
         <TriggerBadge t={it.trigger} />
       </span>
       {it.tools.length > 0 && (
@@ -131,25 +129,22 @@ export const AgentNode = memo(function AgentNode({ data }: NodeProps<ItemNode>) 
   );
 });
 
-/** Lab / team / unit region: soft lab-colour wash, header with name, manager and member count; click header to collapse. */
+/** Role-group region: soft colour wash, header with role name and member count; click header to collapse. */
 export const GroupNode = memo(function GroupNode({ data }: NodeProps<ItemNode>) {
   const t = useT();
   const it = data.item;
   if (it.kind !== 'group') return null;
-  const kind = it.groupKind === 'LAB' ? 'lab' : it.groupKind === 'TEAM' ? 'team' : it.groupKind === 'UNIT' ? 'unit' : 'role';
-  const gid = it.id.replace(/^g:/, '');
   return (
-    <div className={`cv-group cv-group--${kind} ${it.collapsed ? 'is-collapsed' : ''} ${stateClass({ ...data, enterFrom: undefined })}`}
-      style={{ '--cv-cat': `var(--cat-${it.cat})`, '--cv-cat-soft': `var(--cat-${it.cat}-soft)` } as CSSProperties} data-demo-id={`canvas-group-${gid}`}>
+    <div className={`cv-group cv-group--role ${it.collapsed ? 'is-collapsed' : ''} ${stateClass({ ...data, enterFrom: undefined })}`}
+      style={{ '--cv-cat': `var(--cat-${it.cat})`, '--cv-cat-soft': `var(--cat-${it.cat}-soft)` } as CSSProperties}>
       <Ports />
-      <button type="button" className="cv-group__head nodrag" aria-expanded={!it.collapsed} data-demo-id={`canvas-group-toggle-${gid}`}
+      <button type="button" className="cv-group__head nodrag" aria-expanded={!it.collapsed}
         title={t(it.collapsed ? 'canvas.node.expandLab' : 'canvas.node.collapseLab')} onClick={() => data.onToggle?.(it.id)}>
         <span className="cv-group__sw" aria-hidden="true" />
         <span className="cv-group__titles">
           <span className="cv-group__name">{it.name}</span>
-          <span className="cv-group__sub">{enumLabel('group', kind)}{it.manager ? ` · ${t('canvas.node.managedBy', { name: it.manager })}` : ''} · {t(it.members === 1 ? 'canvas.node.agents.one' : 'canvas.node.agents.other', { n: it.members })}</span>
+          <span className="cv-group__sub">{enumLabel('group', 'role')} · {t(it.members === 1 ? 'canvas.node.agents.one' : 'canvas.node.agents.other', { n: it.members })}</span>
         </span>
-        {it.shared.length > 0 && !it.collapsed && <span className="cv-group__shared">{it.shared.map((tool) => <span key={tool} className="cv-chip">{tool}</span>)}</span>}
         <svg className="cv-group__chev" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d={it.collapsed ? 'M6 4l4 4-4 4' : 'M4 6l4 4 4-4'} /></svg>
       </button>
       <Callout lines={data.metrics} side="above" />
@@ -188,28 +183,26 @@ export const ResourceNode = memo(function ResourceNode({ data }: NodeProps<ItemN
   const r = it.res;
   const st = resStatus(r.status);
   const base = `cv-res cv-res--${it.cls} ${st ? 'cv-rs-' + st : ''} ${stateClass(data)}`;
-  const demo = `canvas-res-${r.id}`;
   const icon = r.iconId ?? RES_GLYPH[it.cls];
   if (it.cls === 'device' || it.cls === 'software') {
     return (
-      <div className={base} data-demo-id={demo} title={r.description ?? undefined}>
+      <div className={base} title={r.description ?? undefined}>
         <Ports />
         <span className="cv-dev__kick"><span>{t(it.cls === 'device' ? 'canvas.node.instrument' : 'canvas.node.software')}</span>{st && <Led status={st} label={r.status ?? undefined} />}<span className="cv-dev__st">{r.status ? enumLabel('status', r.status) : ''}</span></span>
         <span className="cv-dev__art"><SvgIcon id={icon} size={72} title={r.name} /></span>
         <span className="cv-dev__name">{r.name}</span>
         <span className="cv-dev__drv">{r.description ?? r.deviceKind ?? ''}</span>
-        {data.meter != null && <span className="cv-meter" title={t('canvas.node.utilisation', { pct: Math.round(data.meter * 100) })}><i style={{ width: `${Math.round(data.meter * 100)}%` }} /></span>}
         <Callout lines={data.metrics} />
       </div>
     );
   }
   if (it.cls === 'memory' || it.cls === 'workspace') {
     return (
-      <div className={base} data-demo-id={demo} title={r.description ?? undefined}>
+      <div className={base} title={r.description ?? undefined}>
         <Ports />
         {it.cls === 'memory' ? <Cylinder /> : <Stack />}
         <span className="cv-store__body">
-          <span className="cv-store__kick">{it.cls === 'memory' ? t('canvas.node.memoryStore') : t('canvas.node.workspace', { scope: enumLabel('scope', r.scope ?? 'shared') })}</span>
+          <span className="cv-store__kick">{it.cls === 'memory' ? t('canvas.node.memoryStore') : t('canvas.node.workspace')}</span>
           <span className="cv-store__name"><SvgIcon id={icon} size={14} />{r.name}</span>
           {data.meter != null && <span className="cv-meter" title={t('canvas.node.capacity', { pct: Math.round(data.meter * 100) })}><i style={{ width: `${Math.max(4, Math.round(data.meter * 100))}%` }} /></span>}
         </span>
@@ -219,7 +212,7 @@ export const ResourceNode = memo(function ResourceNode({ data }: NodeProps<ItemN
   }
   if (it.cls === 'tool') {
     return (
-      <div className={base} data-demo-id={demo} title={r.description ?? r.name}>
+      <div className={base} title={r.description ?? r.name}>
         <Ports />
         <SvgIcon id={icon} size={14} />
         <span className="cv-tool__name">{r.name}</span>
@@ -228,7 +221,7 @@ export const ResourceNode = memo(function ResourceNode({ data }: NodeProps<ItemN
     );
   }
   return (
-    <div className={base} data-demo-id={demo} title={r.description ?? undefined}>
+    <div className={base} title={r.description ?? undefined}>
       <Ports />
       <span className="cv-hex"><svg viewBox="0 0 40 44" aria-hidden="true"><path d="M20 1.5 38 11.5v21L20 42.5 2 32.5v-21z" /></svg><SvgIcon id={icon} size={16} /></span>
       <span className="cv-ext__body"><span className="cv-ext__kick">{t('canvas.node.externalAi')}</span><span className="cv-ext__name">{r.name}</span>{r.description && <span className="cv-ext__sub">{r.description}</span>}</span>
@@ -244,7 +237,7 @@ export const PersonNode = memo(function PersonNode({ data }: NodeProps<ItemNode>
   const p = it.person;
   const initials = p.displayName.replace(/^Dr\.\s*/, '').replace(/\(.*?\)/g, '').split(/\s+/).filter(Boolean).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
   return (
-    <div className={`cv-person ${stateClass(data)}`} data-demo-id={`canvas-person-${p.id}`} title={p.description ?? undefined}>
+    <div className={`cv-person ${stateClass(data)}`} title={p.description ?? undefined}>
       <Ports />
       <span className="cv-person__av">{initials}</span>
       <span className="cv-person__txt"><span className="cv-person__name">{p.displayName}</span>{p.role && <span className="cv-person__role">{p.role}</span>}</span>
@@ -261,7 +254,7 @@ export const MachineNode = memo(function MachineNode({ data }: NodeProps<ItemNod
   const c = m.capabilities;
   const spec = [c.cpu ? `${c.cpu} cpu` : '', c.ramGb ? `${c.ramGb} GB` : '', c.gpus?.length ? `${c.gpus.length} gpu` : ''].filter(Boolean).join(' · ');
   return (
-    <div className={`cv-machine ${stateClass(data)}`} data-demo-id={`canvas-machine-${m.id}`} title={`${enumLabel('machine', m.kind)}${c.os ? ' · ' + c.os : ''}`}>
+    <div className={`cv-machine ${stateClass(data)}`} title={`${enumLabel('machine', m.kind)}${c.os ? ' · ' + c.os : ''}`}>
       <Ports />
       <svg className="cv-machine__glyph" width="26" height="30" viewBox="0 0 26 30" fill="none" aria-hidden="true">
         <rect x="1" y="1" width="24" height="8" rx="1.5" /><rect x="1" y="11" width="24" height="8" rx="1.5" /><rect x="1" y="21" width="24" height="8" rx="1.5" />

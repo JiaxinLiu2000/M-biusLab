@@ -1,6 +1,6 @@
-// Derives external metric callouts (calls, tokens, KG size, utilisation, last command) and per-link traffic from store slices.
+// Derives external metric callouts (calls, tokens, KG size, last command) and per-link traffic from store slices.
 import type { GraphView, MonitorEvent, UsageSnapshot } from '../../core/data/types';
-import type { Item, Model, Stats } from './model';
+import type { Item, Model } from './model';
 import type { Traffic } from './edges';
 import { translate } from '../../core/i18n';
 
@@ -44,7 +44,6 @@ export function trafficOf(events: MonitorEvent[], model: Model): Record<string, 
 }
 
 export interface Metric { lines: string[]; meter?: number }
-const num = (v: string | number | undefined) => (typeof v === 'number' ? v : v != null && !Number.isNaN(Number(v)) ? Number(v) : undefined);
 const clip = (s: string, n = 34) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
 
 /** Metric callouts keyed by item id. */
@@ -77,7 +76,6 @@ function metricOf(it: Item, usage: UsageSnapshot | null, graph: GraphView, recen
     return n ? { lines: [translate('canvas.metric.events', { n })] } : null;
   }
   if (it.kind !== 'resource') return null;
-  const s: Stats = it.stats;
   switch (it.cls) {
     case 'memory': {
       const name = it.res.name.toLowerCase();
@@ -86,23 +84,16 @@ function metricOf(it: Item, usage: UsageSnapshot | null, graph: GraphView, recen
       const set = new Set(nodes.map((n) => n.id));
       const links = graph.links.filter((l) => set.has(l.source) || set.has(l.target)).length;
       const lines = nodes.length ? [translate('canvas.metric.notes', { notes: nodes.length, links })] : [];
-      const extra = [s.vectors != null ? translate('canvas.metric.vectors', { n: fmt(num(s.vectors) ?? 0) }) : '', s.size ? String(s.size) : ''].filter(Boolean).join(' · ');
-      if (extra) lines.push(extra);
-      const cap = num(s.capacity);
-      const meter = num(s.fill) ?? (cap ? nodes.length / cap : graph.nodes.length ? nodes.length / graph.nodes.length : undefined);
+      const meter = graph.nodes.length ? nodes.length / graph.nodes.length : undefined;
       return { lines, meter };
     }
-    case 'workspace': {
-      const lines = [[s.files != null ? translate('canvas.metric.files', { n: s.files }) : '', s.size ? String(s.size) : ''].filter(Boolean).join(' · ')].filter(Boolean);
-      return { lines, meter: num(s.fill) };
-    }
+    case 'workspace': return null;
     case 'device': case 'software': {
       const ev = toolEvents(it.id);
-      const util = num(s.util);
-      const lines = [[util != null ? translate('canvas.metric.util', { pct: Math.round(util * 100) }) : '', ev.length ? translate('canvas.metric.cmds', { n: ev.length }) : '', s.rate ? String(s.rate) : ''].filter(Boolean).join(' · ')];
-      const last = ev.length ? ev[ev.length - 1].summary : s.last ? String(s.last) : null;
+      const lines = ev.length ? [translate('canvas.metric.cmds', { n: ev.length })] : [];
+      const last = ev.length ? ev[ev.length - 1].summary : null;
       if (last) lines.push(translate('canvas.metric.last', { text: clip(last) }));
-      return { lines: lines.filter(Boolean), meter: util };
+      return { lines };
     }
     case 'external': {
       const decision = it.id === 'ext:decision' || /decision/i.test(it.res.name);

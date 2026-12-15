@@ -50,9 +50,9 @@ export function HaltOverlay() {
       <div className="cv-halt__tape cv-halt__tape--right" aria-hidden="true" />
       <div className="cv-halt__label">{t('conversation.halt.title')}</div>
       {kept ? (
-        <button type="button" className="cv-halt__pill" onClick={() => setKept(false)} data-demo-id="incident-reopen">{t('conversation.halt.stays')}</button>
+        <button type="button" className="cv-halt__pill" onClick={() => setKept(false)}>{t('conversation.halt.stays')}</button>
       ) : (
-        <article className="cv-halt__card" data-demo-id="incident-card">
+        <article className="cv-halt__card">
           <header>
             <span className="cv-halt__sev">{t('conversation.halt.incident', { severity: enumLabel('conversation.sev', incident?.severity ?? 'CRITICAL') })}</span>
             <span className="muted cv-small mono">{last?.haltedBy ? t('conversation.halt.haltedBy', { who: last.haltedBy }) : t('conversation.halt.halted')}{last?.haltedAt ? ' · ' + clock(last.haltedAt) : ''}</span>
@@ -68,9 +68,9 @@ export function HaltOverlay() {
           </table>
           <p className="cv-halt__rec"><span className="cv-kick">{t('conversation.halt.recommended')}</span>{incident?.recommendedAction ?? t('conversation.halt.defaultAction')}</p>
           <div className="cv-halt__actions">
-            <Button variant="primary" disabled={!!busy || !halted} onClick={() => act('rollback')} data-demo-id="incident-rollback">{busy === 'rollback' ? t('conversation.halt.rollingBack') : t('conversation.halt.rollback')}</Button>
-            <Button disabled={!!busy || !halted} onClick={() => act('resume')} data-demo-id="incident-resume">{busy === 'resume' ? t('conversation.halt.resuming') : t('conversation.halt.resume')}</Button>
-            <Button variant="ghost" disabled={!!busy || !halted} onClick={() => act('keep')} data-demo-id="incident-keep">{t('conversation.halt.keep')}</Button>
+            <Button variant="primary" disabled={!!busy || !halted} onClick={() => act('rollback')}>{busy === 'rollback' ? t('conversation.halt.rollingBack') : t('conversation.halt.rollback')}</Button>
+            <Button disabled={!!busy || !halted} onClick={() => act('resume')}>{busy === 'resume' ? t('conversation.halt.resuming') : t('conversation.halt.resume')}</Button>
+            <Button variant="ghost" disabled={!!busy || !halted} onClick={() => act('keep')}>{t('conversation.halt.keep')}</Button>
           </div>
           {err && <p className="cv-err">{err}</p>}
         </article>

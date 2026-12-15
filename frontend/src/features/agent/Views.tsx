@@ -1,7 +1,7 @@
 // Agent workspace bodies: node detail, versions compare, council, memory and permissions.
 import { useMemo } from 'react';
 import { useMobius } from '../../core/data';
-import { Badge, EmptyState, Sparkline } from '../../core/ui';
+import { EmptyState, Sparkline } from '../../core/ui';
 import type { AgentDetail, CouncilDecision, Genome, NodeGene } from '../../core/data/types';
 import { useT } from '../../core/i18n';
 import { CategoryDelta } from './Evolution';
@@ -21,7 +21,7 @@ export function NodeDetail({ agentId, gene, genomes, series, onClose }: {
   const history = geneHistory(genomes, gene.geneId, (id) => totalScore(tree.get(id)));
   const config = Object.entries(gene.config).filter(([k]) => k !== 'prompt' && k !== 'model');
   return (
-    <aside className="ag-detail" aria-label={t('agent.node.aria', { id: gene.geneId })} data-demo-id="node-detail">
+    <aside className="ag-detail" aria-label={t('agent.node.aria', { id: gene.geneId })}>
       <header className="ag-detail__head">
         <KindGlyph kind={gene.kind} size={22} />
         <div><p className="sl-kicker">{t('agent.node.kicker')}</p><h3 className="sl-serif">{gene.geneId}</h3><p><span className="sl-plate">{gene.moduleId} v{gene.moduleVersion}</span> <span className="sl-plate">{enumLabel('nodekind', gene.kind)}</span></p></div>
@@ -90,7 +90,7 @@ export function Compare({ agentId, genomes, pair, onPair }: { agentId: string; g
   const set = (which: 0 | 1, i: number) => onPair(which === 0 ? [ids[i], bId] : [aId, ids[i]]);
   return (
     <div className="ag-compare">
-      <div className="ag-slider" data-demo-id="agent-compare-slider">
+      <div className="ag-slider">
         <label>A <input type="range" min={0} max={ids.length - 1} value={ia} onChange={(e) => set(0, +e.target.value)} aria-label={t('agent.compare.genomeA')} /></label>
         <span className="mono">g{a.generation} → g{b.generation}</span>
         <label>B <input type="range" min={0} max={ids.length - 1} value={ib} onChange={(e) => set(1, +e.target.value)} aria-label={t('agent.compare.genomeB')} /></label>
@@ -159,7 +159,7 @@ export function Council() {
   const rule = council[council.length - 1]?.rule ?? 'MAJORITY';
   const date = new Date().toISOString().slice(0, 10);
   return (
-    <div className="ag-council ag-minutes" data-demo-id="council-panel">
+    <div className="ag-council ag-minutes">
       <header className="ag-minutes__head">
         <p className="sl-kicker">{t('agent.council.minutes')}</p>
         <h3 className="sl-serif">{t('agent.council.session', { date })}</h3>

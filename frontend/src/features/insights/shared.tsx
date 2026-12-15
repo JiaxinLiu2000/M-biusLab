@@ -1,7 +1,7 @@
 // Shared helpers for the insights pages: data fetching (live API), cards, stats, formatters.
 import { useEffect, useState, type ReactNode } from 'react';
 import { apiOr } from '../../core/data/http';
-import { source, useMobius } from '../../core/data/store';
+import { useMobius } from '../../core/data/store';
 import { Glyph, Sparkline } from '../../core/ui';
 import { translate, useLang, useT } from '../../core/i18n';
 
@@ -39,7 +39,7 @@ export function IconTile({ icon, tint, size = 24 }: { icon: string; tint: string
 /** KPI strip: label, big number and a micro-chart tinted by series colour. */
 export function KpiStrip({ items }: { items: { label: string; value: ReactNode; series?: number[]; tint: string; sub?: ReactNode }[] }) {
   return (
-    <div className="ins-kpis" data-demo-id="insights-kpis">
+    <div className="ins-kpis">
       {items.map((k) => (
         <div key={k.label} className="ins-kpi" style={{ ['--tile' as string]: k.tint }}>
           <span className="ins-kpi__label">{k.label}</span>
@@ -71,13 +71,13 @@ export function useApi<T>(path: string | null, fallback: T, deps: unknown[] = []
 export const useProjectId = () => useMobius((s) => s.currentProjectId);
 
 /** Report section: numbered small-caps head (CSS counter), body, and a serif "Fig. n —" caption from `note`; `title` is a message key. */
-export function Card({ title, demoId, actions, children, span = 1, note }: {
-  title: string; demoId?: string; actions?: ReactNode; children: ReactNode; span?: 1 | 2 | 3; note?: string;
+export function Card({ title, actions, children, span = 1, note }: {
+  title: string; actions?: ReactNode; children: ReactNode; span?: 1 | 2 | 3; note?: string;
 }) {
   const t = useT();
   const [icon, tint] = domainOf(translate(title, undefined, 'en'));
   return (
-    <section className={`ins-card ins-span-${span}`} data-demo-id={demoId}>
+    <section className={`ins-card ins-span-${span}`}>
       <header className="ins-card__head">
         <IconTile icon={icon} tint={tint} />
         <h2>{t(title)}</h2>
@@ -101,13 +101,13 @@ export function Stat({ label, value, tone, sub }: { label: string; value: ReactN
 }
 
 /** Report wrapper: small-caps date/run kicker, serif title (`title` is a message key), abstract-style summary. */
-export function Page({ title, summary, children, demoId, kpis }: { title: string; summary?: ReactNode; children: ReactNode; demoId?: string; kpis?: ReactNode }) {
+export function Page({ title, summary, children, kpis }: { title: string; summary?: ReactNode; children: ReactNode; kpis?: ReactNode }) {
   const t = useT();
   const lang = useLang();
   const [icon, tint] = domainOf(translate(title, undefined, 'en'));
   const date = new Date().toLocaleDateString(lang === 'zh' ? 'zh-CN' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' });
   return (
-    <div className="ins-page" data-demo-id={demoId}>
+    <div className="ins-page">
       <header className="ins-page__head">
         <p className="ins-page__kicker">{t('insights.page.kicker', { date, run: useProjectId() ?? t('insights.page.local') })}</p>
         <h1 className="ins-page__title"><IconTile icon={icon} tint={tint} size={36} />{t(title)}</h1>

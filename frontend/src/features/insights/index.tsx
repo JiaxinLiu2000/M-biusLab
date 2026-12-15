@@ -28,7 +28,7 @@ function CanvasHud() {
   const budget = usage?.budgetUsd || 50;
   const warn = !!usage && (usage.budgetWarning || usage.costUsd / budget >= 0.8);
   return (
-    <button className="ins-hud" data-demo-id="canvas-hud" onClick={() => openRoute('/insights')} aria-label={t('insights.hud.open')}>
+    <button className="ins-hud" onClick={() => openRoute('/insights')} aria-label={t('insights.hud.open')}>
       <span><b className="mono">{agents.filter((a) => a.status === 'RUNNING').length}/{agents.length}</b> {t('insights.hud.running')}</span>
       <span><b className="mono">{cpm}</b> {t('insights.hud.callsMin')}</span>
       <span className={warn ? 'ins-tone-warn' : ''}><b className="mono">{fmtUsd(usage?.costUsd ?? 0)}</b> {t('insights.hud.of')} {fmtUsd(budget)}</span>

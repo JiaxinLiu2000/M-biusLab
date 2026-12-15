@@ -73,7 +73,7 @@ function MobiusCanvas() {
   const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set(pref<string[]>('collapsed', [])));
   const [legendOpen, setLegendOpen] = useState(() => pref('legend', window.innerWidth >= 1680));
   const [hoverEdge, setHoverEdge] = useState<string | null>(null);
-  const [groupBy, setGroupBy] = useState<GroupBy>(() => pref<GroupBy>('groupBy', 'lab'));
+  const [groupBy, setGroupBy] = useState<GroupBy>(() => (pref<string>('groupBy', 'role') === 'none' ? 'none' : 'role'));
   const [minimap, setMinimap] = useState(() => pref('minimap', false));
   const [playing, setPlaying] = useState(true);
   const [query, setQuery] = useState('');
@@ -326,7 +326,7 @@ function MobiusCanvas() {
   const empty = !data.agents.length;
 
   return (
-    <div ref={rootRef} className={`cv-root ${playing ? 'is-playing' : 'is-paused'} ${hot ? 'has-hot' : ''}`} data-demo-id="canvas">
+    <div ref={rootRef} className={`cv-root ${playing ? 'is-playing' : 'is-paused'} ${hot ? 'has-hot' : ''}`}>
       <ReactFlow<ItemNode, LinkEdge>
         nodes={nodes} edges={edges} nodeTypes={NODE_TYPES} edgeTypes={EDGE_TYPES}
         colorMode={theme === 'ink' ? 'dark' : 'light'} minZoom={0.15} maxZoom={2.5}
@@ -348,7 +348,7 @@ function MobiusCanvas() {
           <p className="muted">{t('canvas.empty.hint')}</p>
         </div>
       )}
-      {legendOpen ? <Legend onClose={toggleLegend} /> : <button type="button" className="cv-lg-pill" data-demo-id="canvas-legend-open" onClick={toggleLegend}>{t('canvas.view.key')}</button>}
+      {legendOpen ? <Legend onClose={toggleLegend} /> : <button type="button" className="cv-lg-pill" onClick={toggleLegend}>{t('canvas.view.key')}</button>}
       <Toolbar ref={searchRef} layers={layers} onToggleLayer={toggleLayer} groupBy={groupBy} onGroupBy={chooseGroup}
         query={query} onQuery={setQuery} onSearchSubmit={submitSearch} matchCount={matches.length}
         minimap={minimap} onMinimap={toggleMinimap} playing={playing} onPlay={() => setPlaying((v) => !v)}

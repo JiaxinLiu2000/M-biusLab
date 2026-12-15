@@ -1,8 +1,7 @@
 // Discovers applied UI extensions (src/extensions/<id>/) and mounts them by manifest slot.
 import { lazy, Suspense, type ComponentType } from 'react';
 import { registerPanel, registerRoute, registerSlot } from '../shell/registry';
-import { EmptyState, Spinner } from '../ui';
-import { useT } from '../i18n';
+import { Spinner } from '../ui';
 
 /** Extension manifest (manifest.json). */
 export interface ExtensionManifest { id: string; title: string; slot: 'panel' | 'canvas-overlay' | 'page'; description?: string }
@@ -31,10 +30,4 @@ export function registerExtensions() {
       </Suspense>
     ));
   }
-}
-
-/** Shown if an extension crashes. */
-export function ExtensionError() {
-  const t = useT();
-  return <EmptyState tone="alert" text={t('shell.extension.failed')} />;
 }

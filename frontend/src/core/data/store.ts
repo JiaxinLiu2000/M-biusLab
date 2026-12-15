@@ -35,7 +35,6 @@ export interface Actions {
   applyPatch(patch: Partial<DataState>): void;
   pushEvent(e: MonitorEvent): void;
   loadAgent(id: string): Promise<void>;
-  loadEvolution(goalId: string): Promise<void>;
   setUi(patch: Partial<UiState>): void;
   openRoute(path: string): void;
   openPanel(id: string): void;
@@ -127,16 +126,6 @@ export const useMobius = create<MobiusState>()((set, get) => ({
     set((s) => ({
       agentDetails: detail ? { ...s.agentDetails, [id]: detail } : s.agentDetails,
       genomes: { ...s.genomes, [id]: genomes },
-    }));
-  },
-  async loadEvolution(goalId) {
-    const { tree, decisions } = await source.loadEvolution(goalId);
-    set((s) => ({
-      evolution: {
-        ...s.evolution,
-        trees: tree ? { ...s.evolution.trees, [goalId]: tree } : s.evolution.trees,
-        decisions: [...s.evolution.decisions.filter((d) => d.goalId !== goalId), ...decisions],
-      },
     }));
   },
   setUi(patch) {

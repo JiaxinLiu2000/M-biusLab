@@ -1,6 +1,6 @@
-// Pure graph model: turns store slices into canvas items (master, agents, labs, devices, stores, tools, endpoints, people, machines) and links.
+// Pure graph model: turns store slices into canvas items (master, agents, role groups, devices, stores, tools, endpoints, people, machines) and links.
 import type {
-  CanvasAgent, CanvasGroup, CanvasPermission, CanvasResource, ClusterNode, CouncilDecision, DeviceInfo, Genome, LabTool, Researcher, UsageSnapshot,
+  CanvasAgent, CanvasPermission, CanvasResource, ClusterNode, CouncilDecision, DeviceInfo, Genome, LabTool, Researcher, UsageSnapshot,
 } from '../../core/data/types';
 import type { Topology } from '../../core/data/source';
 import { translate } from '../../core/i18n';
@@ -9,19 +9,17 @@ export type LayerId = 'hierarchy' | 'flow' | 'resources' | 'people' | 'machines'
 export const LAYERS: { id: LayerId }[] = [
   { id: 'hierarchy' }, { id: 'flow' }, { id: 'resources' }, { id: 'people' }, { id: 'machines' }, { id: 'metrics' },
 ];
-export type GroupBy = 'lab' | 'role' | 'none';
+export type GroupBy = 'role' | 'none';
 
 /** Visual class of a resource: decides its shape, size and kind colour. */
 export type ResClass = 'device' | 'software' | 'memory' | 'workspace' | 'tool' | 'external';
 export type Trigger = 'ON_DEMAND' | 'SCHEDULED' | 'EVENT' | 'BATCH';
-/** Optional backend stats attached to a resource or device (`stats` field, frontend-additive). */
-export type Stats = Record<string, string | number>;
 
 /** One node on the canvas. */
 export type Item =
   | { kind: 'agent'; id: string; agent: CanvasAgent; group: string | null; cat: number; trigger: Trigger; tools: string[]; placeholder?: boolean; council?: CouncilSeat[]; goal?: string | null }
-  | { kind: 'group'; id: string; name: string; groupKind: CanvasGroup['kind'] | 'ROLE'; members: number; bay: number; cat: number; manager: string | null; collapsed: boolean; shared: string[] }
-  | { kind: 'resource'; id: string; res: CanvasResource; cls: ResClass; stats: Stats }
+  | { kind: 'group'; id: string; name: string; members: number; bay: number; cat: number; collapsed: boolean }
+  | { kind: 'resource'; id: string; res: CanvasResource; cls: ResClass }
   | { kind: 'person'; id: string; person: Researcher }
   | { kind: 'machine'; id: string; machine: ClusterNode };
 
@@ -76,17 +74,16 @@ function classOf(r: CanvasResource): ResClass {
 /** Readable tool label (`python_sandbox` → `python sandbox`). */
 const toolLabel = (s: string) => s.replace(/[_.]+/g, ' ').trim();
 
-/** Builds items and links; layers only filter what is shown, collapsed labs fold their members into the region. */
+/** Builds items and links; layers only filter what is shown, collapsed role groups fold their members into the region. */
 export function buildModel(input: ModelInput, groupBy: GroupBy, layers: Set<LayerId>, collapsed: Set<string>): Model {
   const items: Item[] = [];
   const links: Link[] = [];
   const agents = input.agents.length ? input.agents : [PLACEHOLDER_MASTER];
   const placeholder = !input.agents.length;
-  const groups = input.topology.groups ?? [];
   const groupIds = new Set<string>();
   const catOf = new Map<string, number>();
 
-  // per-agent genome facts: trigger and tools (tools every agent has move to the lab header)
+  // per-agent genome facts: trigger and tools
   const genome = (id: string) => { const g = input.genomes[id]; return g?.length ? g[g.length - 1] : null; };
   const toolsOf = new Map<string, string[]>();
   for (const a of agents) {
@@ -95,40 +92,26 @@ export function buildModel(input: ModelInput, groupBy: GroupBy, layers: Set<Laye
     const t = [...g.nodes.filter((n) => n.kind === 'CODE').map((n) => n.moduleId), ...g.permissions.tools];
     toolsOf.set(a.id, [...new Set(t)]);
   }
-  const withTools = [...toolsOf.values()];
-  const ubiquitous = new Set(withTools.length > 1 ? withTools[0].filter((t) => withTools.every((l) => l.includes(t))) : []);
 
   // groups
-  const managerOf = new Map<string, string | null>();
-  if (groupBy === 'lab') {
-    for (const g of groups) {
-      const members = agents.filter((a) => a.groupId === g.id);
-      if (!members.length) continue;
-      const gid = 'g:' + g.id;
-      const cat = (groupIds.size % 6) + 1;
-      const mgr = g.managerAgentId ? agents.find((a) => a.id === g.managerAgentId)?.role ?? null : null;
-      items.push({ kind: 'group', id: gid, name: g.name, groupKind: g.kind, members: members.length, bay: groupIds.size, cat, manager: mgr, collapsed: collapsed.has(gid), shared: [...ubiquitous].map(toolLabel) });
-      groupIds.add(g.id); catOf.set(gid, cat); managerOf.set(gid, g.managerAgentId ?? null);
-    }
-  } else if (groupBy === 'role') {
+  if (groupBy === 'role') {
     const roles = [...new Set(agents.filter((a) => a.kind === 'SUB').map((a) => a.role))];
     for (const r of roles) {
       const n = agents.filter((a) => a.role === r).length;
       if (n < 2) continue;
       const gid = 'g:role:' + r;
       const cat = (groupIds.size % 6) + 1;
-      items.push({ kind: 'group', id: gid, name: r, groupKind: 'ROLE', members: n, bay: groupIds.size, cat, manager: null, collapsed: collapsed.has(gid), shared: [] });
+      items.push({ kind: 'group', id: gid, name: r, members: n, bay: groupIds.size, cat, collapsed: collapsed.has(gid) });
       groupIds.add('role:' + r); catOf.set(gid, cat);
     }
   }
   const groupOf = (a: CanvasAgent) => {
-    if (groupBy === 'lab' && a.groupId && groupIds.has(a.groupId)) return 'g:' + a.groupId;
     if (groupBy === 'role' && a.kind === 'SUB' && groupIds.has('role:' + a.role)) return 'g:role:' + a.role;
     return null;
   };
   const agentGroup = new Map<string, string | null>();
   for (const a of agents) agentGroup.set(a.id, groupOf(a));
-  /** Drawn node for an id: members of a collapsed lab fold into the lab region. */
+  /** Drawn node for an id: members of a collapsed role group fold into the group region. */
   const visible = (id: string): string | null => {
     const g = agentGroup.get(id);
     return g && collapsed.has(g) ? g : id;
@@ -145,7 +128,7 @@ export function buildModel(input: ModelInput, groupBy: GroupBy, layers: Set<Laye
     if (group && collapsed.has(group)) continue;
     const g = genome(a.id);
     const trig = (g?.trigger.kind ?? (a as CanvasAgent & { trigger?: Trigger }).trigger ?? 'ON_DEMAND') as Trigger;
-    const tools = (toolsOf.get(a.id) ?? []).filter((t) => !ubiquitous.has(t)).map(toolLabel);
+    const tools = (toolsOf.get(a.id) ?? []).map(toolLabel);
     items.push({
       kind: 'agent', id: a.id, agent: a, group, cat: group ? catOf.get(group) ?? 0 : 0, trigger: trig, tools, placeholder,
       ...(a.id === master.id ? { council: seats, goal: input.goal } : {}),
@@ -166,12 +149,7 @@ export function buildModel(input: ModelInput, groupBy: GroupBy, layers: Set<Laye
     links.push({ ...l, id, source: s, target: t });
   };
   const agentIds = new Set(agents.map((a) => a.id));
-  // hierarchy: a parent outside the lab links once to the lab region; inside the lab it links to the member
-  const hier = (p: string, c: string) => {
-    const g = agentGroup.get(c);
-    if (g && agentGroup.get(p) !== g && groupBy === 'lab') add({ id: `h:${p}>${g}`, kind: 'hierarchy', source: p, target: g }, [p + '>' + c]);
-    else add({ id: `h:${p}>${c}`, kind: 'hierarchy', source: p, target: c });
-  };
+  const hier = (p: string, c: string) => add({ id: `h:${p}>${c}`, kind: 'hierarchy', source: p, target: c });
   for (const e of input.topology.edges) {
     for (const f of e.from) for (const t of e.to) {
       if (!agentIds.has(f) && !agentIds.has(t)) continue;
@@ -180,19 +158,17 @@ export function buildModel(input: ModelInput, groupBy: GroupBy, layers: Set<Laye
     }
   }
   for (const a of agents) if (a.parentAgentId && agentIds.has(a.parentAgentId)) hier(a.parentAgentId, a.id);
-  // a lab manager inside the lab replaces the master → lab link with master → manager
-  for (const [gid, mgr] of managerOf) if (mgr && agentIds.has(mgr)) seen.delete(`h:${master.id}>${gid}`);
   for (let i = links.length - 1; i >= 0; i--) if (links[i].kind === 'hierarchy' && !seen.has(links[i].id)) links.splice(i, 1);
 
   // resources (topology + devices + lab tools + usage-derived AI endpoints, dedup by id)
   if (layers.has('resources')) {
-    const res = new Map<string, CanvasResource & { stats?: Stats }>();
+    const res = new Map<string, CanvasResource>();
     // Backend canvas resources name devices `device:<id>`; the device list uses the bare id. Key both by the bare id.
     const key = (r: CanvasResource) => (r.type === 'DEVICE' && r.id.startsWith('device:') ? r.id.slice('device:'.length) : r.id);
     for (const r of input.topology.resources) res.set(key(r), { ...r, id: key(r) });
-    for (const d of input.devices as (DeviceInfo & { stats?: Stats })[]) {
+    for (const d of input.devices) {
       const prev = res.get(d.id);
-      res.set(d.id, { ...prev, id: d.id, type: 'DEVICE', name: d.name, iconId: d.iconId ?? prev?.iconId, deviceKind: String(d.kind), status: d.status, description: d.driver, stats: { ...prev?.stats, ...d.stats } });
+      res.set(d.id, { ...prev, id: d.id, type: 'DEVICE', name: d.name, iconId: d.iconId ?? prev?.iconId, deviceKind: String(d.kind), status: d.status, description: d.driver });
     }
     for (const t of input.labTools) if (!res.has(t.id)) res.set(t.id, { id: t.id, type: 'LAB_TOOL', name: t.name, iconId: t.iconId, description: t.description });
     const models = input.usage?.byModel ?? [];
@@ -200,13 +176,13 @@ export function buildModel(input: ModelInput, groupBy: GroupBy, layers: Set<Laye
     const llm = models.filter((m) => !/^decision/i.test(m.key));
     if (llm.length && !hasService(/claude|model/i)) res.set('ext:models', { id: 'ext:models', type: 'SERVICE', name: translate('canvas.res.models'), description: translate(llm.length === 1 ? 'canvas.res.modelsDesc.one' : 'canvas.res.modelsDesc.other', { n: llm.length }), iconId: 'link', status: 'ok' });
     if (models.some((m) => /^decision/i.test(m.key)) && !hasService(/decision/i)) res.set('ext:decision', { id: 'ext:decision', type: 'SERVICE', name: translate('canvas.res.decision'), description: translate('canvas.res.decisionDesc'), iconId: 'decisions', status: 'ok' });
-    for (const r of res.values()) items.push({ kind: 'resource', id: r.id, res: r, cls: classOf(r), stats: r.stats ?? {} });
+    for (const r of res.values()) items.push({ kind: 'resource', id: r.id, res: r, cls: classOf(r) });
     const perms: CanvasPermission[] = input.topology.permissions.map((p) => ({ ...p }));
     for (const d of input.devices) for (const a of d.grantedAgentIds) perms.push({ agentId: a, resourceId: d.id, access: 'USE' });
     for (const p of perms) if (p.resourceId.startsWith('device:')) p.resourceId = p.resourceId.slice('device:'.length);
     const used = new Set<string>();
     const live = perms.filter((p) => agentIds.has(p.agentId) && res.has(p.resourceId));
-    // two or more members of one lab using the same resource link once from the lab region
+    // two or more members of one role group using the same resource link once from the group region
     const labUsers = new Map<string, string[]>();
     for (const p of live) { const g = agentGroup.get(p.agentId); if (g) { const k = g + '|' + p.resourceId; labUsers.set(k, [...(labUsers.get(k) ?? []), p.agentId]); } }
     for (const p of live) {

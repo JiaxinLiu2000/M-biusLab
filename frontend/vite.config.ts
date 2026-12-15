@@ -9,7 +9,6 @@ import type { Socket } from 'node:net';
 const mobiusHome = path.resolve(import.meta.dirname, process.env.MOBIUS_HOME ?? '../runtime');
 const stagingRoot = path.join(mobiusHome, 'uiext', 'staging');
 const ID = /^[A-Za-z0-9_-]{1,80}$/;
-const VIRTUAL = 'virtual:mobius-preview/';
 
 /** Locates the single staged extension folder of a proposal, or null. */
 function findStaged(proposalId: string): { dir: string; extensionId: string; slot: string } | null {
@@ -35,11 +34,6 @@ function mobiusPreview(): Plugin {
   return {
     name: 'mobius-preview',
     config: () => ({ server: { fs: { allow: [import.meta.dirname, mobiusHome] } } }),
-    resolveId(id) {
-      if (!id.startsWith(VIRTUAL)) return null;
-      const hit = findStaged(id.slice(VIRTUAL.length));
-      return hit ? path.join(hit.dir, 'index.tsx') : null;
-    },
     configureServer(server) {
       // Clients like Java's default HttpClient send "Upgrade: h2c"; Node routes those to the upgrade listeners (Vite's
       // HMR socket ignores them), so the request would hang. Serve them as ordinary HTTP/1.1 requests instead.

@@ -4,10 +4,10 @@ import { useMobius } from '../../core/data';
 import { Badge, Button, EmptyState, Glyph, Panel, StatusDot, SvgIcon, Tabs } from '../../core/ui';
 import type { AgentDetail, NodeGene } from '../../core/data/types';
 import { useT } from '../../core/i18n';
-import { FinalCard, LineageTree, Pareto, ScoreLadder, TeamLane } from './Evolution';
+import { LineageTree, Pareto, ScoreLadder, TeamLane } from './Evolution';
 import { Compare, Council, MemoryView, NodeDetail, PermissionsView } from './Views';
 import { KindGlyph, Workflow } from './Workflow';
-import { TABS, agentPath, enumLabel, fmtScore, parseAgentRoute, totalScore, useAgentGenomes, useBindings, useFlow, useLineages, type AgentTab } from './model';
+import { TABS, agentPath, enumLabel, fmtScore, parseAgentRoute, totalScore, useAgentGenomes, useBindings, useFlow, useLineages } from './model';
 
 /** Aggregate stats of an agent from its node stats and usage row. */
 function useAgentStats(detail: AgentDetail | undefined) {
@@ -81,7 +81,7 @@ export function Inspector() {
       <AgentHeader detail={detail} />
       <div className="ag-actions">
         {TABS.filter((tb) => !tb.masterOnly || master).map((tb) => (
-          <Button key={tb.id} data-demo-id={`agent-open-${tb.id}`} onClick={() => openRoute(agentPath(id, tb.id))}>{t(tb.labelKey)}</Button>
+          <Button key={tb.id} onClick={() => openRoute(agentPath(id, tb.id))}>{t(tb.labelKey)}</Button>
         ))}
       </div>
       {gene && !onWorkspace && <NodeDetail agentId={id} gene={gene} genomes={genomes} series={flow.series.get(gene.geneId) ?? []} onClose={() => setUi({ selectedNodeId: null })} />}
@@ -139,7 +139,7 @@ export function AgentWorkspace() {
         <AgentHeader detail={detail} />
         <div role="tablist" aria-label={t('agent.workspace.views')} className="ui-tabs ag-tabs">
           {tabs.map((tb) => (
-            <button key={tb.id} type="button" role="tab" aria-selected={tb.id === tab} data-demo-id={`agent-tab-${tb.id}`}
+            <button key={tb.id} type="button" role="tab" aria-selected={tb.id === tab}
               className={`ui-tab ${tb.id === tab ? 'is-active' : ''}`} onClick={() => openRoute(agentPath(id, tb.id))}>{t(tb.labelKey)}</button>
           ))}
         </div>
@@ -192,16 +192,12 @@ function AgentEvolution({ agentId, currentId }: { agentId: string; currentId?: s
   );
 }
 
-/** `/evolution`: all lineages of the project with objective filter, trees, ladders and the held-out card. */
+/** `/evolution`: all lineages of the project with objective filter, trees and ladders. */
 export function EvolutionPage() {
   const lineages = useLineages();
   const t = useT();
-  const finals = useMobius((s) => s.evolution.final) ?? [];
   const agents = useMobius((s) => s.agents);
   const noise = useNoise();
-  const runs = useMobius((s) => s.evolution.runs);
-  const loadEvolution = useMobius((s) => s.loadEvolution);
-  useEffect(() => { new Set(Object.values(runs).map((r) => r.goalId)).forEach((g) => void loadEvolution(g)); }, [runs, loadEvolution]);
   const [filter, setFilter] = useState<string>('all');
   const [hideRolled, setHideRolled] = useState(false);
   const setUi = useMobius((s) => s.setUi);
@@ -217,7 +213,6 @@ export function EvolutionPage() {
         <Tabs label={t('agent.page.filter')} tabs={[{ id: 'all', label: t('agent.page.all') }, ...objectives.map((o) => ({ id: o, label: o }))]} value={filter} onChange={setFilter} />
         <label className="ag-check"><input type="checkbox" checked={hideRolled} onChange={(e) => setHideRolled(e.target.checked)} /> {t('agent.page.hideRolled')}</label>
       </header>
-      {finals.map((f) => <FinalCard key={f.goalId + f.agentId} f={f} />)}
       {shown.map((l, li) => {
         const agent = agents.find((a) => a.id === l.agentId);
         const best = Math.max(...l.nodes.map((n) => totalScore(n) ?? 0));

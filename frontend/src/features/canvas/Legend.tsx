@@ -40,7 +40,7 @@ const EDGES: [string, boolean][] = [
 export function Legend({ onClose }: { onClose: () => void }) {
   const t = useT();
   return (
-    <figure className="cv-lg sl-figure" aria-label={t('canvas.legend.label')} data-demo-id="canvas-legend" onKeyDown={(e) => e.key === 'Escape' && onClose()}>
+    <figure className="cv-lg sl-figure" aria-label={t('canvas.legend.label')} onKeyDown={(e) => e.key === 'Escape' && onClose()}>
       <span className="cv-lg__title">
         <span>{t('canvas.legend.title')}</span>
         <button type="button" className="cv-lg__close" aria-label={t('canvas.legend.collapse')} onClick={onClose}>

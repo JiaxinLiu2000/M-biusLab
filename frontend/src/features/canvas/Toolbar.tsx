@@ -23,11 +23,11 @@ function TbIcon({ name }: { name: string }) {
   );
 }
 
-/** One square toolbar button with a stable demo id. */
-function TbButton({ action, label, icon, active, onClick, children }: { action: string; label: string; icon?: string; active?: boolean; onClick: () => void; children?: ReactNode }) {
+/** One square toolbar button. */
+function TbButton({ label, icon, active, onClick, children }: { label: string; icon?: string; active?: boolean; onClick: () => void; children?: ReactNode }) {
   return (
     <button type="button" className={`cv-tb__btn ${active ? 'is-on' : ''} ${children ? 'cv-tb__btn--text' : ''}`} aria-label={label} title={label}
-      aria-pressed={active} data-demo-id={`canvas-toolbar-${action}`} onClick={onClick}>
+      aria-pressed={active} onClick={onClick}>
       {icon && <TbIcon name={icon} />}
       {children}
     </button>
@@ -49,27 +49,27 @@ export const Toolbar = forwardRef<HTMLInputElement, ToolbarProps>(function Toolb
     <div className="cv-tb" role="toolbar" aria-label={t('canvas.toolbar.label')}>
       <div className="cv-tb__grp">
         <span className="cv-tb__cap sl-kicker">{t('canvas.toolbar.view')}</span>
-        <TbButton action="fit" label={t('canvas.toolbar.fit')} icon="fit" onClick={p.onFit} />
-        <TbButton action="zoom-in" label={t('canvas.toolbar.zoomIn')} icon="zoomIn" onClick={p.onZoomIn} />
-        <TbButton action="zoom-out" label={t('canvas.toolbar.zoomOut')} icon="zoomOut" onClick={p.onZoomOut} />
+        <TbButton label={t('canvas.toolbar.fit')} icon="fit" onClick={p.onFit} />
+        <TbButton label={t('canvas.toolbar.zoomIn')} icon="zoomIn" onClick={p.onZoomIn} />
+        <TbButton label={t('canvas.toolbar.zoomOut')} icon="zoomOut" onClick={p.onZoomOut} />
       </div>
       <div className="cv-tb__grp cv-tb__seg" aria-label={t('canvas.toolbar.layers')}>
         <span className="cv-tb__cap sl-kicker">{t('canvas.toolbar.layers')}</span>
         {LAYERS.map((l, i) => (
-          <TbButton key={l.id} action={`layer-${l.id}`} label={t('canvas.toolbar.layerTitle', { label: t(`canvas.layer.${l.id}`), n: i + 1 })} active={p.layers.has(l.id)} onClick={() => p.onToggleLayer(l.id)}>
+          <TbButton key={l.id} label={t('canvas.toolbar.layerTitle', { label: t(`canvas.layer.${l.id}`), n: i + 1 })} active={p.layers.has(l.id)} onClick={() => p.onToggleLayer(l.id)}>
             <span>{t(`canvas.layer.${l.id}`)}</span>
           </TbButton>
         ))}
       </div>
-      <div className="cv-tb__grp cv-tb__seg" role="radiogroup" aria-label={t('canvas.toolbar.groupBy')} data-demo-id="canvas-toolbar-group-by">
+      <div className="cv-tb__grp cv-tb__seg" role="radiogroup" aria-label={t('canvas.toolbar.groupBy')}>
         <span className="cv-tb__cap sl-kicker">{t('canvas.toolbar.group')}</span>
-        {(['lab', 'role', 'none'] as GroupBy[]).map((g) => (
+        {(['role', 'none'] as GroupBy[]).map((g) => (
           <button key={g} type="button" role="radio" aria-checked={p.groupBy === g} className={`cv-tb__btn cv-tb__btn--text ${p.groupBy === g ? 'is-on' : ''}`}
-            data-demo-id={`canvas-toolbar-group-${g}`} onClick={() => p.onGroupBy(g)}>{t(`canvas.toolbar.group.${g}`)}</button>
+ onClick={() => p.onGroupBy(g)}>{t(`canvas.toolbar.group.${g}`)}</button>
         ))}
       </div>
       <div className="cv-tb__grp">
-        <label className="cv-tb__search" data-demo-id="canvas-toolbar-search">
+        <label className="cv-tb__search">
           <Glyph name="search" size={14} />
           <input ref={searchRef} value={p.query} placeholder={t('canvas.toolbar.findPlaceholder')} aria-label={t('canvas.toolbar.findLabel')}
             onChange={(e) => p.onQuery(e.target.value)}
@@ -79,9 +79,9 @@ export const Toolbar = forwardRef<HTMLInputElement, ToolbarProps>(function Toolb
       </div>
       <div className="cv-tb__grp">
         <span className="cv-tb__cap sl-kicker">{t('canvas.toolbar.run')}</span>
-        <TbButton action="play" label={t(p.playing ? 'canvas.toolbar.pause' : 'canvas.toolbar.play')} icon={p.playing ? 'pause' : 'play'} active={p.playing} onClick={p.onPlay} />
-        <TbButton action="minimap" label={t('canvas.toolbar.minimap')} icon="minimap" active={p.minimap} onClick={p.onMinimap} />
-        <TbButton action="legend" label={t('canvas.toolbar.legend')} icon="legend" active={p.legend} onClick={p.onLegend} />
+        <TbButton label={t(p.playing ? 'canvas.toolbar.pause' : 'canvas.toolbar.play')} icon={p.playing ? 'pause' : 'play'} active={p.playing} onClick={p.onPlay} />
+        <TbButton label={t('canvas.toolbar.minimap')} icon="minimap" active={p.minimap} onClick={p.onMinimap} />
+        <TbButton label={t('canvas.toolbar.legend')} icon="legend" active={p.legend} onClick={p.onLegend} />
       </div>
     </div>
   );

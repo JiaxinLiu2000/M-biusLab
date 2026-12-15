@@ -79,7 +79,7 @@ export function TasksPanel() {
         <div className="cv-progress__track"><div className="cv-progress__fill" style={{ transform: `scaleX(${Math.min(1, pct)})` }} /></div>
       </div>
       {changes.length > 0 && (
-        <div className="cv-away" role="status" data-demo-id="tasks-since-away">
+        <div className="cv-away" role="status">
           <span>{t('conversation.tasks.away', { changes: Object.entries(counts).map(([op, n]) => `${n} ${enumLabel('conversation.op', op)}`).join(t('conversation.list.sep')) })}</span>
           <span className="cv-away__btns"><Button variant="ghost" onClick={scrollToChanges}>{t('conversation.tasks.show')}</Button><Button variant="ghost" onClick={markSeen}>{t('conversation.tasks.markSeen')}</Button></span>
         </div>
@@ -89,7 +89,7 @@ export function TasksPanel() {
           const kind = styleOf(tk);
           const repl = tk.replacedBy ? byId[tk.replacedBy] : undefined;
           return (
-            <li key={tk.id} data-demo-id={`task-${tk.id}`} data-style={kind} className={`cv-task cv-task--${kind} ${changed.has(tk.id) ? 'is-changed' : ''}`}
+            <li key={tk.id} data-style={kind} className={`cv-task cv-task--${kind} ${changed.has(tk.id) ? 'is-changed' : ''}`}
               style={kind === 'new' ? { animationDelay: `${Math.min(i, 8) * 50}ms` } : undefined}>
               <span className="cv-task__mark"><Mark kind={kind} /></span>
               <span className="cv-task__body">

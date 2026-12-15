@@ -8,9 +8,9 @@ The safety officer reviews a screenshot of a proposed extension before it is app
 - Staged files: `${mobius.home}/uiext/staging/<proposalId>/<extensionId>/` (same layout as `src/extensions/<extensionId>/`;
   `mobius.home` defaults to `./runtime` (env `MOBIUS_HOME`); pass the same value to Vite). `<extensionId>` is the only sub-folder except
   the backend's `screenshot.png` next to it.
-- Implementation (frontend phase): a Vite plugin that adds the staging root to `server.fs.allow`, resolves the virtual module
-  `virtual:mobius-preview/<proposalId>` to `<staging>/<proposalId>/<extensionId>/index.tsx` plus its `manifest.json`, and answers
-  `/__preview__/<proposalId>` with an `index.html` whose entry mounts `<PreviewShell slot={manifest.slot}>` around that component.
+- Implementation (frontend phase): a Vite plugin (`vite.config.ts`) that adds the staging root to `server.fs.allow` and answers
+  `/__preview__/<proposalId>` with an HTML page that imports `<staging>/<proposalId>/<extensionId>/index.tsx` through `/@fs/` and
+  mounts it with `mountPreview` (`src/core/preview/mountPreview.tsx`) in the slot named by its `manifest.json`.
   Unknown proposal ids answer HTTP 404 (the backend then records `SCREENSHOT_FAILED`).
 - The page must finish rendering without user interaction (the screenshot is taken once the page has loaded,
   `--window-size=1280,800`). `/api/**` requests are proxied to the backend like in the normal app.

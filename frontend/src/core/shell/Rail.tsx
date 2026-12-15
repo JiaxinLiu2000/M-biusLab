@@ -30,7 +30,7 @@ export function Rail() {
           <li key={p.id}>
             <Tooltip text={t(p.title)}>
               <button type="button" style={toneStyle(p.icon)} className={`has-tone shell-rail__item ${open.includes(p.id) ? 'is-active' : ''}`} aria-pressed={open.includes(p.id)}
-                aria-label={t('shell.panel.toggle', { title: t(p.title) })} onClick={() => s().togglePanel(p.id)} data-demo-id={'rail-' + p.id}>
+                aria-label={t('shell.panel.toggle', { title: t(p.title) })} onClick={() => s().togglePanel(p.id)}>
                 <Glyph name={p.icon} />
               </button>
             </Tooltip>

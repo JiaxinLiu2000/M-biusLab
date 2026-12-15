@@ -14,7 +14,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -286,10 +285,5 @@ public class MockLabWorld {
     /** Currently displayed stimulus. */
     public synchronized Stimulus stimulus() {
         return stimulus;
-    }
-
-    /** Immutable view of the demo dataset ids. */
-    public List<String> datasetIds() {
-        return Collections.unmodifiableList(new ArrayList<>(new TreeMap<>(datasetSequences).keySet()));
     }
 }

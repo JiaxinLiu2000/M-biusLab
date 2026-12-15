@@ -108,7 +108,6 @@
 .ins-device__grants { margin: 0; font-size: var(--fs-12); color: var(--ink-2); }
 .ins-axis { font-family: var(--font-mono); font-size: 7px; fill: var(--muted); }
 .ins-axis-line { stroke: var(--ink-2); stroke-width: 0.6; }
-.ins-trace { stroke-dasharray: 400; animation: ins-draw 1.2s var(--ease-out) both; }
 .ins-readout { width: 100%; height: 110px; color: var(--ink); padding: 4px 0; }
 .ins-well { fill: none; stroke: var(--line-strong); stroke-width: 0.8; }
 .ins-well.is-done { fill: var(--ink); stroke: var(--ink); fill-opacity: 0.7; }
@@ -125,7 +124,6 @@
 .ins-code--tall { min-height: 220px; }
 .ins-row { display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; font-size: var(--fs-12); }
 @keyframes ins-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
-@keyframes ins-draw { from { stroke-dashoffset: 400; } to { stroke-dashoffset: 0; } }
 
 /* workspace */
 .ins-crumbs { font-size: var(--fs-12); color: var(--muted); }
@@ -162,7 +160,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ins-card, .ins-device, .ins-hud, .ins-graph2d__node > * { animation: none; }
-  .ins-trace { animation: none; stroke-dasharray: none; }
   .ins-device__icon.is-busy { animation: none; }
 }
 

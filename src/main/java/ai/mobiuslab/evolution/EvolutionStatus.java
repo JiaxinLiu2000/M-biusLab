@@ -12,10 +12,4 @@ public record EvolutionStatus(String runId, String goalId, String projectId, Str
         return new EvolutionStatus(runId, goalId, projectId, agentId, objectiveId, lineageId, s, gen, baselineGenomeId,
                 config, msg, createdAt, Instant.now());
     }
-
-    /** Returns a copy with the baseline genome set. */
-    public EvolutionStatus withBaseline(String genomeId) {
-        return new EvolutionStatus(runId, goalId, projectId, agentId, objectiveId, lineageId, status, generation,
-                genomeId, config, message, createdAt, Instant.now());
-    }
 }

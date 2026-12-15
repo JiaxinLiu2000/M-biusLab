@@ -101,7 +101,7 @@ export function Graph3D({ data, onNode }: { data: FGData; onNode: (n: FGNode) =>
   }, [pal]);
   const now = Date.now();
   return (
-    <div ref={ref} className="ins-graph__canvas" data-demo-id="knowledge-graph-3d">
+    <div ref={ref} className="ins-graph__canvas">
       <Suspense fallback={<Spinner label={t('insights.graph.loading')} />}>
         <ForceGraph3D
           graphData={data as never}
@@ -153,7 +153,7 @@ export function Graph2D({ data, onNode }: { data: FGData; onNode: (n: FGNode) =>
           const p = pos.get(n.id)!;
           return (
             <g key={n.id} transform={`translate(${p[0]},${p[1]})`} style={{ ['--k' as string]: `var(${kindToken(kindOf(n.data))})` }} className={`ins-graph2d__node is-${scopeOf(n.data)} ${n.data.invalidated ? 'is-ghost' : ''}`}
-              onClick={() => onNode(n)} tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && onNode(n)} data-demo-id={'knowledge-node-' + n.id}>
+              onClick={() => onNode(n)} tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && onNode(n)}>
               {kindOf(n.data) === 'PLATFORM_DOC' ? <rect x={-5} y={-5} width={10} height={10} /> : kindOf(n.data) === 'SKILL' ? <path d="M0 -7 L7 0 L0 7 L-7 0Z" /> : kindOf(n.data) === 'LESSON' ? <path d="M0 -7 L6 5 L-6 5Z" /> : <circle r={5} />}
               <title>{n.data.title}</title>
             </g>

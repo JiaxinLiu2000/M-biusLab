@@ -11,6 +11,5 @@ export * from './LongPressButton';
 export * from './CautionTape';
 export * from './SvgIcon';
 export * from './icons';
-export * from './Academic';
 export * from './DesignPicker';
 export * from './tone';

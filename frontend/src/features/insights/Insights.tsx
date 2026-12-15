@@ -16,20 +16,20 @@ function UsageCard() {
   const [by, setBy] = useState('byModel');
   const llm = useMemo(() => events.filter((e) => e.type === 'LLM_CALL'), [events]);
   const spark = useMemo(() => bucketize(llm, (e) => e.ts, () => 1, 20, 15_000), [llm]);
-  if (!usage) return <Card title="insights.usage.title" demoId="insights-usage" span={2}><EmptyState text={t('insights.usage.empty')} /></Card>;
+  if (!usage) return <Card title="insights.usage.title" span={2}><EmptyState text={t('insights.usage.empty')} /></Card>;
   const budget = usage.budgetUsd || 50;
   const ratio = usage.costUsd / budget;
   const tone = ratio >= 1 ? 'alert' : usage.budgetWarning || ratio >= WARN_AT ? 'warn' : undefined;
   const totalIn = usage.promptTokens + usage.cachedTokens;
   const rows: UsageRow[] = (usage[by as 'byModel'] ?? []).slice().sort((a, b) => b.costUsd - a.costUsd);
   return (
-    <Card title="insights.usage.title" demoId="insights-usage" span={2} note={t('insights.usage.note', { time: new Date(usage.since).toLocaleTimeString([], { hour12: false }) })}>
+    <Card title="insights.usage.title" span={2} note={t('insights.usage.note', { time: new Date(usage.since).toLocaleTimeString([], { hour12: false }) })}>
       <div className="ins-stats">
         <Stat label={t('insights.usage.tokensIn')} value={fmtNum(usage.promptTokens)} />
         <Stat label={t('insights.usage.cached')} value={fmtNum(usage.cachedTokens)} sub={t('insights.usage.cacheHitPct', { pct: fmtPct(totalIn ? usage.cachedTokens / totalIn : 0) })} />
         <Stat label={t('insights.usage.tokensOut')} value={fmtNum(usage.completionTokens)} />
         <Stat label={t('insights.usage.calls')} value={fmtNum(usage.calls)} sub={<Sparkline values={spark} width={72} height={18} label={t('insights.usage.callsPer15')} />} />
-        <div className="ins-budget" data-demo-id="insights-budget">
+        <div className="ins-budget">
           <Stat label={t('insights.usage.cost')} tone={tone} value={fmtUsd(usage.costUsd)} sub={t('insights.usage.ofBudget', { amount: fmtUsd(budget) })} />
           <Meter value={ratio} warnAt={WARN_AT} tone={tone} />
           {tone && <span className={'ins-budget__msg ins-tone-' + tone}>{tone === 'alert' ? t('insights.usage.exhausted') : t('insights.usage.above', { pct: fmtPct(WARN_AT) })}</span>}
@@ -61,7 +61,7 @@ function EndpointsCard() {
   const usage = useMobius((s) => s.usage);
   const rows = usage?.byModel ?? [];
   return (
-    <Card title="insights.endpoints.title" demoId="insights-endpoints" note={t('insights.endpoints.note')}>
+    <Card title="insights.endpoints.title" note={t('insights.endpoints.note')}>
       <Table<UsageRow> rows={rows} rowKey={(r) => r.key} empty={t('insights.endpoints.empty')} columns={[
         { key: 'm', label: t('insights.endpoints.endpoint'), render: (r) => <Tooltip text={r.key}><span className="mono ins-ellipsis ins-endpoint">{r.key.split('/').pop()}</span></Tooltip> },
         { key: 'cpm', label: t('insights.endpoints.rate'), align: 'right', mono: true, render: (r) => r.callsLastMinute },
@@ -90,7 +90,7 @@ function ToolsCard() {
     return live;
   }, [events, labTools]);
   return (
-    <Card title="insights.tools.title" demoId="insights-tools" note={t('insights.tools.note')}>
+    <Card title="insights.tools.title" note={t('insights.tools.note')}>
       {items.length ? <BarList items={items.slice(0, 8)} format={(v) => t('insights.tools.calls', { n: v })} /> : <EmptyState text={t('insights.tools.empty')} />}
     </Card>
   );
@@ -124,7 +124,7 @@ function NetworkCard() {
   const rows = useMemo(() => networkFromEvents(events), [events]);
   const denied = rows.filter((r) => r.decision !== 'ALLOW').length;
   return (
-    <Card title="insights.network.title" demoId="insights-network" note={rows.length ? t('insights.network.noteCount', { n: rows.length, denied }) : t('insights.network.note')}>
+    <Card title="insights.network.title" note={rows.length ? t('insights.network.noteCount', { n: rows.length, denied }) : t('insights.network.note')}>
       <Table<NetRow> rows={rows} rowKey={(r) => r.domain + r.decision} empty={t('insights.network.empty')} columns={[
         { key: 'd', label: t('insights.network.domain'), render: (r) => <span className="mono">{r.domain}</span> },
         { key: 'a', label: t('insights.col.agent'), render: (r) => r.agent },
@@ -176,7 +176,7 @@ function AgentsCard() {
     }).sort((x, y) => Number(y.watch) - Number(x.watch));
   }, [agents, details, genomes, events, trees]);
   return (
-    <Card title="insights.agents.title" demoId="insights-agents" span={2} note={t('insights.agents.note', { n: rows.length, running: rows.filter((r) => r.status === 'RUNNING').length })}>
+    <Card title="insights.agents.title" span={2} note={t('insights.agents.note', { n: rows.length, running: rows.filter((r) => r.status === 'RUNNING').length })}>
       <Table<AgentRow> rows={rows} rowKey={(r) => r.id} onRow={(r) => selectAgent(r.id)} empty={t('insights.agents.empty')} columns={[
         { key: 's', label: '', render: (r) => <StatusDot status={r.status === 'RUNNING' ? 'running' : r.status === 'FAILED' ? 'failed' : 'idle'} label={enumLabel(r.status)} /> },
         { key: 'r', label: t('insights.agents.role'), render: (r) => <span className={r.watch ? 'ins-watch' : ''}>{r.role}{r.watch && <Badge>{t('insights.agents.watch')}</Badge>}</span> },
@@ -207,7 +207,7 @@ function FlowCard() {
     return [...m].map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value).slice(0, 8);
   }, [events, agents]);
   return (
-    <Card title="insights.flow.title" demoId="insights-flow" note={t('insights.flow.note')}>
+    <Card title="insights.flow.title" note={t('insights.flow.note')}>
       {items.length ? <BarList items={items} format={fmtBytes} /> : <EmptyState text={t('insights.flow.empty')} />}
     </Card>
   );
@@ -230,7 +230,7 @@ function SafetyCard() {
   }, [verdicts]);
   const tot = byKind.reduce((a, [, r]) => ({ ALLOW: a.ALLOW + r.ALLOW, DENY: a.DENY + r.DENY, ESCALATE: a.ESCALATE + r.ESCALATE }), { ALLOW: 0, DENY: 0, ESCALATE: 0 });
   return (
-    <Card title="insights.safety.title" demoId="insights-safety" note={t('insights.safety.note') + (incidents.length ? t('insights.safety.noteIncidents', { n: incidents.length }) : '')}>
+    <Card title="insights.safety.title" note={t('insights.safety.note') + (incidents.length ? t('insights.safety.noteIncidents', { n: incidents.length }) : '')}>
       {byKind.length ? <>
         <div className="ins-stats">
           <Stat label={t('insights.safety.allowed')} value={tot.ALLOW} />
@@ -264,13 +264,12 @@ function EvolutionCard() {
   const evo = useMobius((s) => s.evolution);
   const kept = evo.decisions.filter((d) => d.decision === 'KEEP');
   const rolled = evo.decisions.length - kept.length;
-  const runs = Object.values(evo.runs);
   const best = kept.at(-1);
   return (
-    <Card title="insights.evolution.title" demoId="insights-evolution" note={t('insights.evolution.note')}>
-      {evo.decisions.length || runs.length ? <>
+    <Card title="insights.evolution.title" note={t('insights.evolution.note')}>
+      {evo.decisions.length ? <>
         <div className="ins-stats">
-          <Stat label={t('insights.evolution.runs')} value={runs.length || Object.keys(evo.trees).length} sub={t('insights.evolution.running', { n: runs.filter((r) => r.status === 'RUNNING').length })} />
+          <Stat label={t('insights.evolution.runs')} value={Object.keys(evo.trees).length} />
           <Stat label={t('insights.evolution.kept')} value={kept.length} tone={kept.length ? 'ok' : undefined} />
           <Stat label={t('insights.evolution.rolledBack')} value={rolled} />
         </div>
@@ -297,7 +296,7 @@ export function InsightsPage() {
     { label: t('insights.kpi.notes'), value: fmtNum(notes.length), tint: 'var(--flow)', sub: t('insights.kpi.retracted', { n: notes.filter((n) => n.invalidated).length }) },
   ]} />;
   return (
-    <Page kpis={kpis} title="insights.page.title" demoId="insights-page" summary={usage ? t('insights.page.summary', { spent: fmtUsd(usage.costUsd), budget: fmtUsd(usage.budgetUsd || 50), calls: fmtNum(usage.calls), agents }) : t('insights.page.summaryEmpty')}>
+    <Page kpis={kpis} title="insights.page.title" summary={usage ? t('insights.page.summary', { spent: fmtUsd(usage.costUsd), budget: fmtUsd(usage.budgetUsd || 50), calls: fmtNum(usage.calls), agents }) : t('insights.page.summaryEmpty')}>
       <UsageCard />
       <EndpointsCard />
       <AgentsCard />

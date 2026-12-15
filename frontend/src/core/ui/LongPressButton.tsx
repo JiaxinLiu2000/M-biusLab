@@ -2,9 +2,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useT } from '../i18n';
 
-/** Hold-to-confirm control (mouse, touch, Space/Enter). Exposes data-demo-id for scripted presses. */
-export function LongPressButton({ holdMs = 1200, onConfirm, children, label, demoId }: {
-  holdMs?: number; onConfirm: (holdMillis: number) => void; children: ReactNode; label: string; demoId?: string;
+/** Hold-to-confirm control (mouse, touch, Space/Enter). */
+export function LongPressButton({ holdMs = 1200, onConfirm, children, label }: {
+  holdMs?: number; onConfirm: (holdMillis: number) => void; children: ReactNode; label: string;
 }) {
   const t = useT();
   const [p, setP] = useState(0);
@@ -36,7 +36,7 @@ export function LongPressButton({ holdMs = 1200, onConfirm, children, label, dem
   useEffect(() => () => cancelAnimationFrame(raf.current), []);
   const C = 2 * Math.PI * 10;
   return (
-    <button type="button" className="ui-hold" aria-label={t('common.holdToConfirm', { label })} data-demo-id={demoId}
+    <button type="button" className="ui-hold" aria-label={t('common.holdToConfirm', { label })}
       onPointerDown={down} onPointerUp={up} onPointerLeave={up}
       onKeyDown={(e) => (e.key === ' ' || e.key === 'Enter') && !e.repeat && down()} onKeyUp={up}>
       <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">

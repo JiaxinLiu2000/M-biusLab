@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'react';
 import { useMobius } from '../../core/data/store';
 import { api } from '../../core/data/http';
-import type { ClusterNode, ConnectedClient, DeviceCommand, DeviceGrant, DeviceInfo } from '../../core/data/types';
+import type { ClusterNode, ConnectedClient, DeviceCommand, DeviceInfo } from '../../core/data/types';
 import { Badge, Button, EmptyState, SvgIcon, StatusDot, Table } from '../../core/ui';
 import { Card, Page, enumLabel, fmtAge, useApi, useNow } from './shared';
 import { useT } from '../../core/i18n';
@@ -57,7 +57,7 @@ function DeviceTile({ d, i }: { d: DeviceInfo; i: number }) {
   const online = /online|ready|idle|ok|running/i.test(d.status);
   const busy = /running|busy|acquir/i.test(d.status);
   return (
-    <article className="ins-device" data-demo-id={'device-' + d.id} style={{ animationDelay: i * 50 + 'ms' }}>
+    <article className="ins-device" style={{ animationDelay: i * 50 + 'ms' }}>
       <header>
         <span className={'ins-device__icon' + (busy ? ' is-busy' : '')}><SvgIcon id={d.iconId ? d.iconId : 'devices'} size={56} title={enumLabel(d.kind)} /></span>
         <div className="ins-device__title"><strong title={d.name}>{d.name}</strong><span className="mono muted">{enumLabel(d.kind)} · {d.driver}</span></div>
@@ -96,7 +96,7 @@ function AccessCard() {
   }, [decisions, devices]);
   const name = (id: string) => agents.find((a) => a.id === id)?.role ?? id;
   return (
-    <Card title="insights.devices.access.title" demoId="devices-requests">
+    <Card title="insights.devices.access.title">
       <Table<AccessRow> rows={grants} rowKey={(g) => g.id} empty={t('insights.devices.access.empty')} columns={[
         { key: 'a', label: t('insights.col.agent'), render: (g) => name(g.agentId) },
         { key: 'd', label: t('insights.devices.access.device'), render: (g) => devices.find((d) => d.id === g.deviceId)?.name ?? g.deviceId },
@@ -123,7 +123,7 @@ function RegisterCard() {
     catch (e) { setMsg({ tone: 'alert', text: (e as Error).message }); }
   };
   return (
-    <Card title="insights.devices.register.title" demoId="devices-register">
+    <Card title="insights.devices.register.title">
       <textarea className="ins-code" value={text} onChange={(e) => setText(e.target.value)} rows={10} spellCheck={false} aria-label={t('insights.devices.register.aria')} />
       <div className="ins-row"><Button variant="primary" onClick={submit}>{t('insights.devices.register.button')}</Button>{msg && <span className={'ins-tone-' + msg.tone}>{msg.text}</span>}</div>
     </Card>
@@ -138,7 +138,7 @@ function ClusterCard() {
   const [clients] = useApi<ConnectedClient[]>('/cluster/clients', [], [researchers.length]);
   const now = useNow(5000);
   return (
-    <Card title="insights.devices.cluster.title" span={2} demoId="devices-cluster" note={nodes.length ? t('insights.devices.cluster.note', { online: nodes.filter((n) => n.status === 'ONLINE').length, total: nodes.length }) : undefined}>
+    <Card title="insights.devices.cluster.title" span={2} note={nodes.length ? t('insights.devices.cluster.note', { online: nodes.filter((n) => n.status === 'ONLINE').length, total: nodes.length }) : undefined}>
       <Table<ClusterNode> rows={nodes} rowKey={(n) => n.id} empty={t('insights.devices.cluster.empty')} columns={[
         { key: 's', label: '', render: (n) => <StatusDot status={n.status === 'ONLINE' ? 'ok' : 'failed'} label={enumLabel(n.status)} /> },
         { key: 'h', label: t('insights.devices.cluster.machine'), render: (n) => <span><span className="mono">{n.hostname}</span>{n.local && <Badge>{t('insights.devices.cluster.this')}</Badge>}</span> },
@@ -160,8 +160,8 @@ export function DevicesPage() {
   const devices = useMobius((s) => s.devices);
   const sorted = useMemo(() => [...devices].sort((a, b) => a.kind.localeCompare(b.kind)), [devices]);
   return (
-    <Page title="insights.devices.title" demoId="devices-page" summary={devices.length ? t('insights.devices.summary', { n: devices.length, used: devices.filter((d) => d.grantedAgentIds.length).length }) : t('insights.devices.summaryEmpty')}>
-      <Card title="insights.devices.rack.title" span={3} demoId="devices-grid" note={t('insights.devices.rack.note')}>
+    <Page title="insights.devices.title" summary={devices.length ? t('insights.devices.summary', { n: devices.length, used: devices.filter((d) => d.grantedAgentIds.length).length }) : t('insights.devices.summaryEmpty')}>
+      <Card title="insights.devices.rack.title" span={3} note={t('insights.devices.rack.note')}>
         {sorted.length ? <div className="ins-devices">{sorted.map((d, i) => <DeviceTile key={d.id} d={d} i={i} />)}</div>
           : <EmptyState text={t('insights.devices.rack.empty')} />}
       </Card>

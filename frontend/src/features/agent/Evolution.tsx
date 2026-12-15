@@ -3,7 +3,7 @@ import { useMemo, useRef, useState } from 'react';
 import { useMobius } from '../../core/data';
 import { EmptyState } from '../../core/ui';
 import { useT } from '../../core/i18n';
-import type { CouncilDecision, FinalComparison, Lineage, TreeNode } from '../../core/data/types';
+import type { CouncilDecision, Lineage, TreeNode } from '../../core/data/types';
 import { enumLabel, fmtDelta, fmtScore, totalScore, useDecisionFor } from './model';
 
 const COL = 168;
@@ -68,7 +68,7 @@ export function LineageTree({ lineage, currentId, selectedIds = [], onPick, onCo
           const rolled = n.decision === 'ROLLBACK' || n.state === 'ROLLED_BACK';
           const cur = n.genomeId === currentId;
           return (
-            <g key={n.genomeId} transform={`translate(${c.x} ${c.y})`} data-demo-id={`tree-node-${n.genomeId}`} tabIndex={0} role="button"
+            <g key={n.genomeId} transform={`translate(${c.x} ${c.y})`} tabIndex={0} role="button"
               aria-label={t(rolled ? 'agent.tree.nodeRolled' : 'agent.tree.node', { gen: n.generation, score: fmtScore(totalScore(n)) })}
               className={`ag-tree__node ${rolled ? 'is-rolled' : ''} ${cur ? 'is-current' : ''} ${selectedIds.includes(n.genomeId) ? 'is-picked' : ''} ${over === n.genomeId ? 'is-over' : ''}`}
               onClick={() => onPick?.(n.genomeId)} onKeyDown={(e) => e.key === 'Enter' && onPick?.(n.genomeId)}
@@ -105,7 +105,7 @@ export function ScoreLadder({ lineage, noise, nTasks }: { lineage: Lineage; nois
   const best = Math.max(...kept.map((n) => totalScore(n) ?? 0));
   const d = hover ? decisionFor(hover.genomeId) : undefined;
   return (
-    <figure className="sl-figure ag-ladder" data-demo-id="evolution-ladder">
+    <figure className="sl-figure ag-ladder">
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={t('agent.ladder.aria')}>
         <rect className="ag-ladder__band" x={P} width={W - P * 2} y={y(best + noise)} height={Math.max(1, y(best - noise) - y(best + noise))} />
         <line className="ag-ladder__axis" x1={P} x2={W - P} y1={H - P} y2={H - P} />
@@ -231,19 +231,6 @@ function TeamStep({ c }: { c: CouncilDecision }) {
       <span className="mono">{p.score !== undefined ? fmtScore(p.score) : ''}</span>
       <span className={c.approved ? 'ag-ok' : 'muted'}>{t(c.approved ? 'agent.team.adopted' : 'agent.team.rejected')}</span>
     </li>
-  );
-}
-
-/** Held-out comparison: baseline vs current on the untouched test split. */
-export function FinalCard({ f }: { f: FinalComparison }) {
-  const t = useT();
-  const d = f.currentHeldOut - f.baselineHeldOut;
-  return (
-    <section className="ag-final" data-demo-id="final-comparison">
-      <h3>{t('agent.final.title')} {fmtScore(f.baselineHeldOut)} → {fmtScore(f.currentHeldOut)} <span className={d >= 0 ? 'ag-ok' : 'ag-alert'}>{fmtDelta(d)}</span> <span className="muted">{t('agent.final.checks', { count: f.heldOutChecks })}</span>{f.reusedAfterEvolution && <span className="ag-alert"> {t('agent.final.reused')}</span>}</h3>
-      <p className="muted mono">{f.baselineGenomeId} → {f.currentGenomeId}</p>
-      <CategoryDelta before={f.baselineByCategory} after={f.currentByCategory} />
-    </section>
   );
 }
 

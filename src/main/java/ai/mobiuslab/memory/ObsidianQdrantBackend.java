@@ -19,7 +19,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
-import java.util.function.Function;
 
 /**
  * Default memory backend "obsidian": Obsidian vault file (source of truth for the body) + MySQL
@@ -179,11 +178,6 @@ public class ObsidianQdrantBackend implements MemoryBackend {
     /** Wikilink stem of a linked note id (the id itself when unknown). */
     public String linkStem(String noteId) {
         return store.find(noteId).map(r -> ObsidianVault.stem(r.note().title(), noteId)).orElse(noteId);
-    }
-
-    /** Link-stem resolver usable by the vault. */
-    public Function<String, String> linkStems() {
-        return this::linkStem;
     }
 
     private void indexOrMarkPending(MemoryNote note) {

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { api, apiOr, selectCurrentProject, source, useMobius } from '../../core/data';
 import type { PolicyDocument, SafetyChatMessage, SafetyIncident, SafetySettings } from '../../core/data';
 import { translate, useLang, useT } from '../../core/i18n';
-import { Badge, Button, Drawer, EmptyState, Glyph, Tabs } from '../../core/ui';
+import { Button, Drawer, EmptyState, Glyph, Tabs } from '../../core/ui';
 import { Markdown } from './Markdown';
 import { clock, enumLabel } from './shared';
 
@@ -46,7 +46,7 @@ function WarnToasts() {
   return (
     <div className="cv-toasts" aria-live="assertive">
       {toasts.map((toast) => (
-        <div key={toast.id} className="cv-toast" role="alert" data-demo-id="safety-toast">
+        <div key={toast.id} className="cv-toast" role="alert">
           <span className="cv-toast__from">{t('conversation.safety.toastFrom')}</span>
           <span>{toast.message}</span>
         </div>
@@ -94,7 +94,7 @@ function OfficerChat() {
         ))}
       </div>
       <form className="cv-ochat__form" onSubmit={(e) => { e.preventDefault(); void send(); }}>
-        <input value={text} onChange={(e) => setText(e.target.value)} placeholder={t('conversation.safety.messageOfficer')} aria-label={t('conversation.safety.messageOfficer')} data-demo-id="safety-chat-input" />
+        <input value={text} onChange={(e) => setText(e.target.value)} placeholder={t('conversation.safety.messageOfficer')} aria-label={t('conversation.safety.messageOfficer')} />
         <Button variant="primary" type="submit" disabled={busy || !text.trim()}>{t('conversation.safety.send')}</Button>
       </form>
     </div>
@@ -178,8 +178,8 @@ function HaltControl() {
   return (
     <div className="cv-haltctl">
       {armed
-        ? <><Button variant="danger" onClick={halt} data-demo-id="safety-halt-confirm">{t('conversation.safety.stopNow')}</Button><Button variant="ghost" onClick={() => setArmed(false)}>{t('conversation.safety.cancel')}</Button></>
-        : <Button variant="danger" onClick={() => setArmed(true)} data-demo-id="safety-halt-project">{t('conversation.safety.haltProject')}</Button>}
+        ? <><Button variant="danger" onClick={halt}>{t('conversation.safety.stopNow')}</Button><Button variant="ghost" onClick={() => setArmed(false)}>{t('conversation.safety.cancel')}</Button></>
+        : <Button variant="danger" onClick={() => setArmed(true)}>{t('conversation.safety.haltProject')}</Button>}
       <span className="muted cv-small">{t('conversation.safety.stopsRuns', { name: project.name })}</span>
     </div>
   );
@@ -198,7 +198,7 @@ export function SafetyOfficer() {
   return (
     <>
       <WarnToasts />
-      <button type="button" className={`cv-officer cv-officer--${status}`} data-demo-id="safety-button" aria-label={t('conversation.safety.aria', { status: statusText(status) })}
+      <button type="button" className={`cv-officer cv-officer--${status}`} aria-label={t('conversation.safety.aria', { status: statusText(status) })}
         onClick={() => setOpen(true)} title={`${t('conversation.safety.title')} · ${statusText(status)}`}>
         <span className="cv-officer__ring" aria-hidden="true" />
         <Glyph name="safety" size={20} />

@@ -90,7 +90,7 @@ function PrepCards({ prep }: { prep: PrepResult }) {
   const t = useT();
   const best = prep.pilots.reduce<string | null>((b, p) => (!b || p.accuracy > (prep.pilots.find((x) => x.approach === b)?.accuracy ?? -1) ? p.approach : b), null);
   return (
-    <div className="cv-prep" data-demo-id="prep-cards">
+    <div className="cv-prep">
       {prep.critique && (
         <section className="cv-card cv-paper cv-rise">
           <h4><span className="cv-paper__n">1</span>{t('conversation.prep.critique')} <span className="cv-paper__meta">{t('conversation.prep.severity', { level: enumLabel('conversation.risk', prep.critique.severity.toUpperCase()) })}</span></h4>
@@ -156,7 +156,7 @@ function DeployBlock() {
   };
   if (deployed) {
     return (
-      <div className="cv-locked cv-rise" data-demo-id="criteria-locked">
+      <div className="cv-locked cv-rise">
         <span className="cv-lock" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round"><rect x="5" y="11" width="14" height="9" rx="1.5" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg></span>
         <span>{t('conversation.deploy.locked', { crit: crit ? t('conversation.deploy.lockedCrit', { count: crit.criteria.length, noise: crit.noiseThreshold }) : '', held: design?.body.heldOutCount != null ? t('conversation.deploy.lockedHeld', { count: design.body.heldOutCount }) : '', version: design?.version ?? 1 })}</span>
       </div>
@@ -164,7 +164,7 @@ function DeployBlock() {
   }
   return (
     <div className="cv-deploy">
-      <LongPressButton holdMs={1500} demoId="deploy" label={t('conversation.deploy.label')} onConfirm={confirm}>{busy ? t('conversation.deploy.deploying') : t('conversation.deploy.hold')}</LongPressButton>
+      <LongPressButton holdMs={1500} label={t('conversation.deploy.label')} onConfirm={confirm}>{busy ? t('conversation.deploy.deploying') : t('conversation.deploy.hold')}</LongPressButton>
       <span className="muted cv-small">{crit ? t('conversation.deploy.locksCrit', { count: crit.criteria.length }) : t('conversation.deploy.locks')}</span>
       {err && <span className="cv-err">{err}</span>}
     </div>
@@ -233,7 +233,7 @@ export function ChatPanel() {
   };
   const attach = async (list: FileList | null) => {
     if (!list?.length) return;
-    if (!project) { setFiles((f) => [...f, ...[...list].map((x, i) => ({ id: 'local' + i + x.name, projectId: '', fileName: x.name, workspacePath: 'uploads/' + x.name, sizeBytes: x.size, sha256: '', createdAt: new Date().toISOString() }))]); return; }
+    if (!project) return;
     setBusy('upload');
     try { for (const f of [...list]) { const u = await uploadFile(project.id, f); setFiles((x) => [...x, u]); } } catch (e) { setNote((e as Error).message); }
     setBusy(null);
@@ -261,12 +261,12 @@ export function ChatPanel() {
   return (
     <div className="cv-chat">
       <div className="cv-chat__bar">
-        <button type="button" className="cv-chat__thread" aria-expanded={showHistory} onClick={() => setShowHistory(!showHistory)} data-demo-id="chat-history">
+        <button type="button" className="cv-chat__thread" aria-expanded={showHistory} onClick={() => setShowHistory(!showHistory)}>
           <Avatar name={team ? t('conversation.chat.team') : name} size={18} /><span>{team ? t('conversation.chat.allResearchers') : name}</span><span className="muted">· {bounds.length > 1 ? t('conversation.chat.threadOf', { n: active + 1, total: bounds.length }) : t('conversation.chat.thread')}</span>
           <Glyph name="chevron" size={12} />
         </button>
-        <button type="button" className={`cv-chip ${team ? 'is-on' : ''}`} aria-pressed={team} onClick={() => { setTeam(!team); setThread(null); }} data-demo-id="chat-team">{t('conversation.chat.wholeTeam')}</button>
-        <IconButton icon="plus" label={t('conversation.chat.newThread')} onClick={newThread} data-demo-id="chat-new-thread" />
+        <button type="button" className={`cv-chip ${team ? 'is-on' : ''}`} aria-pressed={team} onClick={() => { setTeam(!team); setThread(null); }}>{t('conversation.chat.wholeTeam')}</button>
+        <IconButton icon="plus" label={t('conversation.chat.newThread')} onClick={newThread} />
       </div>
       {showHistory && (
         <ul className="cv-history" aria-label={t('conversation.chat.threadsOf', { name })}>
@@ -290,21 +290,21 @@ export function ChatPanel() {
       {note && <div className="cv-chat__note" role="status"><span>{note}</span><IconButton icon="close" label={t('conversation.chat.dismiss')} onClick={() => setNote(null)} /></div>}
       {preDeploy && (
         <div className="cv-chat__actions">
-          <Button onClick={draftDesign} disabled={busy === 'draft'} data-demo-id="prep-draft">{busy === 'draft' ? t('conversation.chat.drafting') : t('conversation.chat.draftDesign')}</Button>
-          <Button onClick={runPrep} disabled={busy === 'prep'} data-demo-id="prep-run">{busy === 'prep' ? t('conversation.chat.running') : t('conversation.chat.runPrep')}</Button>
+          <Button onClick={draftDesign} disabled={busy === 'draft'}>{busy === 'draft' ? t('conversation.chat.drafting') : t('conversation.chat.draftDesign')}</Button>
+          <Button onClick={runPrep} disabled={busy === 'prep'}>{busy === 'prep' ? t('conversation.chat.running') : t('conversation.chat.runPrep')}</Button>
         </div>
       )}
       <DeployBlock />
       <form className="cv-composer" onSubmit={(e) => { e.preventDefault(); void send(); }}>
         {files.length > 0 && <div className="cv-files">{files.map((f) => <span key={f.id} className="cv-file mono">{f.fileName}<button type="button" aria-label={t('conversation.chat.remove', { name: f.fileName })} onClick={() => setFiles(files.filter((x) => x !== f))}>×</button></span>)}</div>}
-        <textarea data-demo-id="chat-composer" aria-label={t('conversation.chat.messageAs', { name })} placeholder={t('conversation.chat.placeholder', { name })} rows={2}
+        <textarea aria-label={t('conversation.chat.messageAs', { name })} placeholder={t('conversation.chat.placeholder', { name })} rows={2}
           value={draft.text} onChange={(e) => useMobius.getState().setUi({ chatDraft: { text: e.target.value, researcherId: draft.researcherId } })}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send(); } }} />
         <div className="cv-composer__row">
           <input ref={fileRef} type="file" multiple hidden onChange={(e) => { void attach(e.target.files); e.target.value = ''; }} />
-          <Button variant="ghost" onClick={() => fileRef.current?.click()} data-demo-id="chat-attach" disabled={busy === 'upload'}>{busy === 'upload' ? <Spinner size={12} /> : t('conversation.chat.attach')}</Button>
-          <span className="muted cv-small">{t('conversation.chat.newline')}</span>
-          <Button variant="primary" type="submit" data-demo-id="chat-send" disabled={!draft.text.trim()}>{t('conversation.chat.send')}</Button>
+          <Button variant="ghost" onClick={() => fileRef.current?.click()} disabled={!project || busy === 'upload'}>{busy === 'upload' ? <Spinner size={12} /> : t('conversation.chat.attach')}</Button>
+          <span className="muted cv-small">{t(project ? 'conversation.chat.newline' : 'conversation.chat.attachNeedsProject')}</span>
+          <Button variant="primary" type="submit" disabled={!draft.text.trim()}>{t('conversation.chat.send')}</Button>
         </div>
       </form>
     </div>

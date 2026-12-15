@@ -67,6 +67,8 @@
   `MobiusState.demoScenario` 删除；`DemoSource` / `makeEvent` / `demoId` 的导出删除；
   `useApi(path, fallback, deps)` 去掉原来的 demo 参数。
 - `MockLabWorld.Degradation` 与 `DEGRADATION_TYPES` 随低视力模拟仪器一并删除（`MockInstruments` 中的低视力仪器同步删除）。
+- 死代码清理（无任何调用方）：删除 `MockLabWorld.datasetIds()`、`DefaultLabRegistry.newRequestId()`、`DefaultMemoryService.backendIds()`、
+  `ObsidianQdrantBackend.linkStems()`、`EvolutionStatus.withBaseline()`；`pom.xml` 移除未使用的 `resilience4j-retry`（仅用到 circuitbreaker）。
 - i18n：中英各 1037 条键（此前 1126），无单语缺口。
 - 前端不再有 mock / demo 模式，所有页面只读真实后端。
 

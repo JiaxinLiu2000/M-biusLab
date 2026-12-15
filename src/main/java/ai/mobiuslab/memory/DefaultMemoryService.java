@@ -243,11 +243,6 @@ public class DefaultMemoryService implements MemoryService {
                 "backend registered: " + backend.id()).withTarget(backend.id()));
     }
 
-    /** Ids of registered backends. */
-    public Set<String> backendIds() {
-        return Set.copyOf(backends.keySet());
-    }
-
     /** True when the agent may write (and thus invalidate) the given note. */
     public boolean canWrite(String agentId, MemoryNote n) {
         if (n.scope() == MemoryScope.PRIVATE && !n.ownerAgentId().equals(agentId)) {

@@ -2,7 +2,6 @@ package ai.mobiuslab.lab;
 
 import ai.mobiuslab.common.Actor;
 import ai.mobiuslab.common.ErrorCode;
-import ai.mobiuslab.common.Ids;
 import ai.mobiuslab.common.Json;
 import ai.mobiuslab.common.MobiusException;
 import ai.mobiuslab.monitor.EventType;
@@ -264,11 +263,6 @@ public class DefaultLabRegistry implements LabRegistry {
         } catch (RuntimeException e) {
             return null;
         }
-    }
-
-    /** Generates a fresh request id for callers without their own idempotency key. */
-    public static String newRequestId() {
-        return Ids.newId("lab");
     }
 
     /** Stops the worker executor. */

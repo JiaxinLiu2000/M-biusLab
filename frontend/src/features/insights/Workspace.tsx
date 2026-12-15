@@ -32,7 +32,7 @@ function Browser() {
   const crumbs = dir ? dir.split('/') : [];
   const rows = (Array.isArray(files) ? files : []).slice().sort((a, b) => Number(b.directory) - Number(a.directory) || a.path.localeCompare(b.path));
   return (
-    <Card title="insights.workspace.files.title" span={3} demoId="workspace-files" actions={area === 'PRIVATE' && agents.length ? (
+    <Card title="insights.workspace.files.title" span={3} actions={area === 'PRIVATE' && agents.length ? (
       <label className="ins-select"><span>{t('insights.col.agent')}</span><select value={agent} onChange={(e) => { setAgentId(e.target.value); setDir(''); setFile(null); }}>{agents.map((a) => <option key={a.id} value={a.id}>{a.role}</option>)}</select></label>
     ) : undefined}>
       <Tabs label={t('insights.workspace.area')} value={area} onChange={(v) => { setArea(v as Area); setDir(''); setFile(null); }} tabs={[{ id: 'SHARED', label: t('insights.workspace.shared') }, { id: 'PRIVATE', label: t('insights.workspace.private') }, { id: 'PROJECT', label: t('insights.workspace.project') }]} />
@@ -66,7 +66,7 @@ function LocksCard() {
   const agents = useMobius((s) => s.agents);
   const rows = useMemo(() => events.filter((e) => e.sourceKind === 'WORKSPACE' || /^res_ws/.test(e.targetId ?? '') || /lock/i.test(e.summary ?? '')).slice(-12).reverse(), [events]);
   return (
-    <Card title="insights.workspace.locks.title" demoId="workspace-locks">
+    <Card title="insights.workspace.locks.title">
       <Table<MonitorEvent> rows={rows} rowKey={(e) => e.eventId} empty={t('insights.workspace.locks.empty')} columns={[
         { key: 't', label: t('insights.workspace.time'), mono: true, render: (e) => fmtTime(e.ts) },
         { key: 'a', label: t('insights.col.agent'), render: (e) => agents.find((a) => a.id === e.agentId)?.role ?? e.agentId ?? e.sourceId },
@@ -86,7 +86,7 @@ function SandboxCard() {
     return live;
   }, [events]);
   return (
-    <Card title="insights.workspace.sandbox.title" span={2} demoId="workspace-sandbox">
+    <Card title="insights.workspace.sandbox.title" span={2}>
       <Table<MonitorEvent> rows={rows} rowKey={(e) => e.eventId} empty={t('insights.workspace.sandbox.empty')} columns={[
         { key: 't', label: t('insights.workspace.time'), mono: true, render: (e) => fmtTime(e.ts) },
         { key: 'a', label: t('insights.col.agent'), render: (e) => agents.find((a) => a.id === e.agentId)?.role ?? e.agentId ?? '' },
@@ -102,7 +102,7 @@ function SandboxCard() {
 export function WorkspacePage() {
   const t = useT();
   return (
-    <Page title="insights.workspace.title" demoId="workspace-page" summary={t('insights.workspace.summary')}>
+    <Page title="insights.workspace.title" summary={t('insights.workspace.summary')}>
       <Browser />
       <SandboxCard />
       <LocksCard />

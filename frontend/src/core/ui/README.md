@@ -12,13 +12,13 @@ Accessible primitives (no UI kit). Import from `core/ui`.
 | `Sparkline({values})`, `BarList({items})`, `Table({columns,rows,rowKey,onRow})`, `EmptyState`, `Spinner` | |
 | `SvgIcon({id})` | local glyph if `id` in `GLYPHS`, else `/api/visual/icons/{id}.svg` (cached) |
 | `Glyph({name})`, `GLYPHS` | local hairline glyphs (24×24, 1.25 stroke) |
-| `LongPressButton({holdMs,onConfirm(holdMillis),label,demoId})` | progress ring |
+| `LongPressButton({holdMs,onConfirm(holdMillis),label})` | progress ring |
 | `CautionTape({level})` | warn/halt band |
 
 Styles: `ui.css` (tokens from `../styles/tokens.css`).
 
 ## Academic primitives
-`<Figure n? title? caption>` (auto-numbered inside `<FigureCounter>`), `<Measure value unit decimals?>`. CSS (styles/academic.css): `.sl-figure .sl-caption .sl-kicker .sl-serif .sl-num .sl-unit .sl-table .sl-plate .sl-led[data-state=ok|idle|running|warn|alert|halted] .sl-logline .sl-empty`. Fonts: `--font-serif` (Source Serif 4), `--font-sans` (IBM Plex Sans), `--font-mono` (IBM Plex Mono).
+CSS only (styles/academic.css): `.sl-figure .sl-caption .sl-kicker .sl-serif .sl-num .sl-unit .sl-table .sl-plate .sl-led[data-state=ok|idle|running|warn|alert|halted] .sl-logline .sl-empty`. Fonts: `--font-serif` (Source Serif 4), `--font-sans` (IBM Plex Sans), `--font-mono` (IBM Plex Mono).
 
 ## Design & tone
 - `DesignPicker({ variant: 'compact' | 'full' })` + `DESIGNS` metadata: radio group bound to `ui.design` / `setDesign`. `full` cards show a 64px live preview (preset bg, top bar, six `--cat-*` chips) above name and mood.

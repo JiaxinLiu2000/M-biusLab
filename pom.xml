@@ -13,7 +13,7 @@
 
     <groupId>ai.mobiuslab</groupId>
     <artifactId>mobius-lab</artifactId>
-    <version>0.2.5</version>
+    <version>0.2.6</version>
     <name>mobius-lab</name>
     <description>Self-evolving research agent platform (backend)</description>
 
@@ -64,11 +64,6 @@
             <groupId>com.networknt</groupId>
             <artifactId>json-schema-validator</artifactId>
             <version>${json-schema-validator.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>io.github.resilience4j</groupId>
-            <artifactId>resilience4j-retry</artifactId>
-            <version>${resilience4j.version}</version>
         </dependency>
         <dependency>
             <groupId>io.github.resilience4j</groupId>

@@ -35,7 +35,7 @@ export function ResearcherSwitcher() {
   };
   return (
     <div className="cv-switch" ref={root}>
-      <button type="button" className="cv-switch__chip" aria-haspopup="listbox" aria-expanded={open} data-demo-id="researcher-switcher"
+      <button type="button" className="cv-switch__chip" aria-haspopup="listbox" aria-expanded={open}
         onClick={() => setOpen(!open)} title={t('conversation.switch.title')}>
         <Avatar name={name} />
         <span>{name}</span>
@@ -47,7 +47,7 @@ export function ResearcherSwitcher() {
             const machine = typeof r.preferences?.machine === 'string' ? r.preferences.machine : nodes.find((n) => n.local)?.hostname;
             return (
               <li key={r.id}>
-                <button type="button" role="option" aria-selected={r.id === meId} data-demo-id={`researcher-${r.id}`}
+                <button type="button" role="option" aria-selected={r.id === meId}
                   className={`cv-switch__item ${r.id === meId ? 'is-me' : ''}`} onClick={() => pick(r.id)}>
                   <Avatar name={r.displayName} size={28} />
                   <span className="cv-switch__who">

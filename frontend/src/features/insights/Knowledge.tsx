@@ -47,7 +47,7 @@ function NoteDrawer({ node, onClose }: { node: GraphNode | null; onClose: () => 
   const author = node ? agents.find((a) => a.id === node.ownerAgentId)?.role ?? node.ownerAgentId ?? t('insights.knowledge.platform') : '';
   return (
     <Drawer open={!!node} title={t('insights.knowledge.citation')} onClose={onClose} width={440}>
-      {node && <div className="ins-note" data-demo-id={'knowledge-note-' + node.id}>
+      {node && <div className="ins-note">
         <h3 className="ins-cite__title">{node.title}</h3>
         <p className="ins-cite__ref mono">[{author} {new Date().getFullYear()}, {node.id}]</p>
         <dl className="ins-dl">
@@ -104,8 +104,8 @@ export function KnowledgePage() {
   const byKind = KINDS.map((k) => [k, graph.nodes.filter((n) => kindOf(n) === k).length] as const);
 
   return (
-    <Page title="insights.knowledge.title" demoId="knowledge-page" summary={graph.nodes.length ? t('insights.knowledge.summary', { notes: graph.nodes.length, links: graph.links.length, invalid }) : t('insights.knowledge.summaryEmpty')}>
-      <Card title="insights.knowledge.graph.title" span={3} demoId="knowledge-graph" note={t('insights.knowledge.graph.note', { n: filtered.length, links: graph.links.length, view: webgl ? t('insights.knowledge.graph.view3d') : t('insights.knowledge.graph.view2d') })} actions={<>
+    <Page title="insights.knowledge.title" summary={graph.nodes.length ? t('insights.knowledge.summary', { notes: graph.nodes.length, links: graph.links.length, invalid }) : t('insights.knowledge.summaryEmpty')}>
+      <Card title="insights.knowledge.graph.title" span={3} note={t('insights.knowledge.graph.note', { n: filtered.length, links: graph.links.length, view: webgl ? t('insights.knowledge.graph.view3d') : t('insights.knowledge.graph.view2d') })} actions={<>
         <Select label={t('insights.knowledge.scope')} value={scope} onChange={setScope} options={SCOPES.map((s) => [s, enumLabel(s)])} />
         <Select label={t('insights.knowledge.owner')} value={owner} onChange={setOwner} options={owners} />
         <Select label={t('insights.col.kind')} value={kind} onChange={setKind} options={KINDS.map((k) => [k, enumLabel(k)])} />
@@ -120,7 +120,7 @@ export function KnowledgePage() {
           </ul>
         </div>
       </Card>
-      <Card title="insights.knowledge.skills.title" span={2} demoId="knowledge-skills" note={skills.length ? t('insights.knowledge.skills.note', { n: skills.length }) : undefined}>
+      <Card title="insights.knowledge.skills.title" span={2} note={skills.length ? t('insights.knowledge.skills.note', { n: skills.length }) : undefined}>
         <Table<Skill> rows={[...skills].sort((a, b) => b.uses - a.uses)} rowKey={(s) => s.skillId} empty={t('insights.knowledge.skills.empty')} columns={[
           { key: 'n', label: t('insights.knowledge.skills.skill'), render: (s) => <span title={s.summary}>{s.name}</span> },
           { key: 'v', label: t('insights.knowledge.skills.ver'), align: 'right', mono: true, render: (s) => 'v' + s.version },
@@ -129,7 +129,7 @@ export function KnowledgePage() {
           { key: 'r', label: t('insights.knowledge.skills.success'), align: 'right', mono: true, render: (s) => <span className={s.successRate < 0.7 ? 'ins-tone-warn' : ''}>{fmtPct(s.successRate)}</span> },
         ]} />
       </Card>
-      <Card title="insights.knowledge.growth.title" demoId="knowledge-growth" note={t('insights.knowledge.growth.note')}>
+      <Card title="insights.knowledge.growth.title" note={t('insights.knowledge.growth.note')}>
         {timeline.length > 1 ? <>
           <p className="ins-bignum mono">{graph.nodes.length}</p>
           <Sparkline values={timeline} width={260} height={48} label={t('insights.knowledge.growth.spark')} />

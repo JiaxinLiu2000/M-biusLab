@@ -45,16 +45,12 @@ export interface AgentDetail {
 export interface ActivationPolicy { kind: 'EACH' | 'ALL' | 'K_OF_N' | 'BATCH'; k: number; batchSize: number; window?: string | null }
 export interface CanvasAgent {
   id: string; role: string; kind: AgentKind; lifecycle: Lifecycle; status: RunStatus; iconId?: string | null; parentAgentId?: string | null;
-  /** Frontend-additive: lab/team/unit membership, active generation and latest score (canvas cards). */
-  groupId?: string | null; generation?: number | null; score?: number | null;
 }
 export interface CanvasEdge { id: string; type: 'HIERARCHY' | 'TOPOLOGY'; from: string[]; to: string[]; activation: ActivationPolicy | null; async: boolean }
 export interface CanvasResource {
   id: string; type: 'LAB_TOOL' | 'DEVICE' | 'MEMORY' | 'WORKSPACE' | 'SERVICE'; name: string; iconId?: string | null;
-  description?: string | null; deviceKind?: string | null; status?: string | null; /** Workspace scope (frontend-additive). */ scope?: 'PRIVATE' | 'SHARED' | 'PROJECT' | null;
+  description?: string | null; deviceKind?: string | null; status?: string | null;
 }
-/** Lab / team group / self-organized management unit drawn as a region on the canvas (frontend-additive). */
-export interface CanvasGroup { id: string; name: string; kind: 'LAB' | 'TEAM' | 'UNIT'; managerAgentId?: string | null }
 export interface CanvasPermission { agentId: string; resourceId: string; access: 'READ' | 'READ_WRITE' | 'USE' }
 export interface AgentMessage { messageId: string; traceId?: string | null; fromAgentId?: string | null; toAgentId?: string | null; topic: string; edgeId?: string | null; payload: Json; createdAt: Instant }
 export interface CanvasView {
@@ -70,7 +66,6 @@ export interface TaskItem {
   replacedBy?: string | null; origin: string; ownerAgentId?: string | null; sortOrder: number; archived: boolean; createdAt: Instant; updatedAt: Instant;
 }
 export interface TaskEvent { id: number; taskId?: string | null; boardId: string; op: string; actor: string; note?: string | null; ts: Instant }
-export interface TaskDraft { title: string; detail?: string; parentRef?: string }
 export interface UserDecision {
   id: string; boardId: string; requestedBy: string; question: string; options: string[]; context: Json;
   status: 'OPEN' | 'ANSWERED' | 'EXPIRED'; answer?: string | null; answeredAt?: Instant | null; createdAt: Instant;
@@ -88,7 +83,6 @@ export interface MonitorEvent {
   sourceKind: SourceKind; sourceId: string; agentId?: string | null; type: EventType; targetId?: string | null;
   status: string; latencyMs: number; bytes: number; summary?: string | null; /** JSON text; parse client-side. */ payload?: string | null;
 }
-export interface MonitorStats { sourceId: string; kind: string; callsLastMinute: number; total: number; failures: number; avgLatencyMs: number }
 
 // ---- usage / memory / workspace
 export interface UsageRow { key: string; calls: number; failures: number; promptTokens: number; cachedTokens: number; completionTokens: number; costUsd: number; cacheHitRatio: number; avgLatencyMs: number; callsLastMinute: number }
@@ -134,15 +128,7 @@ export interface CouncilVote { member: string; vote: 'APPROVE' | 'REJECT' | 'ABS
 export interface CouncilDecision { id: string; projectId: string; kind: string; proposal: Json; rule: 'MAJORITY' | 'UNANIMOUS' | 'WEIGHTED'; approved: boolean; votes: CouncilVote[]; createdAt: Instant }
 
 // ---- evolution
-export interface EvolutionRequest {
-  goalId: string; projectId?: string; agentId: string; objectiveId?: string; boardId?: string; maxGenerations?: number;
-  editBudget?: number; budgetDecay?: number; maxCostMultiplier?: number; categoryRegressionTolerance?: number;
-}
 export type EvolutionRunStatus = 'RUNNING' | 'STOPPED' | 'FINISHED' | 'FAILED' | 'ESCALATED';
-export interface EvolutionStatus {
-  runId: string; goalId: string; projectId?: string | null; agentId: string; objectiveId?: string | null; lineageId: string;
-  status: EvolutionRunStatus; generation: number; baselineGenomeId: string; config: EvolutionRequest; message?: string | null; createdAt: Instant; updatedAt: Instant;
-}
 export interface TreeNode { genomeId: string; parentId?: string | null; generation: number; state: string; scores: Record<string, number>; decision?: string | null; editsSummary?: string | null }
 export interface Lineage { lineageId: string; runId: string; agentId: string; objectiveId: string; status: EvolutionRunStatus; nodes: TreeNode[] }
 export interface EvolutionTree { goalId: string; lineages: Lineage[] }
@@ -151,25 +137,15 @@ export interface EvolutionDecision {
   parentByCategory: Record<string, number>; candidateByCategory: Record<string, number>; costRatio?: number | null;
   decision: 'KEEP' | 'ROLLBACK'; reason: string; criteriaVersion: string | number; advisoryId?: string | null; createdAt: Instant;
 }
-export interface FinalComparison {
-  goalId: string; agentId: string; baselineGenomeId: string; currentGenomeId: string; baselineHeldOut: number; currentHeldOut: number;
-  baselineByCategory: Record<string, number>; currentByCategory: Record<string, number>;
-  heldOutChecks: number; reusedAfterEvolution: boolean;
-}
-export interface Objective { id: string; goalId: string; name: string; description: string; direction: 'MAX' | 'MIN'; weight: number }
 
 // ---- devices
 export type DeviceKind = 'HARDWARE' | 'SOFTWARE' | 'BROWSER' | 'DATABASE' | 'SERVICE';
 export interface DeviceInfo { id: string; kind: DeviceKind | string; name: string; driver: string; status: string; iconId?: string | null; grantedAgentIds: string[] }
-export interface ArgSpec { name: string; type: string; min?: number | null; max?: number | null; values?: string[] | null; required: boolean }
-export interface CommandSpec { name: string; description: string; args: ArgSpec[]; mutating: boolean; method?: string | null; path?: string | null; argv?: string[] | null }
-export interface DeviceSpec { id: string; kind: DeviceKind; name: string; driver: string; type: string; connection: Json; commands: CommandSpec[] }
 export interface DeviceGrant { id: string; deviceId: string; agentId: string; scope: 'READ' | 'CONTROL'; status: 'PENDING' | 'GRANTED' | 'DENIED' | 'REVOKED' | 'EXPIRED'; reason?: string | null; decisionId?: string | null; expiresAt?: Instant | null; createdAt: Instant }
 export interface DeviceCommand { seq: number; commandId: string; deviceId: string; agentId: string; command: string; args: Json; status: 'RUNNING' | 'OK' | 'FAILED'; result?: Json | null; error?: string | null; durationMs: number; createdAt: Instant; finishedAt?: Instant | null }
 
 // ---- visual / knowledge / ui extensions
 export interface IconAsset { iconId: string; version: number; name: string; kindHint?: string | null; svg: string; origin: 'preset' | 'agent' }
-export interface StyleGuideVersion { version: number; text: string; reason?: string | null; createdBy: string; createdAt: Instant }
 export interface Skill { skillId: string; version: number; name: string; summary: string; whenToUse: string; body: string; origin: string; authorAgentId?: string | null; noteId?: string | null; uses: number; successRate: number; createdAt: Instant }
 export interface UiProposal {
   id: string; projectId: string; extensionId: string; version: number; title: string; description: string; files: Record<string, string>;

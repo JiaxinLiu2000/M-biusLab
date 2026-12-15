@@ -40,7 +40,7 @@ const GeneNode = memo(function GeneNode({ data }: NodeProps<Node<GeneData>>) {
   const t = useT();
   return (
     <div className={`ag-node is-${mark} ${active ? 'is-active' : ''} ${failed ? 'is-failed' : ''} ${selected ? 'is-selected' : ''}`}
-      data-demo-id={`workflow-node-${gene.geneId}`}>
+>
       <Handle type="target" position={Position.Top} className="ag-handle" />
       <span className="ag-node__icon">{iconId ? <SvgIcon id={iconId} size={20} /> : <KindGlyph kind={gene.kind} size={20} />}</span>
       <span className="ag-node__text">

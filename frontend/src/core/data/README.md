@@ -12,8 +12,8 @@ Data: `projects currentProjectId agents agentDetails genomes topology{edges,reso
 evolution{trees,decisions,runs} memoryGraph devices labTools usage monitorEvents(ring 500) tasks decisions chat{[researcherId]:ProjectMessage[]}
 safety{incidents,halt} researchers meId clusterNodes theme layout`, plus and `connection`.
 UI (`s.ui`): `route openPanels selectedAgentId selectedNodeId camera{ids,zoom,durationMs,nonce} highlightedIds theme compareGenomes searchQuery chatDraft{text,researcherId}`.
-Actions: `init reload(projectId) applyPatch pushEvent loadAgent(id) loadEvolution(goalId) setUi openRoute openPanel closePanel togglePanel
+Actions: `init reload(projectId) applyPatch pushEvent loadAgent(id) setUi openRoute openPanel closePanel togglePanel
 selectAgent focus(ids,{zoom,durationMs}) highlight setTheme setResearcher sendChat(text, researcherId?)`.
-Selectors: `selectCurrentProject selectMe selectHalted`. Commands not wrapped by actions: `source.answerDecision/deploy/startEvolution/ackIncident/halt/resume/createProject`.
+Selectors: `selectCurrentProject selectMe selectHalted`. Commands not wrapped by actions: `source.answerDecision/deploy/ackIncident/halt`.
 
 `ui.design` (`DesignId`, `DESIGN_IDS`) + `setDesign(id)`: `?design=` wins, else localStorage `mobius.ui.design`, else `notebook`; applied as `html[data-design]` by `useTheme`.

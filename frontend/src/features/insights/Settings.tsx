@@ -28,7 +28,7 @@ function SafetySettingsCard() {
     if (!err) reload();
   };
   return (
-    <Card title="insights.settings.safety.title" demoId="settings-safety" note={msg}>
+    <Card title="insights.settings.safety.title" note={msg}>
       <div className="ins-form">
         <label className="ins-check"><input type="checkbox" checked={!!local.allowNetwork} onChange={(e) => save({ allowNetwork: e.target.checked })} /> {t('insights.settings.safety.network')}</label>
         <label className="ins-check"><input type="checkbox" checked={!!local.requireUserForAgentDelete} onChange={(e) => save({ requireUserForAgentDelete: e.target.checked })} /> {t('insights.settings.safety.delete')}</label>
@@ -53,7 +53,7 @@ function PolicyCard() {
     if (!err) reload();
   };
   return (
-    <Card title="insights.settings.policy.title" span={2} demoId="settings-policy" note={doc ? t('insights.settings.policy.note', { version: doc.version, by: doc.updatedBy, age: fmtAge(doc.updatedAt) }) : undefined}>
+    <Card title="insights.settings.policy.title" span={2} note={doc ? t('insights.settings.policy.note', { version: doc.version, by: doc.updatedBy, age: fmtAge(doc.updatedAt) }) : undefined}>
       {loading ? null : <>
         <textarea className="ins-code ins-code--tall" value={text} onChange={(e) => setText(e.target.value)} spellCheck={false} aria-label={t('insights.settings.policy.aria')} placeholder={t('insights.settings.policy.placeholder')} />
         <div className="ins-row"><Button variant="primary" disabled={!dirty} onClick={save}>{t('insights.settings.policy.save')}</Button><Button variant="ghost" disabled={!dirty} onClick={() => setText(doc?.content ?? '')}>{t('insights.settings.policy.discard')}</Button>{msg && <span className="muted">{msg}</span>}</div>
@@ -84,7 +84,7 @@ function ThemeCard() {
   };
   const tokens = Object.entries({ ...(theme?.content.paper ?? {}), ...(theme?.content.ink ?? {}) });
   return (
-    <Card title="insights.settings.theme.title" span={2} demoId="settings-theme" note={msg} actions={<>
+    <Card title="insights.settings.theme.title" span={2} note={msg} actions={<>
       <Button onClick={() => rollback('theme')} disabled={!theme?.version}>{t('insights.settings.theme.rollbackTheme')}</Button>
       <Button onClick={() => rollback('layout')} disabled={!layout?.version}>{t('insights.settings.theme.rollbackLayout')}</Button>
     </>}>
@@ -113,7 +113,7 @@ function ExtensionsCard() {
     if (!err) reload();
   };
   return (
-    <Card title="insights.settings.ext.title" demoId="settings-extensions" note={msg}>
+    <Card title="insights.settings.ext.title" note={msg}>
       {(Array.isArray(rows) ? rows : []).length ? <ul className="ins-ext">
         {rows.map((p) => (
           <li key={p.id}>
@@ -149,7 +149,7 @@ function ResearchersCard() {
     if (!err) { setName(''); setRole(''); void useMobius.getState().reload(); }
   };
   return (
-    <Card title="insights.settings.researchers.title" demoId="settings-researchers" note={msg}>
+    <Card title="insights.settings.researchers.title" note={msg}>
       <Table<Researcher> rows={researchers} rowKey={(r) => r.id} empty={t('insights.settings.researchers.empty')} columns={[
         { key: 'n', label: t('insights.settings.researchers.name'), render: (r) => <span>{r.displayName}{r.id === meId && <Badge>{t('insights.settings.researchers.you')}</Badge>}</span> },
         { key: 'r', label: t('insights.agents.role'), render: (r) => r.role ?? '' },
@@ -169,7 +169,7 @@ function HealthCard() {
   const t = useT();
   const [h] = useApi<Health | null>('/health', null);
   return (
-    <Card title="insights.settings.keys.title" demoId="settings-keys">
+    <Card title="insights.settings.keys.title">
       {!h ? <EmptyState text={t('insights.settings.keys.unreachable')} tone="alert" /> : <>
         <ul className="ins-keys">
           <li><StatusDot status={h.status === 'UP' ? 'ok' : 'warn'} /> {t('insights.settings.keys.backend', { status: enumLabel(h.status) })} <span className="mono muted">{h.version}</span></li>
@@ -189,7 +189,7 @@ function HealthCard() {
 function AppearanceCard() {
   const t = useT();
   return (
-    <Card title="insights.settings.appearance.title" span={3} demoId="settings-appearance" note={t('insights.settings.appearance.note')}>
+    <Card title="insights.settings.appearance.title" span={3} note={t('insights.settings.appearance.note')}>
       <DesignPicker variant="full" />
     </Card>
   );
@@ -199,7 +199,7 @@ function AppearanceCard() {
 export function SettingsPage() {
   const t = useT();
   return (
-    <Page title="insights.settings.title" demoId="settings-page" summary={t('insights.settings.summary')}>
+    <Page title="insights.settings.title" summary={t('insights.settings.summary')}>
       <AppearanceCard />
       <PolicyCard />
       <SafetySettingsCard />
