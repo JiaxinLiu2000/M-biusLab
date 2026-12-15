@@ -94,7 +94,7 @@ flowchart TB
 ```
 
 Each package has its own `README.md`; the full design is in [`docs/DESIGN.md`](docs/DESIGN.md). A full write-up of one
-real run on the local Claude CLI — council rejections, 29 candidate evaluations, the kept genome and its cost — is in
+real run on the local Claude CLI — council rejections, 30 gate decisions, the kept genomes and the cost — is in
 [`docs/demo-promoter-run.md`](docs/demo-promoter-run.md) (Chinese).
 
 <details>
@@ -189,7 +189,8 @@ write English whatever language you ask in — see `mobius.claude.output-languag
 
 ### Multi-computer lab
 
-Run the backend with `server.address=0.0.0.0`; every researcher opens the same URL from their machine and identifies
+The API has no authentication — identity is the self-asserted `X-Mobius-Researcher` header — so bind it beyond
+loopback only on a trusted network. With `server.address=0.0.0.0`, every researcher opens the same URL from their machine and identifies
 with the researcher switcher (`X-Mobius-Researcher`); lab machines register with
 [`scripts/lab-node-agent.sh`](scripts/lab-node-agent.sh).
 
@@ -207,12 +208,14 @@ powershell -ExecutionPolicy Bypass -File demo\run-demo.ps1   # Windows
 ```
 
 One real run of this demo is written up in [`docs/demo-promoter-run.md`](docs/demo-promoter-run.md) (Chinese): the
-council rejected four deployment proposals over a label spelling that contradicted the locked criteria and over
-permissions that could reach held-out labels; 29 candidate generations later the agent kept a genome that calls a
-python module it wrote itself (TATA / CAAT / GC-box / Inr positions, offsets from the transcription start site, CpG
-enrichment) and reasons over those features, moving VALIDATION accuracy from 0.700 to 0.800. 5171 local Claude calls,
-$21.26 by the CLI's own accounting. Evolution takes 3-5 minutes per generation and several generations per
-improvement, so the script's single pass is a walkthrough, not a finished result.
+council rejected five deployment proposals over a label spelling that contradicted the locked criteria and over
+permissions that could reach held-out labels; across 30 gate decisions the loop kept two edits — moving the
+classifying node from `sonnet` to `opus` (0.700 → 0.767) and adding a python module the agent wrote itself (TATA /
+CAAT / GC-box / Inr positions, offsets from the transcription start site, CpG enrichment) that it then reasons over
+(0.767 → 0.800). The gain did not transfer: on the sealed split the evolved genome scored 0.700 against the
+baseline's 0.733. 5,275 local Claude calls, $22.25 by the CLI's own accounting. One generation takes 3-5 minutes, so
+the script's single pass is a walkthrough, not a finished result; the measured numbers and figures are in
+[`results/promoter-run/`](results/promoter-run).
 
 ## API
 
@@ -252,8 +255,7 @@ improvement, so the script's single pass is a walkthrough, not a finished result
 
 Third-party components: Spring Boot, MySQL, Qdrant, Caffeine, networknt json-schema-validator, Resilience4j,
 jSerialComm, the Docker `python:3.12-slim` image, Genomic Benchmarks data (Apache-2.0, Grešová et al. 2023); frontend:
-React, Vite, @xyflow/react, zustand, elkjs, react-force-graph-3d, @fontsource (Source Serif 4, IBM Plex); design skills
-vendored in `.claude/skills/` (hairline, taste-skill, MIT).
+React, Vite, @xyflow/react, zustand, three, react-force-graph-3d, @fontsource (Source Serif 4, IBM Plex).
 
 ## 📚 Credits
 

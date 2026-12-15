@@ -1,4 +1,4 @@
-/* Design preset "mono" — Monochrome (current): strict black/grey/white. Defines every token from DESIGN-OPTIONS.md. */
+/* Design preset "mono" — Monochrome: strict black/grey/white, an alternate preset (the default is "notebook"). Defines every token from DESIGN-OPTIONS.md. */
 :root, [data-design='mono'] {
   color-scheme: light;
   --bg: #f6f6f3;

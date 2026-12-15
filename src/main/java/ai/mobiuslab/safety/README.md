@@ -11,7 +11,7 @@ Safety officer: every risky agent action passes `SafetyGate` before it happens.
    `DATA_EXPORT` (training-data export, `training` package) runs through the normal pipeline; the exporter fails closed without a gate.
 2. **Decision screen** (`review.FastSafetyScreen`): noul "harmful/oversteps", 5-level risk score, category.
    Low risk + low harm + confident → ALLOW without LLM.
-3. **LLM review** (`review.LlmSafetyReviewer`, `deepseek-ai/Deepseek-V4-Flash`, fixed prompts in
+3. **LLM review** (`review.LlmSafetyReviewer`, `sonnet` via the local Claude CLI, fixed prompts in
    `resources/safety/prompts`, never PromptLibrary). Decision/LLM failure (any RuntimeException) → fail closed (DENY at high risk, else ESCALATE).
 
 Verdicts are idempotent by proposal id (`VerdictStore` / `JdbcVerdictStore`, table `safety_verdict`) and

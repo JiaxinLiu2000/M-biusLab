@@ -10,7 +10,7 @@ Routes `/insights`, `/knowledge`, `/devices`, `/workspace`, `/settings` and a ca
 | `Knowledge.tsx`, `Graph.tsx` | 3D vault graph (grey per scope, outlined shape per kind, invalidated ghosted), 2D SVG fallback without WebGL, filters, note drawer, skill library, growth sparkline |
 | `Devices.tsx` | device tiles with read-outs (8x12 plate map, gauges) and recent commands, access requests (DEVICE_GRANT decisions + standing grants), register form, cluster + connected researchers |
 | `Workspace.tsx` | shared / private / project browser with preview, sandbox runs, lock activity |
-| `Settings.tsx` | safety policy editor + settings, theme/layout history + rollback, UI extensions + rollback, researchers, health/API keys |
+| `Settings.tsx` | safety policy editor + settings, theme/layout history + rollback, UI extensions + rollback, researchers, backend health and model providers (`providers.claudeCli`) |
 
 Growth animation: `useStableGraph` keeps node objects across `memoryGraph` updates; new nodes spawn on an outer ring and
 fly into the cluster, new links carry particles for 4 s (off with reduced motion).
@@ -23,7 +23,7 @@ Automation hooks (`data-demo-id`): `insights-page`, `insights-usage`, `insights-
 `settings-extensions`, `settings-researchers`, `canvas-hud`.
 
 ## Lab-report style
-Pages render as lab reports: `Page` shows a small-caps date/run kicker + serif title; `Card` is a numbered section whose `note` becomes a serif "Fig. n —" caption (CSS counter `ins-fig`). Tables get journal rules; devices are specimen cards (`sl-plate`, axis-labelled read-outs, lab log). Shots: `node src/features/insights/shots.mjs`.
+Pages render as lab reports: `Page` shows a small-caps date/run kicker + serif title; `Card` is a numbered section whose `note` becomes a serif "Fig. n —" caption (CSS counter `ins-fig`). Tables get journal rules; devices are specimen cards (`sl-plate`, axis-labelled read-outs, lab log).
 
 ## Design tokens
 - Section heads (`Card`, `Page`) get an icon tile tinted by domain via `domainOf(title)` in `shared.tsx`; `KpiStrip` heads the Insights page.

@@ -26,6 +26,7 @@ logs/
 /vault/
 !src/main/resources/**
 target-*/
-scripts/nemoclaw/install.log
-frontend/dist-film/
-docs/img/src/.tmp/
+
+# Vendored agent tooling and report build by-products (not part of the deliverable)
+.claude/
+docs/report/final-report.html

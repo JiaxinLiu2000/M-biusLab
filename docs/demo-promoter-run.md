@@ -32,7 +32,7 @@
 
 ## 2. 建项目 → 发目标 → 设计 → 议会审查
 
-主 agent（`master-prj_…`）收到研究目标后起草团队设计（`design_doc`），交给内部议会表决。议会共 11 次决策，**4 次否决**：
+主 agent（`master-prj_…`）收到研究目标后起草团队设计（`design_doc`），交给内部议会表决。议会共 11 次决策，**5 次否决**：
 
 | 决策 | 类型 | 结果 |
 |---|---|---|
@@ -77,7 +77,7 @@ flowchart LR
   R --> M[变异<br/>提出编辑]
   M --> C[反作弊评审<br/>是否过拟合]
   C --> S[SafetyGate<br/>审查自写代码]
-  S --> E[裁判实测<br/>VALIDATION 31 条]
+  S --> E[裁判实测<br/>VALIDATION 30 条]
   E --> G{门限}
   G -->|提升 > 噪声阈值| K[KEEP<br/>候选激活，父代退休]
   G -->|否| B[ROLLBACK]
@@ -85,7 +85,7 @@ flowchart LR
   A -->|gap > 0.3| F[FREEZE_LINEAGE<br/>安全事件 + 用户决断]
 ```
 
-累计 **27 次 run、29 次候选评估**。候选实测分的完整轨迹（按时间）：
+累计 **27 次 run、30 次候选评估**。候选实测分的完整轨迹（按时间）：
 
 | 阶段 | 候选分 | 说明 |
 |---|---|---|
@@ -192,8 +192,8 @@ INPUT → MEMORY_READ(skills) → LAB(promoter_feature_extractor) → LLM(prompt
 
 | 指标 | 值 |
 |---|---|
-| 本机 Claude 调用 | 5171 次，全部 `OK` |
-| 费用（CLI 自报 `total_cost_usd`） | **$21.26** |
+| 本机 Claude 调用 | 5,275 次（含事后补测 held-out 的 90 次），全部 `OK` |
+| 费用（CLI 自报 `total_cost_usd`） | **$22.25** |
 | ├ sonnet（worker / referee / structured） | 3879 次，$9.33 |
 | ├ haiku（judge / decision） | 932 次，$7.52 |
 | └ opus（master） | 360 次，$4.41 |
@@ -203,7 +203,9 @@ INPUT → MEMORY_READ(skills) → LAB(promoter_feature_extractor) → LLM(prompt
 | 议会决策 / 投票 | 11 / 33 |
 | 记忆笔记 | 212 |
 
-单次调用耗时参考：普通对话 ~5 s，设计起草 30–60 s，部署 20–50 s，**一代进化评估 3–5 分钟**（31 条 VALIDATION）。
+分模型的三行与沙盒 / 监控 / 议会等计数取自补测前的数据库快照（5171 次调用 / $21.26），因此三行之和小于上面的总计 5,275 次 / $22.25；总计与 `results/promoter-run/README.md` 一致。
+
+单次调用耗时参考：普通对话 ~5 s，设计起草 30–60 s，部署 20–50 s，**一代进化评估 3–5 分钟**（30 条 VALIDATION）。
 
 ## 9. 复现方式
 

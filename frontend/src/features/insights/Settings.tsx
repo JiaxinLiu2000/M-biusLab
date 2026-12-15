@@ -1,4 +1,4 @@
-// Settings route: safety settings and policy editor, theme/layout history with rollback, UI extensions, researchers, API keys.
+// Settings route: safety settings and policy editor, theme/layout history with rollback, UI extensions, researchers, model providers.
 import { useEffect, useState } from 'react';
 import { useMobius } from '../../core/data/store';
 import { api } from '../../core/data/http';

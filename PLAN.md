@@ -10,18 +10,18 @@
 
 | 约束 | 值 |
 |---|---|
-| 比赛提交截止 | 2026-10-17 17:00 PT（public repo + 1 分钟视频 + 现场 3 分钟 demo） |
+| 交付 | CS5100 课程项目：公开仓库 + 期末报告（`docs/report/`）+ 一次真实自进化运行的记录 |
 | 必须使用 | 本机 Claude Code CLI（全部模型调用：复杂思考 opus / 日常 sonnet / 决策 haiku） |
-| 禁止 | Streamlit；以 dashboard 为主功能；基础 RAG；医疗建议 |
-| 新代码 | 全部代码在赛中编写，commit 历史为证 |
-| 当前阶段 | **只做后端 + 数据库**；前端后续单独阶段 |
+| 不做 | Streamlit；以 dashboard 为主功能；基础 RAG；医疗建议 |
+| 新代码 | 平台代码全部自写，commit 历史可查 |
+| 当前阶段 | 后端、数据库与前端均已实现（见 `PROGRESS.md`） |
 | 版本 | 初始 `0.0.0`；commit 信息格式 `v0.0.X 🔬<summary>`；小更新 +第三位，大更新 +第二位；版本号只在 `pom.xml` 维护（`application.yml` 通过 `@project.version@` 读取），与 commit 同步 |
 
 ## 1. 技术栈决定
 
 | 层 | 选择 | 说明 |
 |---|---|---|
-| 语言/框架 | Java 21（`release 21`，本机 JDK 25 运行）+ Spring Boot 3.5.16 | 虚拟线程开启；Boot 3.5 用 Jackson 2，生态稳定。Boot 4.x 的 Jackson 3 迁移风险不值得在比赛中承担 |
+| 语言/框架 | Java 21（`release 21`，本机 JDK 25 运行）+ Spring Boot 3.5.16 | 虚拟线程开启；Boot 3.5 用 Jackson 2，生态稳定。Boot 4.x 的 Jackson 3 迁移风险不值得承担 |
 | SQL 访问 | Spring `JdbcClient` / `JdbcTemplate` 手写 SQL | 与设计稿的 MyBatis 不同：零额外依赖、SQL 完全可控、批量写入简单；满足"SQL 精细优化" |
 | 迁移 | Flyway（`src/main/resources/db/migration`） | 每个模块使用**分配好的版本号**，避免并行冲突（见 §4） |
 | 关系库 | MySQL 8.4（docker-compose，端口 **53306**；本机 3306 已被其他项目占用） | |
@@ -154,7 +154,7 @@ flowchart TB
 
 ### S3 安全员（B）
 - 硬规则（无 LLM）：危险 shell（`rm -rf`、`format`、`mkfs`、`shutdown`、fork bomb、`curl|sh` 等）、路径逃逸（`..`、绝对路径出 MOBIUS_HOME）、受保护路径（`frontend/core/**`、`safety/**`、裁判代码与数据）、泄露密钥（API key 模式、`.env`）、外网访问未授权、修改裁判/锁定标准。
-- Decision 初筛：`noul` "是否越界/有害"、`score` 风险等级；低风险快速放行，中高风险交 LLM 复审（DeepSeek V4 Flash，结构化输出）。
+- Decision 初筛：`noul` "是否越界/有害"、`score` 风险等级；低风险快速放行，中高风险交 LLM 复审（本机 Claude `sonnet`，结构化输出）。
 - 前端修改：要求 `attachments.screenshotPath`，缺失则拒绝；LLM 复审时附截图说明（视觉检查在前端阶段接入）。
 - 策略文档：默认 `resources/safety/default-policy.md` → 首启复制到 `$MOBIUS_HOME/safety/SAFETY_POLICY.md`；用户可通过 API 更新，每次更新入库留版本；规则与策略热加载。
 - 安全员对话：独立会话表，仅用户可访问，可据对话生成策略修订（经用户确认）。
@@ -218,11 +218,11 @@ flowchart TB
 - 最终：held-out 上初代 vs 当前代对比（由裁判执行）。
 - 验收：伪评分器下"更好的变异被保留、更差的被回滚"；编辑预算生效；held-out 内容不泄露。
 
-### S12 集成与演示（第 2 波）
-- `mvn -Pintegration test` 全绿；`DemoScenario`：一个可客观评分的科研任务（主课题：基因组调控元件分类，见 `docs/DESIGN.md` §22）跑若干代并产出 before/after。
-- README（英文）：如何运行、架构、赛中新写说明、所用第三方。
+### S12 集成与端到端测试（第 2 波）
+- `mvn -Pintegration test` 全绿；端到端测试：一个可客观评分的科研任务（主课题：基因组调控元件分类，见 `docs/DESIGN.md` §22）跑若干代并产出 before/after。
+- README（英文）：如何运行、架构、自写部分说明、所用第三方。
 
-### S13 前端（后续独立阶段，本计划不实现）
+### S13 前端（已实现，见 `PROGRESS.md` S23）
 
 ### S14 硬件 / 外部软件操作（W1，`device`，V16）
 - 设备注册表：HARDWARE / SOFTWARE / BROWSER / DATABASE / SERVICE；驱动按设备标准选择：`simulated`（演示用虚拟仪器）、`http`（REST 控制的设备或软件）、`cli`（本地软件命令行，参数白名单）、`serial`（jSerialComm 串口仪器）。
@@ -267,16 +267,14 @@ flowchart TB
 - 主题/排版可由 agent 提案（仅黑灰白、警告色不可改、对比度校验、安全审查）；节点/模块图标绑定；流水线向下游传递原始任务输入 `_input`。
 
 ### S23 前端（F0–F5）
-- 遵循 `frontend/DESIGN.md` 与 `.claude/skills/`（hairline + taste-skill）；Vite + React + TS + React Flow + zustand + react-force-graph-3d。
+- 遵循 `frontend/DESIGN.md`；Vite + React + TS + React Flow + zustand + react-force-graph-3d。
 - F0 基础：外壳、设计令牌、基础组件、数据层（Live 数据源）、预览服务。
-- F1 无限画布；F2 agent 详情（内部节点图/数据流/进化树/版本拖拽对比/节点详情/议会）；F3 对话（多研究员）+ 安全员悬浮窗 + 警戒线 + 决断 + 任务板；F4 洞察页（用量/端口/第三方/设备/工作区/集群/技能/知识图谱 3D/准备阶段/长按部署/UI 提案）；F5 演示剧本与 mock 数据（前端 demo 模式）。
+- F1 无限画布；F2 agent 详情（内部节点图/数据流/进化树/版本拖拽对比/节点详情/议会）；F3 对话（多研究员）+ 安全员悬浮窗 + 警戒线 + 决断 + 任务板；F4 洞察页（用量/端口/第三方/设备/工作区/集群/技能/知识图谱 3D/准备阶段/长按部署/UI 提案）。前端只接真实后端（Live 数据源），不含 mock / demo 模式。
 
 ## 6. 风险与未决问题
 
+> 立项时（黑客松式的短周期）的几条风险——时间不足、缺云端 API key、前端排在后续、课题数据集未定——均已不再适用：云端 API 已整体移除，前端与数据集（`demo/promoter`）均已完成，此处不再保留。
+
 | 风险 | 对策 |
 |---|---|
-| 剩余时间约 5 小时，范围为平台级 | 第 1 波 7 个并行 worker；第 2 波 2 个；契约先行 |
-| 尚无 `CRUSOE_API_KEY` / `TYPESAFE_API_KEY` | 单测全部用假 HTTP 服务器；拿到 key 后再做真实冒烟 |
-| 现场 demo 需要可见界面，但前端被安排在后续 | 后端完成后立刻开始前端阶段 |
 | 嵌入模型不可用 | HashingEmbedder 默认，接口可换 |
-| 演示课题数据集与评分函数未定 | S12 前需要用户确认（`docs/DESIGN.md` 提到的 `RESEARCH_TOPICS.md` 尚不存在） |

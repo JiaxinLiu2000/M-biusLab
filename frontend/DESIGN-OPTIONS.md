@@ -1,8 +1,8 @@
-# Mobius Lab — design options (for the user to choose)
+# Mobius Lab — design presets
 
-The user relaxed the strict black/grey/white rule: keep the scientific character, but allow designed colour with
-gradation, clearer layout and iconography so every area's function is obvious at a glance. Four directions are built
-as switchable **design presets** in the real app so they can be compared on the same data:
+The original strict black/grey/white rule was relaxed: the UI keeps its scientific character but uses designed colour with
+gradation, clearer layout and iconography so every area's function is obvious at a glance. Five **design presets** are
+built into the app and switchable at runtime; **`notebook` is the default** (since v0.2.0), the others stay as alternates:
 
 | id | Name | Mood | Base | Accent family |
 |---|---|---|---|---|
@@ -10,7 +10,7 @@ as switchable **design presets** in the real app so they can be compared on the 
 | `figure` | Journal Figure | crisp white like a Nature/Cell figure, colour-blind-safe categorical palette | cool white | muted Okabe–Ito (blue, orange, green, vermilion, purple, sky) |
 | `console` | Instrument Console | dark graphite instrument panel, glowing traces like an oscilloscope | deep graphite | teal / amber / violet traces |
 | `blueprint` | Blueprint | engineering drawing, navy paper with pale cyan line work | deep navy | cyan / ice / sand |
-| `mono` | Monochrome (current) | strict black/grey/white | paper | none |
+| `mono` | Monochrome | strict black/grey/white (the original look) | paper | none |
 
 Selection: `?design=<id>` URL param, the design picker in the top bar, or Settings; stored in localStorage
 `mobius.ui.design`; applied as `data-design` on `<html>`. Each preset defines light/dark-appropriate values (console and
@@ -36,5 +36,5 @@ blueprint are dark-native; notebook and figure are light-native with a dark vari
 Legacy tokens used by existing components (`--surface*`, `--ink*`, `--muted`, `--line*`, `--accent`, `--fill-hover`,
 `--fill-selected`, `--overlay`, `--shadow`, `--warn/--alert/--ok`) stay valid and are set by every preset.
 
-After the user picks, `frontend/DESIGN.md` is updated to the chosen preset (others may remain as alternates) and the
-backend theme validator (`UiThemeService`, currently achromatic-only) is relaxed to the chosen palette's rules.
+`frontend/DESIGN.md` documents the default preset (`notebook`); the other presets are alternates. The backend theme
+validator (`UiThemeService`) accepts the chosen palette's token keys and checks value syntax and contrast.

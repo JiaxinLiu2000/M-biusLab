@@ -4,9 +4,9 @@ Chat, tasks, decisions, activity, the safety officer and the halt overlay.
 
 | File | Registers / provides |
 |---|---|
-| `Chat.tsx` | panel `chat`: per-researcher threads (+ "Whole team" merged view, new thread, thread history), markdown-light messages (`Markdown.tsx`), streaming reveal for new master/chat-module replies, triage tag, composer bound to `ui.chatDraft`, attachments (`POST /api/projects/{id}/uploads`), Draft design / Run preparation with inline critique/alternatives/pilots/predictions cards (`/prep`, or `design.body` in demo), `<LongPressButton demoId="deploy">` (1.5 s) then a locked-criteria summary |
+| `Chat.tsx` | panel `chat`: per-researcher threads (+ "Whole team" merged view, new thread, thread history), markdown-light messages (`Markdown.tsx`), streaming reveal for new master/chat-module replies, triage tag, composer bound to `ui.chatDraft`, attachments (`POST /api/projects/{id}/uploads`), Draft design / Run preparation with inline critique/alternatives/pilots/predictions cards (`/prep`), `<LongPressButton demoId="deploy">` (1.5 s) then a locked-criteria summary |
 | `Researchers.tsx` | slot `topbar-extra`: researcher chip + switcher (name, role, machine, last seen); hides the shell's plain researcher select |
-| `Tasks.tsx` | panel `tasks`: done (check, muted), failed (alert cross), new (outlined "new", entrance), struck (strikethrough → replacement); original-plan progress; "Since you were away" from `GET /api/tasks/{board}/events?after=` (demo: derived from item styles) |
+| `Tasks.tsx` | panel `tasks`: done (check, muted), failed (alert cross), new (outlined "new", entrance), struck (strikethrough → replacement); original-plan progress; "Since you were away" from `GET /api/tasks/{board}/events?after=` |
 | `Decisions.tsx` | panel `decisions`: open decisions by kind (device consent, halt, evolution stall, UI extension with `screenshotUrl` thumbnail), option buttons, answered history |
 | `Activity.tsx` | panel `activity`: `monitorEvents` feed, agent/type filters, grouped by trace |
 | `Safety.tsx` | slot `safety`: officer button (calm/watching/warning/halted), WARN toasts "Safety officer → master", drawer with chat (`/api/safety/chat`), incidents, policy, manual halt |

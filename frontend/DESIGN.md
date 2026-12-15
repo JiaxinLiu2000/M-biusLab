@@ -1,10 +1,9 @@
 # Mobius Lab frontend — design spec (binding for every frontend change, human or agent)
 
-Sources (vendored in `.claude/skills/`, MIT): **hairline** (`hairline-create`, `hairline-adopt`: line-figure language)
-and **taste-skill** (`taste-skill`, `minimalist-skill`, `redesign-skill`: craft, type, motion, anti-slop rules).
-Every frontend change — including changes proposed by platform agents through UI extensions — must follow this
-file and read those skills first. Where the two disagree, this file decides (taste-skill targets landing pages;
-Mobius Lab is a dense research tool, so hairline's line language wins on rules/borders).
+Influences (MIT, no longer vendored in this repo): **hairline** (line-figure language) and **taste-skill** (craft, type,
+motion, anti-slop rules). Every frontend change — including changes proposed by platform agents through UI
+extensions — must follow this file. Mobius Lab is a dense research tool, so hairline's line language wins on
+rules/borders.
 
 ## Direction: the research instrument (user requirement: strongly scientific / laboratory / academic)
 Mobius Lab should feel like a lab notebook crossed with a journal figure and an instrument panel — not a SaaS dashboard.
@@ -68,7 +67,6 @@ Mobius Lab should feel like a lab notebook crossed with a journal figure and an 
   backend theme/layout APIs, which enforce token keys, value syntax and WCAG contrast (≥ 4.5:1).
 
 ## Checks before any merge
-1. `node .claude/skills/taste-skill/scripts/lint.mjs frontend/src` — fix FAILs (ignore landing-page-only rules:
-   image floor, hero, section counts — note them as N/A in the report).
-2. Playwright screenshots of every page/panel at 1440×900 and 1280×800, light and dark; look at them and fix the
-   top problems (taste-skill `references/critique.md`), then re-shoot.
+1. `cd frontend && npx --no-install tsc -b --pretty false` exits 0.
+2. Look at every page and panel in a real browser at 1440×900 and 1280×800, light and dark (there is no screenshot
+   script in the repo), fix the top problems, then look again.

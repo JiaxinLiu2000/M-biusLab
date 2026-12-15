@@ -1,0 +1,15 @@
+Copyright (c) 2026 Jiaxin Liu and Meixuan Li.
+
+This repository is coursework for CS5100 (Foundations of Artificial Intelligence),
+Khoury College of Computer Sciences, Northeastern University. All rights reserved.
+
+You may read the code and the report for review and educational purposes. You may
+not redistribute, publish or use this work, in whole or in part, without written
+permission from the authors.
+
+Third-party components keep their own licences:
+
+- The promoter dataset in demo/promoters/ comes from Genomic Benchmarks
+  (Apache License 2.0); see demo/promoters/LICENSE-NOTICE.md for attribution.
+- Runtime and build dependencies (Spring Boot, MySQL, Qdrant, React, Vite and the
+  rest listed in pom.xml and frontend/package.json) are licensed by their authors.

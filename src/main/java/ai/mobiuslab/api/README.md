@@ -10,7 +10,7 @@ Cross-cutting REST layer (PLAN §5 S9).
 - `WorkspaceController` — `GET /api/workspace/files?area=&agentId=&dir=`, `GET /api/workspace/file?area=&agentId=&path=` (UTF-8 text preview up to 256 KB; binary → metadata only).
 - `TaskController` — `/api/tasks/{boardId}`: `GET`, `GET /events?after=`, `POST /items`, `POST /items/{id}/start|complete|fail|strike-replace`, `POST|DELETE /conversation`, `POST /restructure` and `POST /archive-completed` (header `X-Conversation-Token`).
 - `DecisionController` — `GET /api/decisions/open`, `POST /api/decisions/{id}/answer`.
-- `HealthController` — `GET /api/health`: version, DB ping, Qdrant `/readyz` (2 s), Docker (cached 60 s), configured API keys as booleans.
+- `HealthController` — `GET /api/health`: version, DB ping, Qdrant `/readyz` (2 s), Docker (cached 60 s), `providers.claudeCli` (whether the local Claude CLI is configured; there are no API keys).
 - `ApiProperties` (`mobius.api.*`: sse-heartbeat, sse-timeout, sse-queue-capacity, health-probe-timeout, docker-cache-ttl, file-preview-bytes).
 
 ## Dependencies

@@ -2,6 +2,7 @@
 import asyncio
 import os
 import re
+import tempfile
 
 import markdown
 from playwright.async_api import async_playwright
@@ -35,7 +36,8 @@ def html_for(md_text):
 
 async def render(html, pdf_path):
     """Print one HTML string to a Letter-sized PDF and return its page count."""
-    html_path = pdf_path.replace(".pdf", ".html")
+    handle, html_path = tempfile.mkstemp(suffix=".html")
+    os.close(handle)
     open(html_path, "w", encoding="utf-8").write(html)
     async with async_playwright() as p:
         browser = await p.chromium.launch()
@@ -44,6 +46,7 @@ async def render(html, pdf_path):
         await page.pdf(path=pdf_path, format="Letter", print_background=True,
                        margin={"top": "1in", "bottom": "1in", "left": "1in", "right": "1in"})
         await browser.close()
+    os.remove(html_path)
     return len(re.findall(rb"/Type\s*/Page[^s]", open(pdf_path, "rb").read()))
 
 
@@ -52,8 +55,7 @@ async def main():
     md_text = open(SRC, encoding="utf-8").read()
     full = await render(html_for(md_text), os.path.join(HERE, "final-report.pdf"))
     body = await render(html_for(md_text.split("# References")[0]), os.path.join(HERE, ".body.pdf"))
-    for leftover in (".body.pdf", ".body.html"):
-        os.remove(os.path.join(HERE, leftover))
+    os.remove(os.path.join(HERE, ".body.pdf"))
     print("pages: %d total, %d excluding references (limit 5)" % (full, body))
 
 
